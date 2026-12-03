@@ -1,0 +1,68 @@
+From 72eef22e22c4b713a447be4a9926e85e94261d92 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Wed, 19 Aug 2026 03:08:28 -0400
+Subject: [PATCH 62/92] Document CGameView actor rendering in BUILD_WASM.md
+
+---
+ BUILD_WASM.md | 28 ++++++++++++++++++++++------
+ 1 file changed, 22 insertions(+), 6 deletions(-)
+
+diff --git a/BUILD_WASM.md b/BUILD_WASM.md
+index 185f79267e..f2d7d41536 100644
+--- a/BUILD_WASM.md
++++ b/BUILD_WASM.md
+@@ -1,6 +1,6 @@
+ # Build WebAssembly headless (rama `wasm-port`)
+ 
+-**Estado (2026-08-18):** el replay headless corre COMPLETO en WASM con
++**Estado (2026-08-19):** el replay headless corre COMPLETO en WASM con
+ determinismo bit-exacto verificado contra el binario nativo x86_64 en dos
+ escenarios independientes:
+ 
+@@ -17,7 +17,7 @@ copias sombra de archivos del motor fuera del árbol.
+ 
+ Convención de guards: **`OS_EMSCRIPTEN`** (`lib/sysdep/os.h`) y
+ **`ARCH_WASM32`** (`lib/sysdep/arch.h`), al estilo del resto de plataformas —
+-no `#ifdef __EMSCRIPTEN__` disperso. Detalle de la serie (60 commits con
++no `#ifdef __EMSCRIPTEN__` disperso. Detalle de la serie (62 commits con
+ este doc): ver
+ `../0ad-patches/README.md` (repo wrapper). Resumen:
+ 
+@@ -208,6 +208,19 @@ este doc): ver
+   de assets y el replay visual 200/200; la generación nativa quedó
+   byte-idéntica y los goldens headless siguen 200/200 y 501/501. Ver
+   `../spikes/SPIKE_ARQUITECTURA_ASSETS.md`.
++- **Spike CGameView + primer actor (2026-08-19):** `CGame` conserva en
++  Emscripten un constructor por defecto sin vista —la entrada headless no
++  cambia— y añade un constructor que recibe explícitamente el device. Solo
++  `main_wasm_visual.cpp` entrega el backend de `CVideoMode`: así se crean el
++  `CGameView` y su `ObjectManager` sin volver a inferir la intención desde un
++  global. El replay visual elimina `LiteScene` y su cámara paralela; cada
++  frame llama `CGameView::BeginFrame`, `Prepare` y `Render`, con la cámara
++  real enfocada en una entidad Gaia `grass_soft_large`. El wrapper genera
++  dos PMD, tres DDS cacheados y el cierre GLSL transparente del actor (13
++  archivos, 0,04 MiB) y los incorpora al perfil HTTP antes de `main()`.
++  Chrome verificó el pasto 3D visible sobre el terreno y 200/200 hashes; el
++  visual Node conserva 200/200 y 501/501, y ambos goldens headless siguen
++  verdes. Ver `../spikes/SPIKE_CGAMEVIEW_ACTOR.md`.
+ 
+ ## Cómo construir
+ 
+@@ -284,10 +297,13 @@ Goldens congelados en `../wasm-libs/hash-comparison/GOLDEN*_native.txt`
+ 
+ ## Pendiente (fuera del alcance headless)
+ 
+-- Cerrar lo que queda del arnés visual: el bucle de frame propio
+-  (`RenderFrame` + `LiteScene`) sigue existiendo porque `CGameView` no se
+-  crea; con actores y cámara pasaría a ser `g_Renderer.RenderFrame(true)`
+-  y `Frame()` de `main.cpp`. El arranque ya es el del motor.
++- Cerrar lo que queda del arnés visual: `CGameView` ya posee escena, cámara y
++  actores, pero el entry point aún recorre el replay y compone el frame. El
++  siguiente corte debe acercarlo a `Frame()`/`g_Renderer.RenderFrame(true)`,
++  registrar `game_view_handler` de forma segura y demostrar cámara humana.
++- Completar actores por escenas. El perfil actual garantiza un solo actor
++  estático; el resto de unidades del replay registra ausencias conocidas y
++  todavía no hay animación/skinning demostrados.
+ - Partida nueva desde el menú: nada de lo que hace el usuario llega al
+   `TurnManager` todavía.
+ - Threads (`-pthread` + SharedArrayBuffer, incluye rebuild de SpiderMonkey).

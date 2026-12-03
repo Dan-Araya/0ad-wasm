@@ -1,0 +1,140 @@
+From 9bf716589565a506ac239970587deba0a22171fd Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 11 Jul 2026 22:51:13 -0400
+Subject: [PATCH 10/92] Add the WebAssembly headless entry point
+ (main_wasm.cpp)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mirrors the -replay path of main.cpp (RunGameOrAtlas): EarlyInit,
+CmdLineArgs, ScriptEngine, CXeromycesEngine, TaskManager, VFS + cache
+mount, CReplayPlayer::Load/Replay, with the same -replay/-ooslog/
+-hashtest-* flags. main.cpp itself (SDL/Atlas/GUI main loop) is not
+compiled in the headless phase.
+
+WASM-environment specifics: MEMFS starts with only the preloaded /data
+tree, so the XDG user directories (user mods, cache, config) are
+created up front — Mod::UpdateAvailableMods would abort otherwise. The
+log directory is set by CReplayPlayer::Replay() since the previous
+commit. Exceptions escaping Replay() are printed (emcc builds abort
+silently on uncaught throws).
+
+Whole file is guarded by OS_EMSCRIPTEN; premake lists main.cpp
+explicitly so this file is invisible to native builds either way.
+Replaces wasm-libs/wasm_main.cpp in the wrapper repo.
+---
+ source/main_wasm.cpp | 104 +++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 104 insertions(+)
+ create mode 100644 source/main_wasm.cpp
+
+diff --git a/source/main_wasm.cpp b/source/main_wasm.cpp
+new file mode 100644
+index 0000000000..6e06a68e1f
+--- /dev/null
++++ b/source/main_wasm.cpp
+@@ -0,0 +1,104 @@
++/* Copyright (C) 2026 Wildfire Games.
++ * This file is part of 0 A.D.
++ *
++ * 0 A.D. is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 2 of the License, or
++ * (at your option) any later version.
++ *
++ * 0 A.D. is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with 0 A.D.  If not, see <http://www.gnu.org/licenses/>.
++ */
++
++// WebAssembly entry point for the headless replay, mirroring the native
++// -replay path of main.cpp (RunGameOrAtlas):
++//   EarlyInit -> CmdLineArgs -> ScriptEngine -> CXeromycesEngine ->
++//   TaskManager -> VFS + cache mount -> CReplayPlayer::Replay()
++//
++// Selected by the WASM build instead of main.cpp (whose SDL/Atlas/GUI main
++// loop is not compiled in the headless phase). The environment is
++// single-threaded: the TaskManager must not spawn workers.
++
++#include "lib/precompiled.h"
++
++#if OS_EMSCRIPTEN
++
++#include "lib/debug.h"
++#include "lib/file/file_system.h"
++#include "lib/file/vfs/vfs.h"
++#include "ps/CStr.h"
++#include "ps/Filesystem.h"
++#include "ps/GameSetup/CmdLineArgs.h"
++#include "ps/GameSetup/GameSetup.h"
++#include "ps/GameSetup/Paths.h"
++#include "ps/Replay.h"
++#include "ps/TaskManager.h"
++#include "ps/XML/Xeromyces.h"
++#include "scriptinterface/ScriptContext.h"
++#include "scriptinterface/ScriptEngine.h"
++
++#include <cstddef>
++#include <exception>
++
++int main(int argc, char* argv[])
++{
++	debug_printf("0 A.D. WASM - headless replay entry\n");
++
++	EarlyInit();
++
++	const CmdLineArgs args({const_cast<const char* const*>(argv), static_cast<std::size_t>(argc)});
++	g_CmdLineArgs = args;
++
++	// SpiderMonkey and libxml2 must be initialized in the main thread before
++	// any use, same as native main.cpp.
++	ScriptEngine scriptEngine;
++	CXeromycesEngine xeromycesEngine;
++
++	Threading::TaskManager taskManager;
++
++	const OsPath replayFile(args.Has("replay") ? OsPath(args.Get("replay")) : OsPath("commands.txt"));
++	debug_printf("Loading replay: %s\n", replayFile.string8().c_str());
++
++	Paths paths(args);
++
++	// MEMFS starts with only the preloaded /data tree and /home/web_user.
++	// The engine scans/writes these without creating them first
++	// (Mod::UpdateAvailableMods aborts on a missing user mods dir). The log
++	// directory is handled by CReplayPlayer::Replay() itself.
++	CreateDirectories(paths.UserData()/"mods", 0700, false);
++	CreateDirectories(paths.Cache(), 0700, false);
++	CreateDirectories(paths.Config(), 0700, false);
++
++	g_VFS = CreateVfs();
++	g_VFS->Mount(L"cache/", paths.Cache(), VFS_MOUNT_ARCHIVABLE, VFS_MAX_PRIORITY);
++
++	try
++	{
++		CReplayPlayer replay;
++		replay.Load(replayFile);
++		replay.Replay(
++			-1,
++			-1,
++			args.Has("ooslog"),
++			!args.Has("hashtest-full") || args.Get("hashtest-full") == "true",
++			args.Has("hashtest-quick") && args.Get("hashtest-quick") == "true");
++	}
++	catch (const std::exception& e)
++	{
++		debug_printf("FATAL: exception escaped Replay(): %s\n", e.what());
++		g_ScriptContext.reset();  // keep ~ScriptEngine's context check quiet
++		g_VFS.reset();
++		return 1;
++	}
++
++	g_VFS.reset();
++	debug_printf("Replay complete\n");
++	return 0;
++}
++
++#endif // OS_EMSCRIPTEN

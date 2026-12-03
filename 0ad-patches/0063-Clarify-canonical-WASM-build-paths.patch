@@ -1,0 +1,36 @@
+From 354d3a621349d6d2d0d9c0928dbfa8a0912463b2 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Wed, 19 Aug 2026 16:37:48 -0400
+Subject: [PATCH 63/92] Clarify canonical WASM build paths
+
+---
+ BUILD_WASM.md | 9 +++++----
+ 1 file changed, 5 insertions(+), 4 deletions(-)
+
+diff --git a/BUILD_WASM.md b/BUILD_WASM.md
+index f2d7d41536..f688218ac8 100644
+--- a/BUILD_WASM.md
++++ b/BUILD_WASM.md
+@@ -17,7 +17,7 @@ copias sombra de archivos del motor fuera del árbol.
+ 
+ Convención de guards: **`OS_EMSCRIPTEN`** (`lib/sysdep/os.h`) y
+ **`ARCH_WASM32`** (`lib/sysdep/arch.h`), al estilo del resto de plataformas —
+-no `#ifdef __EMSCRIPTEN__` disperso. Detalle de la serie (62 commits con
++no `#ifdef __EMSCRIPTEN__` disperso. Detalle de la serie (63 commits con
+ este doc): ver
+ `../0ad-patches/README.md` (repo wrapper). Resumen:
+ 
+@@ -224,9 +224,10 @@ este doc): ver
+ 
+ ## Cómo construir
+ 
+-El build vive en el repo wrapper (`0ad-wasm/`), no en este árbol — premake
+-no tiene target emscripten todavía. Prerrequisitos (ver
+-`../spikes/README.md` para regenerar los binarios grandes):
++La orquestación del build vive en el repo wrapper (`0ad-wasm/`), no en este
++árbol. El script manual sigue siendo el camino canónico del headless y el
++target Emscripten de Premake es el camino canónico del visual. Prerrequisitos
++(ver `../spikes/README.md` para regenerar los binarios grandes):
+ 
+ - emsdk **4.0.10** en `~/emsdk`; Node.js 22
+ - `../spikes/02-sm-compilacion/sm_full.a` — SpiderMonkey 128.13.0 wasm32

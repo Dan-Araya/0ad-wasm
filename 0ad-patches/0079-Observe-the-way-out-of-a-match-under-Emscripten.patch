@@ -1,0 +1,169 @@
+From e43e4f3370c402f7d392affcc3294b3ecfcc29a4 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 5 Sep 2026 15:54:51 -0400
+Subject: [PATCH 79/92] Observe the way out of a match under Emscripten
+
+The mod already owns the whole exit path -- the session menu's Exit button,
+QuitConfirmation, Engine.EndGame, page_summary.xml and the return to
+page_pregame.xml. What the visual entry point lacked was any way to watch it.
+
+PollExitPath publishes, on change, the box and caption of the exit-path buttons
+the active page has up: the session menu button, the entries it unfolds, the
+three buttons of the confirmation msgbox and the summary's continue button.
+Same contract as the gamesetup probe of the previous patch -- the engine says
+where things are, the gesture decides what to do with them -- because those
+positions belong to pages this file never lays out. It publishes every five
+frames rather than every thirty: under SwiftShader the menu panel takes seconds
+to finish sliding down, and a harness aiming at a stale position clicks off the
+canvas entirely, since a folded panel's entries sit at negative y.
+
+ObserveMatchLifetime notices that Engine.EndGame destroyed g_Game. Nothing else
+here would: the per-frame guards simply stop firing. It clears the live-match
+flags, which is what lets a second match start in the same browser session --
+and sessionProbesInstalled is among them, because the observers live in the
+page's own global scope and the next match gets a brand new page_session.xml.
+Leaving it set left the second session unobserved: its gestures worked and
+nothing ever said so.
+---
+ source/main_wasm_visual.cpp | 114 +++++++++++++++++++++++++++++++++++-
+ 1 file changed, 113 insertions(+), 1 deletion(-)
+
+diff --git a/source/main_wasm_visual.cpp b/source/main_wasm_visual.cpp
+index 009dbd3d07..8d8fa00986 100644
+--- a/source/main_wasm_visual.cpp
++++ b/source/main_wasm_visual.cpp
+@@ -237,6 +237,15 @@ struct VisualState
+ 	bool liveGameStarted = false;
+ 	bool gamesetupReported = false;
+ 	int liveUnitReportCooldown = 0;
++	// Spike 26: the way back out of a match, which is again all the mod's --
++	// the session menu's Exit button, its confirmation msgbox, page_summary.xml
++	// and the return to page_pregame.xml. These fields only report where those
++	// buttons ended up and notice when Engine.EndGame destroyed the game, so
++	// that a second match can start in the same browser session.
++	int exitPathCooldown = 0;
++	std::string exitPathReport;
++	bool matchWasRunning = false;
++	int matchesClosed = 0;
+ };
+ 
+ VisualState* g_State = nullptr;
+@@ -1204,6 +1213,104 @@ bool StepReplay()
+ 	return false;
+ }
+ 
++// Report where the mod laid out the buttons of the way out of a match: the
++// session menu's own button, the entries it unfolds, the three buttons of the
++// confirmation msgbox and the summary's continue button. Same contract as the
++// gamesetup probe -- the engine says where things are, the gesture decides what
++// to do with them -- and the same reason: these positions belong to pages this
++// file never lays out, so a frozen pixel would be a guess.
++//
++// Reported on change, not once and not every frame: the menu panel slides down
++// over several frames, the msgbox replaces it, and the harness must aim at the
++// last reported position of each, never at one measured mid-animation.
++void PollExitPath()
++{
++	if (!g_State->liveGame || !g_GUI || g_GUI->GetPageCount() == 0)
++		return;
++
++	// Five frames, not the thirty of the unit probe: this runs under a browser
++	// that renders a live match through SwiftShader at a handful of frames per
++	// second, and the harness has to see the menu panel's new position before
++	// it aims at it. The report is deduplicated below, so a quiet page costs
++	// one Eval per five frames and not one log line.
++	if (--g_State->exitPathCooldown > 0)
++		return;
++	g_State->exitPathCooldown = 5;
++
++	std::string report;
++	if (!g_GUI->GetActiveGUI()->GetScriptInterface()->Eval(
++		"(function() {"
++		" try {"
++		"  const buttons = [];"
++		// TryGetGUIObjectByName and not GetGUIObjectByName: this runs from the
++		// main menu onwards and the strict one logs an error for every page
++		// that does not have the object.
++		"  const add = object => {"
++		"   if (!object || object.hidden || !object.enabled) return;"
++		"   let caption = '';"
++		"   try { caption = object.caption || ''; } catch (e) { return; }"
++		"   const size = object.getComputedSize();"
++		"   buttons.push({name: object.name, caption: caption,"
++		"    x: Math.round((size.left + size.right) / 2),"
++		"    y: Math.round((size.top + size.bottom) / 2)});"
++		"  };"
++		"  add(Engine.TryGetGUIObjectByName('menuButton'));"
++		// The menu entries are fifteen anonymous repeats that MenuButtons.js
++		// fills in and shows; only the ones it enabled carry a caption.
++		"  const panel = Engine.TryGetGUIObjectByName('menuButtonPanel');"
++		"  if (panel) for (const child of panel.children) add(child);"
++		"  for (const name of ['mbButton1', 'mbButton2', 'mbButton3',"
++		"   'continueButton'])"
++		"   add(Engine.TryGetGUIObjectByName(name));"
++		"  return buttons.length ? JSON.stringify(buttons) : '';"
++		" } catch (e) { return ''; }"
++		"})()", report) || report.empty() || report == g_State->exitPathReport)
++		return;
++
++	g_State->exitPathReport = report;
++	debug_printf("SPIKE: exit path buttons %s\n", report.c_str());
++}
++
++// Notice that the match is gone. Engine.EndGame -- reached from the mod's own
++// Exit button through QuitConfirmation -- deletes g_Game, and nothing else in
++// this file would ever find out: the per-frame guards simply stop firing.
++//
++// Clearing the flags here is what lets a second match start in the same browser
++// session, which is the interesting half of closing one. They are set on the
++// way in by the gamesetup probe and the loader; leaving them set would make
++// PollGamesetupPage skip the reopened setup page and ReportLiveMatchUnit skip
++// the new unit, and the second match would look started and be unclickable.
++void ObserveMatchLifetime()
++{
++	if (!g_State->liveGame)
++		return;
++
++	if (g_Game)
++	{
++		g_State->matchWasRunning = true;
++		return;
++	}
++	if (!g_State->matchWasRunning)
++		return;
++
++	g_State->matchWasRunning = false;
++	g_State->liveGameStarted = false;
++	g_State->gamesetupReported = false;
++	g_State->sessionSelectedEntity = INVALID_ENTITY;
++	g_State->sessionSelection.clear();
++	g_State->sessionPostedCommand.clear();
++	// The observers live in the page's own global scope, and the next match
++	// gets a brand new page_session.xml with a brand new one: leaving this set
++	// would leave the second match's session unobserved -- its gestures would
++	// work and nothing would ever say so, because the query that reads them back
++	// looks for a globalThis the new page does not have.
++	g_State->sessionProbesInstalled = false;
++	g_State->liveUnitReportCooldown = 0;
++	g_State->lastFrameTime = 0.0;
++	debug_printf("SPIKE: match closed; g_Game destroyed (%d closed so far)\n",
++		++g_State->matchesClosed);
++}
++
+ // With page_gamesetup.xml open, report where the mod drew its own «Start
+ // Game!» button. The harness then clicks the object the page laid out instead
+ // of a frozen pixel that a layout change could silently contradict — the same
+@@ -1379,7 +1486,12 @@ void MainLoopIteration()
+ 	}
+ 
+ 	// -gamesetup: the mod queued a map load through Engine.StartGame and the
+-	// loading page is waiting for it to drain.
++	// loading page is waiting for it to drain.  ObserveMatchLifetime runs
++	// first: if the previous frame's gesture closed the match, the flags it
++	// clears are the ones PollGamesetupPage reads to decide whether a setup
++	// page is worth reporting.
++	ObserveMatchLifetime();
++	PollExitPath();
+ 	PollGamesetupPage();
+ 	if (g_State->liveGame && g_Game && !g_State->liveGameStarted)
+ 		ProgressiveLoad();

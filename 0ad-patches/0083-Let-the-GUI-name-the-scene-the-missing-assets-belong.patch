@@ -1,0 +1,100 @@
+From 085282047118a72e653f6eeb568158788c3bdaf7 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 5 Sep 2026 17:10:18 -0400
+Subject: [PATCH 83/92] Let the GUI name the scene the missing assets belong to
+
+An inventory of absent assets is only useful grouped by scene, and a scene is
+exactly the page the mod has open: page_pregame.xml, page_gamesetup.xml,
+page_session.xml, page_summary.xml.
+
+Two halves, because one alone gets it wrong. LoadPage tags the scene before it
+loads anything, since a page fetches its own XML, scripts and sprites from
+inside that call: a caller polling once per frame would file an entire session
+panel under whatever page happened to be up before it. GetActivePageName is for
+the other direction -- a closing child page hands control back to its parent
+without loading anything at all, and only a poll notices that.
+
+Naming the scene in the engine rather than accepting one from the outside is
+the same contract as the gamesetup and exit-path probes: the driver knows what
+it asked for, the engine knows what it is actually drawing.
+---
+ source/gui/GUIManager.cpp | 18 ++++++++++++++++++
+ source/gui/GUIManager.h   | 15 +++++++++++++++
+ 2 files changed, 33 insertions(+)
+
+diff --git a/source/gui/GUIManager.cpp b/source/gui/GUIManager.cpp
+index 494460715b..aa046e1578 100644
+--- a/source/gui/GUIManager.cpp
++++ b/source/gui/GUIManager.cpp
+@@ -22,6 +22,7 @@
+ #include "gui/CGUI.h"
+ #include "gui/SGUIMessage.h"
+ #include "lib/debug.h"
++#include "lib/file/vfs/vfs.h"
+ #include "lib/file/vfs/vfs_path.h"
+ #include "lib/file/vfs/vfs_util.h"
+ #include "lib/utf8.h"
+@@ -121,6 +122,13 @@ size_t CGUIManager::GetPageCount() const
+ 	return m_PageStack.size();
+ }
+ 
++#if OS_EMSCRIPTEN
++std::wstring CGUIManager::GetActivePageName() const
++{
++	return m_PageStack.empty() ? std::wstring() : m_PageStack.back().m_Name;
++}
++#endif
++
+ void CGUIManager::SwitchPage(const CStrW& pageName, const ScriptInterface* srcScriptInterface, JS::HandleValue initData)
+ {
+ 	// The page stack is cleared (including the script context where initData came from),
+@@ -182,6 +190,16 @@ void CGUIManager::SGUIPage::LoadPage(ScriptContext& scriptContext)
+ 		hotloadData = Script::WriteStructuredClone(rq, hotloadDataVal);
+ 	}
+ 
++#if OS_EMSCRIPTEN
++	// A page fetches its own XML, scripts and sprites from here on, all inside
++	// this call. The browser build's observed-closure probe files every asset
++	// the VFS could not find under the scene that was up when it was asked for,
++	// so naming the scene here -- and not from a per-frame poll, which would
++	// only notice once the page is already loaded -- is what puts a session
++	// panel's art under "session" instead of under whatever came before it.
++	vfs_SetMissingReportScene(utf8_from_wstring(m_Name).c_str());
++#endif
++
+ 	g_VideoMode.ResetCursor();
+ 	inputs.clear();
+ 	gui.reset(new CGUI(scriptContext));
+diff --git a/source/gui/GUIManager.h b/source/gui/GUIManager.h
+index 22cd5462d5..b32b56b19a 100644
+--- a/source/gui/GUIManager.h
++++ b/source/gui/GUIManager.h
+@@ -22,6 +22,7 @@
+ #include "lib/input.h"
+ #include "lib/path.h"
+ #include "lib/status.h"
++#include "lib/sysdep/os.h"
+ #include "ps/CStr.h"
+ #include "ps/TemplateLoader.h"
+ #include "scriptinterface/ScriptInterface.h"
+@@ -73,6 +74,20 @@ public:
+ 	 */
+ 	size_t GetPageCount() const;
+ 
++#if OS_EMSCRIPTEN
++	/**
++	 * Returns the file name of the page on top of the stack, or an empty
++	 * string if no page is open.
++	 *
++	 * The browser build tags every asset the VFS failed to find with the scene
++	 * that was on screen at the time, and a scene is exactly the page the mod
++	 * has open: page_pregame.xml, page_gamesetup.xml, page_session.xml,
++	 * page_summary.xml. Letting the harness name the scene instead would mean
++	 * trusting it to know what the engine is actually drawing.
++	 */
++	std::wstring GetActivePageName() const;
++#endif
++
+ 	/**
+ 	 * Load a new GUI page and make it active. All current pages will be destroyed.
+ 	 */

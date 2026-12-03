@@ -1,0 +1,55 @@
+From ae14d0349e8857df5bb67c0e65580e75d0909fc5 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 18 Jul 2026 03:25:45 -0400
+Subject: [PATCH 32/92] Document the real-text patches in BUILD_WASM.md
+
+Adds the text spike to the patch series summary and the visual-build
+font prerequisite (git lfs pull + copy into the visual overlay; the
+overlay now enters the .data before the base bundle and wins the
+path dedup).
+---
+ BUILD_WASM.md | 24 +++++++++++++++++++++++-
+ 1 file changed, 23 insertions(+), 1 deletion(-)
+
+diff --git a/BUILD_WASM.md b/BUILD_WASM.md
+index 3d8718e149..a630b72d68 100644
+--- a/BUILD_WASM.md
++++ b/BUILD_WASM.md
+@@ -48,6 +48,23 @@ no `#ifdef __EMSCRIPTEN__` disperso. Detalle de los 12 commits: ver
+   `renderer/backend/gl/DeviceCommandContext.cpp`); entry point visual
+   renderiza el terreno vía CRenderer/CSceneRenderer con una Scene mínima
+   (`main_wasm_visual.cpp`). Ver `../spikes/SPIKE_TERRENO_REAL.md`.
++- **Spike texto real (FreeType en el navegador, 2026-07-18):** el stub
++  no-op `efreetype.cpp` sale del link visual (sigue en headless, sin
++  consumidores) y el puerto oficial de Emscripten (`-sUSE_FREETYPE=1`,
++  FreeType 2.13.3 — la misma familia 2.13 del oráculo nativo) rasteriza
++  glifos en runtime; premake visual re-incluye `TextRenderer.cpp` y emite
++  el overlay de assets ANTES del bundle base (file_packager deduplica por
++  ruta destino quedándose la primera ocurrencia: los .ttf reales del
++  overlay ganan a los punteros Git-LFS del bundle);
++  `CFontManager::LoadFont` no consulta `g_L10n`/icu bajo `OS_EMSCRIPTEN`
++  (icu sigue header-only, alcanzarla abortaría); staging de los datos de
++  vértices/índices "client-side" de `SetVertexBufferData`/
++  `SetIndexBufferData` en buffers GL dinámicos (WebGL2 no tiene arrays en
++  memoria de cliente — `GL_INVALID_OPERATION`;
++  `renderer/backend/gl/DeviceCommandContext.{cpp,h}`, desbloquea texto y
++  todo el camino 2D: consola, GUI, overlays de debug); entry point visual
++  dibuja texto real por el pipeline CFontManager/CFont → CTextRenderer →
++  CCanvas2D (`main_wasm_visual.cpp`). Ver `../spikes/SPIKE_REAL_TEXT.md`.
+ 
+ ## Cómo construir
+ 
+@@ -88,7 +105,12 @@ node bin/pyrogenesis.js -replay=verify_commands.txt    # → 200× hash ok
+ 
+ Modo visual: `--emscripten=visual --gles` (y otro `--outpath`). Los
+ scripts manuales siguen siendo el build canónico hasta que un humano
+-decida retirarlos.
++decida retirarlos. El modo visual además necesita las fuentes reales en
++`../wasm-libs/visual-assets/data/mods/mod/fonts/` (no se versionan; se
++regeneran con `git lfs pull --include="binaries/data/mods/mod/fonts/*.ttf"`
++en este árbol y `cp binaries/data/mods/mod/fonts/*.ttf
++../wasm-libs/visual-assets/data/mods/mod/fonts/`); el overlay entra en el
++`.data` antes que el bundle base y gana la deduplicación de rutas.
+ 
+ Flags de build que NO son parches de código y viven en el script:
+ `-fexceptions` (el default de emcc aborta en cualquier throw del motor),

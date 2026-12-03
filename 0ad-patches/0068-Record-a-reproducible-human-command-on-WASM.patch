@@ -1,0 +1,388 @@
+From e60c0704bff51159f74b31cd74a0c984200cfbe7 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Tue, 25 Aug 2026 00:21:25 -0400
+Subject: [PATCH 68/92] Record a reproducible human command on WASM
+
+---
+ source/main_wasm_visual.cpp | 262 +++++++++++++++++++++++++++++++++++-
+ 1 file changed, 255 insertions(+), 7 deletions(-)
+
+diff --git a/source/main_wasm_visual.cpp b/source/main_wasm_visual.cpp
+index 5861bf075c..6f3ff2a999 100644
+--- a/source/main_wasm_visual.cpp
++++ b/source/main_wasm_visual.cpp
+@@ -91,6 +91,7 @@
+ #include "ps/ProfileViewer.h"
+ #include "ps/Profiler2.h"
+ #include "ps/Pyrogenesis.h"
++#include "ps/Replay.h"
+ #include "ps/TaskManager.h"
+ #include "ps/Util.h"
+ #include "ps/VideoMode.h"
+@@ -106,10 +107,14 @@
+ #include "scriptinterface/ScriptRequest.h"
+ #include "scriptinterface/ScriptStats.h"
+ #include "simulation2/Simulation2.h"
++#include "simulation2/components/ICmpCommandQueue.h"
++#include "simulation2/components/ICmpOwnership.h"
+ #include "simulation2/components/ICmpPosition.h"
+ #include "simulation2/components/ICmpTemplateManager.h"
++#include "simulation2/components/ICmpUnitMotion.h"
+ #include "simulation2/helpers/SimulationCommand.h"
+ #include "simulation2/system/CmpPtr.h"
++#include "simulation2/system/TurnManager.h"
+ 
+ #include <emscripten.h>
+ #include <unicode/udata.h>
+@@ -118,6 +123,7 @@
+ #include <cstddef>
+ #include <cstdint>
+ #include <cmath>
++#include <cstdio>
+ #include <fstream>
+ #include <memory>
+ #include <string>
+@@ -128,6 +134,10 @@ namespace
+ 
+ constexpr int WINDOW_WIDTH = 1024;
+ constexpr int WINDOW_HEIGHT = 768;
++constexpr u32 COMMAND_PROBE_CAPTURE_TURN = 50;
++constexpr u32 COMMAND_PROBE_FINAL_TURN = 60;
++constexpr player_id_t COMMAND_PROBE_PLAYER = 1;
++constexpr const char* COMMAND_PROBE_OUTPUT = "/spike23-command-replay.txt";
+ 
+ struct VisualState
+ {
+@@ -179,6 +189,19 @@ struct VisualState
+ 	float lastCameraZoom = 0.0f;
+ 	int cameraProbeCooldown = 0;
+ 	bool cameraProbeInitialized = false;
++	// Spike 23: a live local session is advanced to one exact turn, paused
++	// while it waits for a real browser gesture, then recorded with a full
++	// state hash after every turn.  The original replay contributes only its
++	// deterministic start attributes; its commands are not consumed.
++	bool commandProbe = false;
++	bool commandProbeAwaitingInput = false;
++	bool commandProbePosted = false;
++	bool commandProbeMoved = false;
++	bool commandProbeFinishing = false;
++	u32 commandProbeLastHashedTurn = 0;
++	entity_id_t commandProbeEntity = INVALID_ENTITY;
++	CVector3D commandProbeInitialPosition;
++	OsPath commandProbeRecordedReplay;
+ };
+ 
+ VisualState* g_State = nullptr;
+@@ -219,6 +242,79 @@ bool FindGrassActor(CSimulation2& simulation, CVector3D& position, entity_id_t&
+ 	return false;
+ }
+ 
++bool FindCommandProbeUnit(CSimulation2& simulation, entity_id_t& entity, CVector3D& position)
++{
++	for (const auto& [candidate, component] : simulation.GetEntitiesWithInterface(IID_UnitMotion))
++	{
++		CmpPtr<ICmpOwnership> ownership(simulation, candidate);
++		CmpPtr<ICmpPosition> candidatePosition(simulation, candidate);
++		if (!ownership || ownership->GetOwner() != COMMAND_PROBE_PLAYER ||
++			!candidatePosition || !candidatePosition->IsInWorld())
++			continue;
++
++		const CFixedVector3D fixedPosition = candidatePosition->GetPosition();
++		entity = candidate;
++		position = CVector3D(fixedPosition.X.ToFloat(), fixedPosition.Y.ToFloat(),
++			fixedPosition.Z.ToFloat());
++		return true;
++	}
++	return false;
++}
++
++InReaction CommandProbeInputHandler(const SDL_Event& ev)
++{
++	if (!g_State || !g_State->commandProbe || !g_State->commandProbeAwaitingInput ||
++		g_State->commandProbePosted || !g_Game || !g_Game->GetView() ||
++		ev.type != SDL_MOUSEBUTTONUP || ev.button.button != SDL_BUTTON_RIGHT)
++		return IN_PASS;
++
++	CTurnManager* turnManager = g_Game->GetTurnManager();
++	if (!turnManager || turnManager->GetCurrentTurn() != COMMAND_PROBE_CAPTURE_TURN)
++		return IN_PASS;
++
++	const CVector3D world = g_Game->GetView()->GetCamera()->GetWorldCoordinates(
++		ev.button.x, ev.button.y, true);
++	// A screen-space ray is presentation state.  Quantize its result before it
++	// crosses the synchronized boundary, and record only those exact numbers.
++	const double targetX = std::round(static_cast<double>(world.X) * 16.0) / 16.0;
++	const double targetZ = std::round(static_cast<double>(world.Z) * 16.0) / 16.0;
++	const double distance = std::hypot(
++		targetX - g_State->commandProbeInitialPosition.X,
++		targetZ - g_State->commandProbeInitialPosition.Z);
++	if (distance < 8.0)
++	{
++		debug_printf("SPIKE: command gesture ignored: target is only %.3f units away\n",
++			distance);
++		return IN_HANDLED;
++	}
++
++	char payload[512];
++	std::snprintf(payload, sizeof(payload),
++		"{\"type\":\"walk\",\"entities\":[%u],\"x\":%.4f,\"z\":%.4f,"
++		"\"queued\":false,\"pushFront\":false,\"formation\":null,"
++		"\"spike23\":\"human-command-v1\"}",
++		g_State->commandProbeEntity, targetX, targetZ);
++
++	CSimulation2& simulation = *g_Game->GetSimulation2();
++	ScriptRequest rq(simulation.GetScriptInterface());
++	JS::RootedValue command(rq.cx);
++	CmpPtr<ICmpCommandQueue> commandQueue(simulation, SYSTEM_ENTITY);
++	if (!commandQueue || !Script::ParseJSON(rq, payload, &command))
++	{
++		debug_printf("SPIKE: command gesture failed to create the synchronized command\n");
++		return IN_HANDLED;
++	}
++
++	commandQueue->PostNetworkCommand(command);
++	g_State->commandProbePosted = true;
++	g_State->commandProbeAwaitingInput = false;
++	debug_printf(
++		"SPIKE: human command posted current turn %u execution turn %u click %d %d payload %s\n",
++		turnManager->GetCurrentTurn(), turnManager->GetCurrentTurn() + COMMAND_DELAY_SP,
++		ev.button.x, ev.button.y, payload);
++	return IN_HANDLED;
++}
++
+ void LogCameraState(const char* label)
+ {
+ 	if (!g_Game || !g_Game->GetView())
+@@ -560,17 +656,25 @@ void ReplayStartGame(const std::string& attribsStr)
+ 	// exists by the time the map loader needs it — it only assigns
+ 	// CTerrainTextureEntry pointers to terrain tiles when it does (MapReader
+ 	// guards).
+-	g_Game = new CGame(false, SimulationDebugOptions{},
++	g_Game = new CGame(g_State->commandProbe, SimulationDebugOptions{},
+ 		g_VideoMode.GetBackendDevice());
+-	// Observe the replay with the whole map revealed. This is display-only and
+-	// also makes the deliberately packaged Gaia actor eligible for submission
+-	// even when it happens to be outside player 1's initial LOS.
+-	g_Game->SetViewedPlayerID(INVALID_PLAYER);
++	if (g_State->commandProbe)
++		g_Game->SetPlayerID(COMMAND_PROBE_PLAYER);
++	else
++	{
++		// Observe the replay with the whole map revealed. This is display-only and
++		// also makes the deliberately packaged Gaia actor eligible for submission
++		// even when it happens to be outside player 1's initial LOS.
++		g_Game->SetViewedPlayerID(INVALID_PLAYER);
++	}
+ 
+ 	ScriptRequest rq(g_Game->GetSimulation2()->GetScriptInterface());
+ 	JS::RootedValue attribs(rq.cx);
+ 	ENSURE(Script::ParseJSON(rq, attribsStr, &attribs));
+ 	g_Game->StartGame(&attribs, "");
++	if (g_State->commandProbe)
++		g_State->commandProbeRecordedReplay =
++			g_Game->GetReplayLogger().GetDirectory() / L"commands.txt";
+ 	PS::Loader::NonprogressiveLoad();
+ 	ENSURE(g_Game->ReallyStartGame() == PSRETURN_OK);
+ 
+@@ -596,7 +700,26 @@ void ReplayStartGame(const std::string& attribsStr)
+ 			}
+ 		CVector3D focus(worldSize * 0.5f, (minHeight + maxHeight) * 0.5f, worldSize * 0.5f);
+ 		entity_id_t grassEntity = INVALID_ENTITY;
+-		if (FindGrassActor(*g_Game->GetSimulation2(), focus, grassEntity))
++		if (g_State->commandProbe && FindCommandProbeUnit(
++			*g_Game->GetSimulation2(), g_State->commandProbeEntity, focus))
++		{
++			g_State->commandProbeInitialPosition = focus;
++			CmpPtr<ICmpTemplateManager> templateManager(
++				*g_Game->GetSimulation2(), SYSTEM_ENTITY);
++			debug_printf(
++				"SPIKE: command probe selected player %d entity %u template %s at %.3f %.3f %.3f\n",
++				COMMAND_PROBE_PLAYER, g_State->commandProbeEntity,
++				templateManager ? templateManager->GetCurrentTemplateName(
++					g_State->commandProbeEntity).c_str() : "(unknown)",
++				focus.X, focus.Y, focus.Z);
++			focus.Y += 2.0f;
++		}
++		else if (g_State->commandProbe)
++		{
++			debug_printf("FATAL: command probe found no movable player 1 entity\n");
++			g_State->quitRequested = true;
++		}
++		else if (FindGrassActor(*g_Game->GetSimulation2(), focus, grassEntity))
+ 		{
+ 			debug_printf("SPIKE: focusing grass actor entity %u at %.2f %.2f %.2f\n",
+ 				grassEntity, focus.X, focus.Y, focus.Z);
+@@ -618,11 +741,112 @@ void ReplayStartGame(const std::string& attribsStr)
+ 		const CVector3D cameraPosition = focus - orientation.GetIn() * zoom;
+ 		gameView->SetCamera(cameraPosition, rotationX, rotationY, zoom);
+ 		debug_printf("SPIKE: CGameView scene and ObjectManager active\n");
++		if (g_State->commandProbe)
++			debug_printf(
++				"SPIKE: command probe live session armed; capture turn %u final turn %u\n",
++				COMMAND_PROBE_CAPTURE_TURN, COMMAND_PROBE_FINAL_TURN);
+ 		if (g_CmdLineArgs.Has("camera-probe"))
+ 			LogCameraState("initial");
+ 	}
+ }
+ 
++void AdvanceCommandProbe()
++{
++	if (!g_State->commandProbe || !g_State->gameStarted ||
++		g_State->commandProbeFinishing || !g_Game || g_State->quitRequested)
++		return;
++
++	CTurnManager* turnManager = g_Game->GetTurnManager();
++	ENSURE(turnManager);
++	const u32 currentTurn = turnManager->GetCurrentTurn();
++	if (currentTurn == COMMAND_PROBE_CAPTURE_TURN && !g_State->commandProbePosted)
++	{
++		if (!g_State->commandProbeAwaitingInput)
++		{
++			g_State->commandProbeAwaitingInput = true;
++			debug_printf(
++				"SPIKE: command probe paused at current turn %u; awaiting right click\n",
++				currentTurn);
++		}
++		return;
++	}
++
++	// One complete synchronized turn per browser frame keeps the run short,
++	// but the capture barrier above makes the command's assigned turn
++	// independent of requestAnimationFrame cadence.
++	g_Game->Update(DEFAULT_TURN_LENGTH / 1000.0, true);
++	const u32 advancedTurn = turnManager->GetCurrentTurn();
++	if (advancedTurn == currentTurn)
++		return;
++	ENSURE(advancedTurn == currentTurn + 1);
++
++	std::string hash;
++	ENSURE(g_Game->GetSimulation2()->ComputeStateHash(hash, false));
++	g_Game->GetReplayLogger().Hash(hash, false);
++	g_State->commandProbeLastHashedTurn = advancedTurn;
++	if (advancedTurn % 25 == 0)
++		debug_printf("SPIKE: command probe turn %u hash %s\n",
++			advancedTurn, Hexify(hash).c_str());
++
++	if (g_State->commandProbePosted && !g_State->commandProbeMoved)
++	{
++		CmpPtr<ICmpPosition> position(
++			*g_Game->GetSimulation2(), g_State->commandProbeEntity);
++		if (position && position->IsInWorld())
++		{
++			const CFixedVector3D fixedPosition = position->GetPosition();
++			const CVector3D currentPosition(fixedPosition.X.ToFloat(),
++				fixedPosition.Y.ToFloat(), fixedPosition.Z.ToFloat());
++			const float distance = CVector3D(
++				currentPosition.X - g_State->commandProbeInitialPosition.X, 0.0f,
++				currentPosition.Z - g_State->commandProbeInitialPosition.Z).Length();
++			if (distance > 0.25f)
++			{
++				g_State->commandProbeMoved = true;
++				debug_printf(
++					"SPIKE: human command observable at turn %u entity %u moved %.3f units to %.3f %.3f\n",
++					advancedTurn, g_State->commandProbeEntity, distance,
++					currentPosition.X, currentPosition.Z);
++			}
++		}
++	}
++
++	if (advancedTurn < COMMAND_PROBE_FINAL_TURN)
++		return;
++
++	debug_printf(
++		"SPIKE: command probe captured %u full hashes; command count %d; movement %s\n",
++		g_State->commandProbeLastHashedTurn, g_State->commandProbePosted ? 1 : 0,
++		g_State->commandProbeMoved ? "observed" : "NOT observed");
++	g_State->commandProbeFinishing = true;
++}
++
++void FinishCommandProbe()
++{
++	if (!g_State->commandProbeFinishing || !g_Game)
++		return;
++
++	const std::string recordedPath = g_State->commandProbeRecordedReplay.string8();
++	delete g_Game;
++	g_Game = nullptr;
++	g_State->gameStarted = false;
++
++	std::ifstream source(recordedPath, std::ios::binary);
++	std::ofstream destination(COMMAND_PROBE_OUTPUT,
++		std::ios::binary | std::ios::out | std::ios::trunc);
++	destination << source.rdbuf();
++	destination.close();
++	if (!source.good() && !source.eof())
++		debug_printf("FATAL: failed to copy command replay from %s\n", recordedPath.c_str());
++	else
++		debug_printf("SPIKE: command replay ready at %s (source %s)\n",
++			COMMAND_PROBE_OUTPUT, recordedPath.c_str());
++
++	if (!g_State->commandProbeMoved)
++		debug_printf("FATAL: synchronized command did not produce observable movement\n");
++	emscripten_cancel_main_loop();
++}
++
+ // Consumes replay tokens until one simulation-relevant step ("start" or
+ // "end") has been executed. Returns false when the stream is exhausted.
+ bool StepReplay()
+@@ -690,7 +914,8 @@ void MainLoopIteration()
+ {
+ 	// Only when a replay was requested: the default run is the main menu,
+ 	// which has no simulation to step at all.
+-	if (g_State->stream.is_open() && !g_State->replayDone)
++	if (g_State->stream.is_open() && !g_State->replayDone &&
++		(!g_State->commandProbe || !g_State->gameStarted))
+ 	{
+ 		if (!StepReplay())
+ 		{
+@@ -724,6 +949,11 @@ void MainLoopIteration()
+ 		}
+ 	}
+ 
++	// The live command probe runs after input so the click accepted at the
++	// capture barrier is queued while CurrentTurn is still exactly 50, then
++	// advances on this same frame through the ordinary local turn manager.
++	AdvanceCommandProbe();
++
+ 	// Per-frame GUI upkeep (incremental GC, object ticks, promise jobs).
+ 	// A returned value means the page stack emptied: the msgbox close
+ 	// promise settled — with input connected, proof the OK callback ran
+@@ -760,6 +990,11 @@ void MainLoopIteration()
+ 
+ 	if (g_State->rendererReady)
+ 		RenderFrame();
++
++	// Keep the last observable frame on the canvas, then destroy CGame so its
++	// replay logger flushes and closes commands.txt before copying it to the
++	// stable MEMFS handoff path consumed by the CDP gate.
++	FinishCommandProbe();
+ }
+ 
+ } // anonymous namespace
+@@ -827,6 +1062,12 @@ int main(int argc, char* argv[])
+ 
+ 	g_State = new VisualState();
+ 	g_State->noRender = args.Has("norender");
++	g_State->commandProbe = args.Has("command-probe");
++	if (g_State->commandProbe && g_State->noRender)
++	{
++		debug_printf("FATAL: -command-probe requires the browser renderer and input\n");
++		return 1;
++	}
+ 	g_State->scriptEngine = std::make_unique<ScriptEngine>();
+ 	g_State->xeromycesEngine = std::make_unique<CXeromycesEngine>();
+ 	g_State->taskManager = std::make_unique<Threading::TaskManager>();
+@@ -881,6 +1122,13 @@ int main(int argc, char* argv[])
+ 
+ 		if (args.Has("msgbox"))
+ 			SwitchToMsgboxPage();
++		if (g_State->commandProbe)
++		{
++			// Registered last, this opt-in handler sees the right-click first and
++			// passes every unrelated event to the normal GUI/camera chain.
++			in_add_handler(CommandProbeInputHandler);
++			debug_printf("SPIKE: native command-probe input handler registered\n");
++		}
+ 	}
+ 
+ 	// -replay replays a commands.txt through the simulation and draws its

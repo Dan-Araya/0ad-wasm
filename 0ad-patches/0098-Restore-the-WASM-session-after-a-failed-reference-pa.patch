@@ -1,0 +1,134 @@
+From c9742dccd8173b61e4658697ee2fe2855741ab47 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 13:44:05 -0300
+Subject: [PATCH] Restore the WASM session after a failed reference page
+
+---
+ .../public/gui/reference/civinfo/civinfo.js   |  6 ++--
+ .../gui/reference/structree/structree.js      |  6 ++--
+ .../public/gui/session/top_panel/CivIcon.js   | 29 +++++++++++++------
+ source/gui/GUIManager.cpp                     | 24 ++++++++++++++-
+ 4 files changed, 51 insertions(+), 14 deletions(-)
+
+diff --git a/binaries/data/mods/public/gui/reference/civinfo/civinfo.js b/binaries/data/mods/public/gui/reference/civinfo/civinfo.js
+index a4877212bb..230780ddce 100644
+--- a/binaries/data/mods/public/gui/reference/civinfo/civinfo.js
++++ b/binaries/data/mods/public/gui/reference/civinfo/civinfo.js
+@@ -1,9 +1,11 @@
+ /**
+  * Initialize the dropdown containing all the available civs.
+  */
+-function init(data)
++async function init(data)
+ {
+-	const promise = new Promise(closePageCallback => { g_Page = new CivInfoPage(closePageCallback); });
++	let closePage;
++	const promise = new Promise(resolve => { closePage = resolve; });
++	g_Page = new CivInfoPage(closePage);
+ 
+ 	if (data?.civ)
+ 		g_Page.civSelection.selectCiv(data.civ);
+diff --git a/binaries/data/mods/public/gui/reference/structree/structree.js b/binaries/data/mods/public/gui/reference/structree/structree.js
+index a738f7751e..49aded116b 100644
+--- a/binaries/data/mods/public/gui/reference/structree/structree.js
++++ b/binaries/data/mods/public/gui/reference/structree/structree.js
+@@ -3,9 +3,11 @@
+  *
+  * @param {Object} data - Parameters passed from the code that calls this page into existence.
+  */
+-function init(data)
++async function init(data)
+ {
+-	const promise = new Promise(closePageCallback => { g_Page = new StructreePage(closePageCallback); });
++	let closePage;
++	const promise = new Promise(resolve => { closePage = resolve; });
++	g_Page = new StructreePage(closePage);
+ 
+ 	if (data?.civ)
+ 		g_Page.civSelection.selectCiv(data.civ);
+diff --git a/binaries/data/mods/public/gui/session/top_panel/CivIcon.js b/binaries/data/mods/public/gui/session/top_panel/CivIcon.js
+index 30281af3bc..d2a7e7af5a 100644
+--- a/binaries/data/mods/public/gui/session/top_panel/CivIcon.js
++++ b/binaries/data/mods/public/gui/session/top_panel/CivIcon.js
+@@ -34,16 +34,27 @@ class CivIcon
+ 		closeOpenDialogs();
+ 		g_PauseControl.implicitPause();
+ 
+-		this.dialogSelection = await Engine.OpenChildPage(
+-			page,
+-			{
+-				// If an Observer triggers `openPage()` via hotkey, g_ViewedPlayer could be -1 or 0
+-				// (depending on whether they're "viewing" no-one or gaia respectively)
+-				"civ": this.dialogSelection.args.civ ?? g_Players[Math.max(g_ViewedPlayer, 1)].civ
++		try
++		{
++			const selection = await Engine.OpenChildPage(
++				page,
++				{
++					// An Observer might be viewing no player or Gaia.
++					"civ": this.dialogSelection.args.civ ?? g_Players[Math.max(g_ViewedPlayer, 1)].civ
+ 
+-				// TODO add info about researched techs and unlocked entities
+-			});
+-		resumeGame();
++					// TODO add info about researched techs and unlocked entities
++				});
++			if (selection?.page && selection.args)
++				this.dialogSelection = selection;
++		}
++		catch (reason)
++		{
++			error(`Failed to open ${page}: ${reason}`);
++		}
++		finally
++		{
++			resumeGame();
++		}
+ 	}
+ 
+ 	rebuild()
+diff --git a/source/gui/GUIManager.cpp b/source/gui/GUIManager.cpp
+index aa046e1578..81a3f16a24 100644
+--- a/source/gui/GUIManager.cpp
++++ b/source/gui/GUIManager.cpp
+@@ -217,10 +217,29 @@ void CGUIManager::SGUIPage::LoadPage(ScriptContext& scriptContext)
+ 	VfsPath path = VfsPath("gui") / m_Name;
+ 	inputs.insert(path);
+ 
++#if OS_EMSCRIPTEN
++	// Let the page stack close an unloadable page and return focus to its parent.
++	// A page without a sending promise cannot be processed by MaybeClose.
++	const auto failPageLoad = [&]()
++	{
++		JS::RootedObject promise{rq.cx, JS::NewPromiseObject(rq.cx, nullptr)};
++		const std::string message = "Could not load GUI page " + path.string8();
++		JS::RootedString reason{rq.cx, JS_NewStringCopyZ(rq.cx, message.c_str())};
++		JS::RootedValue error{rq.cx, JS::StringValue(reason)};
++		sendingPromise = std::make_shared<JS::PersistentRootedObject>(rq.cx, promise);
++		// MaybeClose consumes this rejection on behalf of the caller.
++		ENSURE(JS::SetAnyPromiseIsHandled(rq.cx, promise));
++		JS::RejectPromise(rq.cx, promise, error);
++	};
++#endif
+ 	CXeromyces xero;
+ 	if (xero.Load(g_VFS, path, "gui_page") != PSRETURN_OK)
+-		// Fail silently (Xeromyces reported the error)
++	{
++#if OS_EMSCRIPTEN
++		failPageLoad();
++#endif
+ 		return;
++	}
+ 
+ 	int elmt_page = xero.GetElementID("page");
+ 	int elmt_include = xero.GetElementID("include");
+@@ -230,6 +249,9 @@ void CGUIManager::SGUIPage::LoadPage(ScriptContext& scriptContext)
+ 	if (root.GetNodeName() != elmt_page)
+ 	{
+ 		LOGERROR("GUI page '%s' must have root element <page>", utf8_from_wstring(m_Name));
++#if OS_EMSCRIPTEN
++		failPageLoad();
++#endif
+ 		return;
+ 	}
+ 

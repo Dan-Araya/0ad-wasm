@@ -1,0 +1,55 @@
+From bffccd8a188afad0dc22df96dabe48534311fd4e Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 11 Jul 2026 23:00:08 -0400
+Subject: [PATCH 11/92] Run TaskManager tasks inline under Emscripten
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Single-threaded Emscripten cannot spawn the >=3 worker std::threads the
+TaskManager insists on (a non-pthread build aborts on thread creation).
+Under OS_EMSCRIPTEN the constructor spawns no workers and PushTask
+executes the task inline, completing futures synchronously. Callers
+(CCmpRangeManager, MapReader, Profiler2, ...) observe 0 workers and use
+their existing main-thread fallback paths, which the multiplayer design
+already requires to be deterministic — confirmed by the byte-exact
+199-turn replay regression.
+
+The thread machinery is untouched for every other platform. Replaces
+the out-of-tree replacement TU wasm-libs/stubs/TaskManagerStub.cpp.
+---
+ source/ps/TaskManager.cpp | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/source/ps/TaskManager.cpp b/source/ps/TaskManager.cpp
+index 20277797d1..8c4f332015 100644
+--- a/source/ps/TaskManager.cpp
++++ b/source/ps/TaskManager.cpp
+@@ -168,8 +168,14 @@ TaskManager::TaskManager() : TaskManager(GetDefaultNumberOfWorkers())
+ TaskManager::TaskManager(size_t numberOfWorkers)
+ 	: m{std::make_unique<Impl>()}
+ {
++#if OS_EMSCRIPTEN
++	// Single-threaded environment: spawn no workers. PushTask executes
++	// tasks inline, and callers (CCmpRangeManager, MapReader, ...) see 0
++	// workers and stay on their existing main-thread paths.
++#else
+ 	numberOfWorkers = Clamp<size_t>(numberOfWorkers, MIN_WORKERS, MAX_WORKERS);
+ 	m->SetupWorkers(numberOfWorkers);
++#endif
+ }
+ 
+ TaskManager::~TaskManager() = default;
+@@ -192,6 +198,12 @@ void TaskManager::PushTask(std::function<void()> task, TaskPriority priority)
+ 
+ void TaskManager::Impl::PushTask(std::function<void()>&& task, TaskPriority priority)
+ {
++#if OS_EMSCRIPTEN
++	// No workers exist to pop the queue; run the task inline so futures
++	// complete synchronously.
++	task();
++	return;
++#endif
+ 	std::mutex& mutex = priority == TaskPriority::NORMAL ? m_GlobalMutex : m_GlobalLowPriorityMutex;
+ 	std::deque<QueueItem>& queue = priority == TaskPriority::NORMAL ? m_GlobalQueue : m_GlobalLowPriorityQueue;
+ 	std::atomic<bool>& hasWork = priority == TaskPriority::NORMAL ? m_HasWork : m_HasLowPriorityWork;

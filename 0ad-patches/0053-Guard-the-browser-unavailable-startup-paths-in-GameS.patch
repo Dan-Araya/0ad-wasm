@@ -1,0 +1,159 @@
+From f601f1b2fe34247ad27fc2077a4a3c28c49ec138 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 8 Aug 2026 19:37:00 -0400
+Subject: [PATCH 53/92] Guard the browser-unavailable startup paths in
+ GameSetup
+
+Init() and InitGraphics() reach five things a wasm32 browser build cannot
+run. None of them is a link error: the visual target links with
+-sERROR_ON_UNDEFINED_SYMBOLS=0, so each missing symbol survives as a stub
+that aborts with "missing function: <symbol>" the moment it executes.
+Until now they were simply never reached, because the entry point
+open-coded its own startup instead of calling these functions.
+
+  - CNetHost::Initialize / Deinitialize -> enet_initialize. No wasm32
+    enet, and a tab cannot open UDP sockets.
+  - curl_global_init / curl_global_cleanup and g_UserReporter -> no
+    wasm32 curl.
+  - g_Profiler2.EnableHTTP / ShutDownHTTP -> cpp-httplib, which would
+    also need to listen on a port. Reachable through the
+    profiler2.autoenable config key, so leaving it in was a trap rather
+    than dead code: it adds 8 stub symbols that abort when set.
+  - RunHardwareDetection -> HWDetect.cpp is not part of the wasm32 build
+    at all (see premake5.lua); it reports through curl and reads
+    SMBIOS/NUMA/CPU topology, none of which a browser exposes.
+  - game_view_handler -> dereferences g_Game->GetView() unconditionally
+    once a game is started, and this target creates no CGameView, so
+    registering it would turn the first event during a replay into a
+    null dereference. There is no camera to drive without a view either.
+
+Also apply -locale=<code> to the config database before L10n is
+constructed. The browser build selects its dictionary that way and the
+reproduction guides of the ICU/L10n spikes use that spelling; the
+generic -conf=locale:<code> keeps working too.
+
+Lobby, multiplayer game setup and mod.io will have to either link enet,
+curl and libsodium for real or gain a CONFIG2_* of their own.
+---
+ source/ps/GameSetup/GameSetup.cpp | 46 +++++++++++++++++++++++++++++++
+ 1 file changed, 46 insertions(+)
+
+diff --git a/source/ps/GameSetup/GameSetup.cpp b/source/ps/GameSetup/GameSetup.cpp
+index d2972707d6..b3ccb19328 100644
+--- a/source/ps/GameSetup/GameSetup.cpp
++++ b/source/ps/GameSetup/GameSetup.cpp
+@@ -265,7 +265,15 @@ void InitInput()
+ 	//  in the chain. I.e. the last one in the list added, is the
+ 	//  only handler that can block all messages before they are
+ 	//  processed.
++#if !OS_EMSCRIPTEN
+ 	in_add_handler(game_view_handler);
++#else
++	// No CGameView is created in this target (see the OS_EMSCRIPTEN guard in
++	// ps/Game.cpp), and game_view_handler dereferences g_Game->GetView()
++	// unconditionally once a game is started: registering it would turn the
++	// first event during a replay into a null dereference. There is no camera
++	// to drive without a view either.
++#endif
+ 
+ 	in_add_handler(CProfileViewer::InputThunk);
+ 
+@@ -382,17 +390,21 @@ void ShutdownNetworkAndUI()
+ 
+ 	g_RenderingOptions.ClearHooks();
+ 
++#if !OS_EMSCRIPTEN
+ 	g_Profiler2.ShutDownHTTP();
++#endif
+ 	g_Profiler2.ShutdownGPU();
+ 
+ 	if (hasRenderer)
+ 		g_VideoMode.Shutdown();
+ 
+ 	ShutdownSDL();
++#if !OS_EMSCRIPTEN
+ 	g_UserReporter.Deinitialize();
+ 
+ 	// Cleanup curl now that g_ModIo and g_UserReporter have been shutdown.
+ 	curl_global_cleanup();
++#endif
+ 
+ 	delete &g_L10n;
+ }
+@@ -422,7 +434,9 @@ void ShutdownConfigAndSubsequent()
+ 	PROFILE2("shutdown misc");
+ 	timer_DisplayClientTotals();
+ 
++#if !OS_EMSCRIPTEN
+ 	CNetHost::Deinitialize();
++#endif
+ 
+ 	// Should be destroyed last, since the above uses them.
+ 	delete &g_Profiler;
+@@ -610,26 +624,52 @@ bool Init(const CmdLineArgs& args, int flags)
+ 		return false;
+ 	}
+ 
++	// enet, curl and libsodium have no wasm32 build: the visual target links
++	// with -sERROR_ON_UNDEFINED_SYMBOLS=0, so their symbols survive as stubs
++	// that abort with "missing function: <symbol>" the moment they run. The
++	// browser cannot open UDP sockets nor report usage anonymously anyway, so
++	// the three entry points that would reach them are guarded out here
++	// (mirrored in ShutdownNetworkAndUI / ShutdownConfigAndSubsequent). Lobby,
++	// multiplayer game setup and mod.io will have to either link them for real
++	// or gain a CONFIG2_* of their own.
++#if !OS_EMSCRIPTEN
+ 	CNetHost::Initialize();
++#endif
+ 
+ #if CONFIG2_AUDIO
+ 	if (!args.Has("autostart-nonvisual") && !g_DisableAudio)
+ 		ISoundManager::CreateSoundManager();
+ #endif
+ 
++#if OS_EMSCRIPTEN
++	// The browser build selects its dictionary with -locale=<code>, which has
++	// to reach the config database before L10n reads the "locale" key. The
++	// generic -conf=locale:<code> works too; this keeps the shorter spelling
++	// the reproduction guides use.
++	if (const CStr locale = args.Get("locale"); !locale.empty())
++		g_ConfigDB.SetValueString(CFG_COMMAND, "locale", locale);
++#endif
++
+ 	new L10n;
+ 
++#if !OS_EMSCRIPTEN
+ 	// Optionally start profiler HTTP output automatically
+ 	// (By default it's only enabled by a hotkey, for security/performance)
++	// A tab cannot listen on a port, and cpp-httplib has no wasm32 build
++	// either: leaving this in would only add 8 more stub symbols that abort
++	// as soon as someone sets profiler2.autoenable.
+ 	if (g_ConfigDB.Get("profiler2.autoenable", false))
+ 		g_Profiler2.EnableHTTP();
++#endif
+ 
++#if !OS_EMSCRIPTEN
+ 	// Initialise everything except Win32 sockets (because our networking
+ 	// system already inits those)
+ 	curl_global_init(CURL_GLOBAL_ALL & ~CURL_GLOBAL_WIN32);
+ 
+ 	if (!g_Quickstart)
+ 		g_UserReporter.Initialize(); // after config
++#endif
+ 
+ 	PROFILE2_EVENT("Init finished");
+ 	return true;
+@@ -648,7 +688,13 @@ void InitGraphics(const CmdLineArgs& args, int flags, const std::vector<CStr>& i
+ 			throw PSERROR_System_VmodeFailed(); // abort startup
+ 	}
+ 
++#if !OS_EMSCRIPTEN
+ 	RunHardwareDetection(!g_Quickstart, g_VideoMode.GetBackendDevice());
++#else
++	// HWDetect.cpp is not part of the wasm32 build (see premake5.lua): it
++	// reports through curl and reads SMBIOS/NUMA/CPU topology, none of which a
++	// browser exposes. The symbol does not exist, so this must not be called.
++#endif
+ 
+ 	// Optionally start profiler GPU timings automatically
+ 	// (By default it's only enabled by a hotkey, for performance/compatibility)

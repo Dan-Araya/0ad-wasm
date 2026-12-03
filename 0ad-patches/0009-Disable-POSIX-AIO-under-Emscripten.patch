@@ -1,0 +1,58 @@
+From 8ee7ab84b179d4fbd91b0357c4e5406258673476 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 11 Jul 2026 22:43:46 -0400
+Subject: [PATCH 09/92] Disable POSIX AIO under Emscripten
+
+Emscripten provides no aio.h. Follow the existing patterns for both
+halves of the problem:
+
+- config2.h: add OS_EMSCRIPTEN to the CONFIG2_FILE_ENABLE_AIO=0 list
+  (like OpenBSD). Emscripten is not OS_LINUX (__linux__ is not
+  predefined), so without this the default silently flips to 1.
+- posix_aio.h: define the aiocb/LIO_* symbols inline like on
+  Android/OpenBSD instead of including <aio.h>, since the io/VFS
+  translation units reference the types even with AIO disabled.
+
+This lets lib/file/{io,posix}/real_directory/write_buffer/archive_zip
+compile without the out-of-tree aio.h type shim
+(wasm-libs/include/aio.h) and without an explicit
+-DCONFIG2_FILE_ENABLE_AIO=0 in the build.
+---
+ source/lib/config2.h         | 4 +++-
+ source/lib/posix/posix_aio.h | 8 ++++----
+ 2 files changed, 7 insertions(+), 5 deletions(-)
+
+diff --git a/source/lib/config2.h b/source/lib/config2.h
+index ca6a4dd80c..ca5161ec96 100644
+--- a/source/lib/config2.h
++++ b/source/lib/config2.h
+@@ -56,7 +56,9 @@
+ // work around a bug introduced in Linux 2.6.38
+ // (http://www.wildfiregames.com/forum/index.php?showtopic=14561&view=findpost&p=217710)
+ // OpenBSD doesn't provide aio.h so we disable its use
+-# if OS_LINUX || OS_OPENBSD
++// Emscripten doesn't provide aio.h either (note: it is not OS_LINUX, so it
++// must be listed explicitly or the default would flip to 1)
++# if OS_LINUX || OS_OPENBSD || OS_EMSCRIPTEN
+ #  define CONFIG2_FILE_ENABLE_AIO 0
+ # else
+ #  define CONFIG2_FILE_ENABLE_AIO 1
+diff --git a/source/lib/posix/posix_aio.h b/source/lib/posix/posix_aio.h
+index c512e66819..3e50dc9084 100644
+--- a/source/lib/posix/posix_aio.h
++++ b/source/lib/posix/posix_aio.h
+@@ -30,10 +30,10 @@
+ 
+ #if OS_WIN
+ # include "lib/sysdep/os/win/wposix/waio.h"
+-#elif OS_ANDROID || OS_OPENBSD
+-// Android doesn't provide aio.h. We don't actually use aio on Linuxes (see
+-// CONFIG2_FILE_ENABLE_AIO) but we use its symbols and structs, so define
+-// them here
++#elif OS_ANDROID || OS_OPENBSD || OS_EMSCRIPTEN
++// Android and Emscripten don't provide aio.h. We don't actually use aio on
++// Linuxes (see CONFIG2_FILE_ENABLE_AIO) but we use its symbols and structs,
++// so define them here
+ # if OS_OPENBSD
+ // OpenBSD 5.1 (latest version at time of writing) has no struct sigevent defined,
+ // so we do this here.

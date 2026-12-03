@@ -1,0 +1,61 @@
+{
+	"index": "$WRAPPER/build-premake-wasm/visual/bin/asset-index.json",
+	"grupos": {
+		"XML de página (includes)": {
+			"total": 8,
+			"faltan": [
+				"/data/mods/public/gui/page_summary.xml",
+				"/data/mods/public/gui/summary/summary.xml"
+			],
+			"bytes": 7225
+		},
+		"scripts de <script directory>": {
+			"total": 44,
+			"faltan": [
+				"/data/mods/public/gui/summary/counters.js",
+				"/data/mods/public/gui/summary/layout.js",
+				"/data/mods/public/gui/summary/summary.js",
+				"/data/mods/public/gui/summary/summary.xml"
+			],
+			"bytes": 52125
+		}
+	},
+	"cierre": {
+		"ficheros": 6,
+		"bytes": 59350
+	},
+	"arte en Git LFS (fuera del cierre)": {
+		"previsualizaciones de mapa": {
+			"total": 246,
+			"faltan": 246,
+			"bytes": 32222
+		},
+		"emblemas de civilización": {
+			"total": 24,
+			"faltan": 24,
+			"bytes": 3118
+		},
+		"fondos de la pantalla de carga": {
+			"total": 9,
+			"faltan": 9,
+			"bytes": 1131
+		}
+	},
+	"catálogos excluidos a propósito": {
+		"maps/skirmishes": {
+			"total": 77,
+			"faltan": 77,
+			"bytes": 65971607
+		},
+		"maps/scenarios": {
+			"total": 77,
+			"faltan": 77,
+			"bytes": 25776002
+		},
+		"maps/random (generadores)": {
+			"total": 149,
+			"faltan": 101,
+			"bytes": 1075823
+		}
+	}
+}

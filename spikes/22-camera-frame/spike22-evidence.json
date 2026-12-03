@@ -1,0 +1,79 @@
+{
+  "assetStats": {
+    "revision": "d3e5c7b024575d9a374eef7414a1a8275f85d6c0d984f29a524a37b45d07dd37",
+    "profiles": [
+      "replay"
+    ],
+    "startup": {
+      "label": "startup",
+      "files": 2795,
+      "networkBytes": 0,
+      "cacheBytes": 38483874,
+      "localBytes": 0,
+      "failures": [],
+      "ms": 971
+    },
+    "groups": {}
+  },
+  "actorFocus": "SPIKE: focusing grass actor entity 754 at 86.50 23.06 94.66",
+  "inputPath": "DOM/CDP -> SDL2 -> in_dispatch_event -> hotkeys -> game_view_handler",
+  "inputEvidence": {
+    "wheelEvent": "SPIKE: input SDL_MOUSEWHEEL x 0 y -3 focus 1",
+    "wheelHotkey": "SPIKE: input hotkey type 32768 name camera.zoom.wheel.out focus 1",
+    "panEvent": "SPIKE: input SDL_MOUSEMOTION middle at 532 394 rel 20 10 focus 1",
+    "panHotkey": "SPIKE: input hotkey type 32768 name camera.pan focus 1"
+  },
+  "nativeRendererFrame": true,
+  "camera": {
+    "initial": {
+      "label": "initial",
+      "position": [
+        51.745,
+        57.636,
+        59.904
+      ],
+      "pivot": [
+        86.499,
+        23.222,
+        94.658
+      ],
+      "zoom": 60,
+      "raw": "SPIKE: camera initial position 51.745 57.636 59.904 pivot 86.499 23.222 94.658 zoom 60.000"
+    },
+    "zoomed": {
+      "label": "changed",
+      "position": [
+        40.624,
+        68.579,
+        48.783
+      ],
+      "pivot": [
+        87.611,
+        22.058,
+        95.77
+      ],
+      "zoom": 92,
+      "raw": "SPIKE: camera changed position 40.624 68.579 48.783 pivot 87.611 22.058 95.770 zoom 92.000"
+    },
+    "panned": {
+      "label": "changed",
+      "position": [
+        41.406,
+        76.521,
+        14.393
+      ],
+      "pivot": [
+        94.167,
+        23.741,
+        69.399
+      ],
+      "zoom": 92,
+      "raw": "SPIKE: camera changed position 41.406 76.521 14.393 pivot 94.167 23.741 69.399 zoom 92.000"
+    },
+    "zoomDelta": 32,
+    "panPivotDelta": 27.173714817816126
+  },
+  "replay": "200 hashes ok, 0 mismatches",
+  "actorErrors": [],
+  "knownMissingActors": 31
+}

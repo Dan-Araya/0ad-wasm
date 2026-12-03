@@ -1,0 +1,35 @@
+From dbc871f6d04eafc1abee14231b497316ded5012f Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 8 Aug 2026 15:17:22 -0400
+Subject: [PATCH 50/92] Document the main-menu patches in BUILD_WASM.md
+
+---
+ BUILD_WASM.md | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+
+diff --git a/BUILD_WASM.md b/BUILD_WASM.md
+index 8500acf4b9..d86c4aadef 100644
+--- a/BUILD_WASM.md
++++ b/BUILD_WASM.md
+@@ -129,6 +129,21 @@ este doc): ver
+   frame. `FormatDecimalNumberIntoString` además comprueba el estado y el
+   puntero de ICU, con fallback portable, en lugar de abortar si faltan
+   datos. Goldens intactos. Ver `../spikes/SPIKE_ICU_DATA.md`.
++- **Spike menú principal (el GUI del mod `public`, 2026-08-08):** el
++  entry point visual sale del mod base. `-pregame` abre
++  `page_pregame.xml`: menú real, con su módulo ES cargado por el
++  ModuleLoader del `GUIManager`, los scripts de `gui/common/` y
++  `GuiScriptingInit` registrando la superficie JSI del motor (46
++  funciones `Engine.*` distintas; las 22 unidades de
++  `ScriptFunctions.cpp` ya enlazaban desde el spike 08). El msgbox sigue
++  siendo el defecto para que las guías de los spikes 12–15 valgan sin
++  cambios. La configuración deja de construirse a mano: se monta
++  `config/` y se llama `CONFIG_Init`, como `InitVfs` + `Init` en
++  `GameSetup.cpp`. La profundidad de la pila de páginas se loguea cuando
++  cambia, que es como se ve en el log una página hija abierta por el JS
++  del mod (`Engine.OpenChildPage`). Verificado en Chrome: menú dibujado
++  con arte real, hover, click en «Credits» y `page_credits.xml` abierta
++  encima. Goldens intactos. Ver `../spikes/SPIKE_MENU_PRINCIPAL.md`.
+ 
+ ## Cómo construir
+ 

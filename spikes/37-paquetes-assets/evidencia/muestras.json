@@ -1,0 +1,62 @@
+{
+  "loose": {
+    "mode": "loose",
+    "fetchMs": 76768.20000004582,
+    "bodyMs": 39652.59999998566,
+    "decodeMs": 0,
+    "mountMs": 141.9999999664724,
+    "requests": 880,
+    "wireBytes": 65568025,
+    "wallMs": 9756.399999999441,
+    "files": 880,
+    "mismatches": [],
+    "http": {
+      "requests": 885,
+      "bytesCDP": 70302625,
+      "statuses": {
+        "200": 884,
+        "404": 1
+      }
+    }
+  },
+  "raw": {
+    "mode": "raw",
+    "fetchMs": 17250.10000000056,
+    "bodyMs": 30408,
+    "decodeMs": 0,
+    "mountMs": 69.20000000018626,
+    "requests": 12,
+    "wireBytes": 65568025,
+    "wallMs": 5488.4000000003725,
+    "files": 880,
+    "mismatches": [],
+    "http": {
+      "requests": 17,
+      "bytesCDP": 70090164,
+      "statuses": {
+        "200": 16,
+        "404": 1
+      }
+    }
+  },
+  "gzip": {
+    "mode": "gzip",
+    "fetchMs": 7342.39999999851,
+    "bodyMs": 12668.299999999814,
+    "decodeMs": 754.7000000020489,
+    "mountMs": 113.19999999832362,
+    "requests": 12,
+    "wireBytes": 27610731,
+    "wallMs": 2473.5,
+    "files": 880,
+    "mismatches": [],
+    "http": {
+      "requests": 17,
+      "bytesCDP": 32132869,
+      "statuses": {
+        "200": 16,
+        "404": 1
+      }
+    }
+  }
+}

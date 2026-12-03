@@ -1,0 +1,66 @@
+From 63d456bab6cb4ebb0a7af96677e063834eacaa6f Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Tue, 25 Aug 2026 00:21:52 -0400
+Subject: [PATCH 69/92] Document the reproducible human command
+
+---
+ BUILD_WASM.md | 29 +++++++++++++++++++++++------
+ 1 file changed, 23 insertions(+), 6 deletions(-)
+
+diff --git a/BUILD_WASM.md b/BUILD_WASM.md
+index 717ae13722..8eb00dc826 100644
+--- a/BUILD_WASM.md
++++ b/BUILD_WASM.md
+@@ -237,6 +237,22 @@ este doc): ver
+   `game_view_handler`, con zoom +32, paneo del pivote 27,174 unidades y replay
+   200/200. Las cuatro puertas Node y el build nativo quedaron verdes. Ver
+   `../spikes/SPIKE_CAMARA_FRAME.md`.
++- **Spike comando humano reproducible (2026-08-25):** el flag opt-in
++  `-command-probe` convierte el replay Mainland en una sesión local grabada,
++  conserva sus dos Petra y selecciona de forma determinista una unidad móvil
++  del jugador 1. La simulación se detiene con `CurrentTurn == 50`; solo entonces
++  un mouse-up derecho real puede atravesar un handler nativo registrado por
++  capacidad. El punto de terreno calculado por la cámara se cuantiza a 1/16
++  antes de construir un `walk`, que cruza `ICmpCommandQueue` y
++  `CLocalTurnManager`, queda asignado al turno de ejecución 51 y mueve la
++  entidad. `CReplayLogger` graba exactamente ese comando y el entry añade un
++  hash full después de cada uno de los 60 turnos; al cerrar copia el archivo a
++  `/spike23-command-replay.txt` para que el gate CDP lo preserve. El replay
++  resultante reproduce 60/60 tanto en WASM como en el binario nativo; los dos
++  goldens existentes siguen 200/200 y 501/501, y la regresión de cámara vuelve
++  a medir zoom +32 y paneo. Reserva: la unidad se preselecciona en C++ y su
++  actor no pertenece todavía al perfil; `page_session.xml` y la selección GUI
++  quedan para el siguiente corte. Ver `../spikes/SPIKE_COMANDO_HUMANO.md`.
+ 
+ ## Cómo construir
+ 
+@@ -305,6 +321,7 @@ link headless; sus globales los aporta `../wasm-libs/stubs/PlatformStubs.cpp`).
+ ```sh
+ bash wasm-libs/verify.sh                          # mainland, 200 turnos
+ bash wasm-libs/verify.sh verify2_commands.txt 501 # anatolian, 501 turnos
++bash wasm-libs/verify.sh spike23_commands.txt 60  # comando humano, 60 turnos
+ ```
+ 
+ Reproducen los replays congelados con los hashes golden nativos incrustados
+@@ -314,15 +331,15 @@ Goldens congelados en `../wasm-libs/hash-comparison/GOLDEN*_native.txt`
+ 
+ ## Pendiente (fuera del alcance headless)
+ 
+-- Conectar input humano con la simulación. El frame, la cámara y su handler ya
+-  son nativos, pero el usuario todavía no selecciona una entidad ni envía una
+-  orden al `TurnManager`; el siguiente corte debe grabar y reproducir un
+-  comando en un turno definido sin filtrar el timing del navegador.
++- Sustituir la preselección determinista del probe por `page_session.xml`,
++  selección real y el flujo GUI completo de órdenes. El gesto ya alcanza el
++  `TurnManager` y se reproduce entre arquitecturas, pero todavía no nace en la
++  interfaz de sesión del mod.
+ - Completar actores por escenas. El perfil actual garantiza un solo actor
+   estático; el resto de unidades del replay registra ausencias conocidas y
+   todavía no hay animación/skinning demostrados.
+-- Partida nueva desde el menú: nada de lo que hace el usuario llega al
+-  `TurnManager` todavía.
++- Partida nueva desde el menú: el comando probado parte de los atributos
++  congelados de Mainland, no del flujo «Single-player» del pregame.
+ - Threads (`-pthread` + SharedArrayBuffer, incluye rebuild de SpiderMonkey).
+ - Reactivar `-sERROR_ON_UNDEFINED_SYMBOLS` (=1) cuando icu/curl/enet/sodium
+   dejen de ser header-only.

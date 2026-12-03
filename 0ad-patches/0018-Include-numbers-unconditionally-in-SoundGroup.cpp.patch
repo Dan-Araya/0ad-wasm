@@ -1,0 +1,35 @@
+From 0204fea8c5e768b0329bf133b236bfb1495a5976 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sun, 12 Jul 2026 18:36:43 -0400
+Subject: [PATCH 18/92] Include <numbers> unconditionally in SoundGroup.cpp
+
+std::numbers::pi_v is used in the constructor, which exists regardless
+of CONFIG2_AUDIO, but the include sat inside the #if CONFIG2_AUDIO
+block. libstdc++ pulls <numbers> in transitively so the native
+--without-audio build never noticed; libc++ (Emscripten) does not.
+---
+ source/soundmanager/scripting/SoundGroup.cpp | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/source/soundmanager/scripting/SoundGroup.cpp b/source/soundmanager/scripting/SoundGroup.cpp
+index 061019f54f..8bcb00afc2 100644
+--- a/source/soundmanager/scripting/SoundGroup.cpp
++++ b/source/soundmanager/scripting/SoundGroup.cpp
+@@ -36,6 +36,9 @@
+ #include "soundmanager/SoundManager.h"
+ 
+ #include <algorithm>
++// Used in the constructor, which exists regardless of CONFIG2_AUDIO; with
++// libc++ nothing else pulls <numbers> in transitively.
++#include <numbers>
+ 
+ extern CGame *g_Game;
+ 
+@@ -54,7 +57,6 @@ extern CGame *g_Game;
+ 
+ #include <AL/al.h>
+ #include <cmath>
+-#include <numbers>
+ #include <utility>
+ 
+ constexpr ALfloat DEFAULT_ROLLOFF = 0.5f;

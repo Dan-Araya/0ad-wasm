@@ -1,0 +1,8 @@
+Primera corrida, 2026-11-28, UTC−03:00.
+16:18:44. Terminó app-com.google.Chrome-362389.scope en systemd de usuario.
+La preferencia Default/Preferences registró profile.exit_type = SessionEnded.
+El perfil no registró archivos de volcado de Crashpad.
+El registro de systemd-oomd no contiene eventos en el intervalo 16:14–16:23.
+Al consultar DevTools después del cierre, 127.0.0.1:19397 devolvió ECONNREFUSED.
+La última captura verificada por la conexión auxiliar es del turno 740.
+El registro disponible no permite identificar el origen del cierre de sesión.

@@ -1,0 +1,35 @@
+{
+  "turns": {
+    "replay antes del resumen": 7032,
+    "observador": 7091
+  },
+  "playerStates": {
+    "1": {
+      "state": "defeated",
+      "resourcesGathered": {
+        "vegetarianFood": 780,
+        "food": 780,
+        "wood": 0,
+        "stone": 0,
+        "metal": 0
+      }
+    },
+    "2": {
+      "state": "won",
+      "resourcesGathered": {
+        "vegetarianFood": 18513,
+        "food": 21438,
+        "wood": 40350,
+        "stone": 4232,
+        "metal": 4585
+      }
+    }
+  },
+  "magentaPixels": {
+    "16-base-ibera.webp": 0,
+    "20-resultado-conquista.webp": 0,
+    "14-base-gala-explorada.webp": 0,
+    "22-observador-terreno-ibero.webp": 0,
+    "21-observador-terreno-galo.webp": 0
+  }
+}

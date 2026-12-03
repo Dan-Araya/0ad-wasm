@@ -1,0 +1,85 @@
+spike28-perfil-sesion.cpuprofile: 45.3 s de perfil, 147549 muestras, 45.3 s atribuidos
+símbolos: 30420 nombres del mapa
+
+=== por categoría (self) ===
+   64.8 %     29.39 s  otro JS
+   34.7 %     15.74 s  wasm (motor)
+    0.2 %      0.09 s  program
+    0.2 %      0.07 s  glue GL (JS)
+    0.0 %      0.01 s  anonymous namespace)::MainLoopIteration
+    0.0 %      0.01 s  anonymous namespace)::TypedArrayObjectTemplate<unsigned char>::setElement(JSContext*, JS::Handle<js::TypedArrayObject*>, unsigned long long, JS::Handle<JS::Value>, JS::ObjectOpResult&
+    0.0 %      0.01 s  garbage collector
+    0.0 %      0.01 s  anonymous namespace)::DrawTextureImpl(Renderer::Backend::IDeviceCommandContext*, std::__2::shared_ptr<CTexture> const&, std::__2::array<float, 12ul> const&, std::__2::array<float, 12ul>, CColor const&, CColor const&, float, (anonymous namespace)::SBindingSlots const&
+    0.0 %      0.00 s  anonymous namespace)::SortComparatorStringifiedElements::operator()((anonymous namespace)::StringifiedElement const&, (anonymous namespace)::StringifiedElement const&, bool*
+    0.0 %      0.00 s  idle
+    0.0 %      0.00 s  anonymous namespace)::NameResolver::visit(js::frontend::ParseNode*
+    0.0 %      0.00 s  anonymous namespace)::AddEntity((anonymous namespace)::MinimapUnitVertex const&, VertexArrayIterator<unsigned char [4]>&, VertexArrayIterator<float [2]>&, float, bool
+    0.0 %      0.00 s  anonymous namespace)::GetString(char const*, unsigned long
+    0.0 %      0.00 s  anonymous namespace)::ProfileStart(std::__2::basic_string<char, std::__2::char_traits<char>, std::__2::allocator<char>> const&
+    0.0 %      0.00 s  anónima
+    0.0 %      0.00 s  anonymous namespace)::deepcopy(ScriptRequest const&, JS::Handle<JS::Value>
+    0.0 %      0.00 s  anonymous namespace)::IsVisibilityDirty(unsigned short, int
+
+=== top 30 SELF (dónde se quema el tiempo) ===
+   34.4 %     15.59 s  getError
+   18.1 %      8.19 s  wasm-to-js
+    8.4 %      3.81 s  js-to-wasm:ii:
+    7.8 %      3.55 s  void std::__2::allocator_traits<std::__2::allocator<unsigned char>>::construct[abi:ne200100]<unsigned char, vo
+    4.9 %      2.22 s  stackSave
+    4.2 %      1.90 s  invoke_vii
+    3.6 %      1.65 s  void std::__2::allocator_traits<std::__2::allocator<max_align_t>>::destroy[abi:ne200100]<max_align_t, void, 0>
+    2.5 %      1.15 s  getWasmTableEntry
+    2.4 %      1.08 s  std::__2::vector<unsigned char, std::__2::allocator<unsigned char>>::__construct_at_end(unsigned long)
+    2.4 %      1.08 s  js::RunScript(JSContext*, js::RunState&)
+    2.0 %      0.91 s  std::__2::vector<unsigned char, std::__2::allocator<unsigned char>>::__base_destruct_at_end[abi:ne200100](unsi
+    1.3 %      0.58 s  emscripten_stack_get_current
+    0.3 %      0.15 s  js::NativeGetProperty(JSContext*, JS::Handle<js::NativeObject*>, JS::Handle<JS::Value>, JS::Handle<JS::Propert
+    0.2 %      0.11 s  s3tc_decompress_level(unsigned long, unsigned long, unsigned long, unsigned char const*, unsigned long, void*)
+    0.2 %      0.10 s  js::GetProperty(JSContext*, JS::Handle<JS::Value>, JS::Handle<js::PropertyName*>, JS::MutableHandle<JS::Value>
+    0.2 %      0.09 s  (program)
+    0.2 %      0.08 s  bufferSubData
+    0.2 %      0.07 s  js::EnvironmentIter::settle()
+    0.1 %      0.06 s  js::InterpreterFrame::epilogue(JSContext*, unsigned char*)
+    0.1 %      0.05 s  js-to-wasm:ii:i
+    0.1 %      0.05 s  JSScript::bodyScope() const
+    0.1 %      0.05 s  _glGetError
+    0.1 %      0.05 s  js::InternalCallOrConstruct(JSContext*, JS::CallArgs const&, js::MaybeConstruct, js::CallReason)
+    0.1 %      0.04 s  js::BaseScript::enclosingScope() const
+    0.1 %      0.03 s  bool js::NativeSetProperty<(js::QualifiedBool)1>(JSContext*, JS::Handle<js::NativeObject*>, JS::Handle<JS::Pro
+    0.1 %      0.03 s  js::LookupNameNoGC(JSContext*, js::PropertyName*, JSObject*, JSObject**, js::NativeObject**, js::PropertyResul
+    0.1 %      0.03 s  JSScript::lookupScope(unsigned char const*) const
+    0.1 %      0.03 s  js::PropMapTable::lookupRaw(JS::PropertyKey) const
+    0.1 %      0.03 s  unsigned long S3tcBlock::access_bit_tbl<unsigned long long>(unsigned long long, unsigned long, unsigned long)
+    0.1 %      0.03 s  js::NativeObject::lookup(JSContext*, JS::PropertyKey)
+
+=== top 30 TOTAL (quién lo llama) ===
+  100.0 %     45.35 s  (root)
+   98.7 %     44.75 s  wasm-to-js
+   98.3 %     44.59 s  (anónima)
+   98.3 %     44.59 s  MainLoop_runner
+   98.3 %     44.59 s  runIter
+   98.3 %     44.59 s  js-to-wasm:iiiiiii:i
+   98.3 %     44.59 s  callUserCallback
+   98.3 %     44.59 s  (anonymous namespace)::MainLoopIteration()
+   96.4 %     43.73 s  js-to-wasm:ii:
+   96.3 %     43.66 s  invoke_vii
+   93.3 %     42.31 s  invoke_viii
+   93.3 %     42.30 s  js-to-wasm:iii:
+   89.7 %     40.67 s  CRenderer::RenderFrameImpl(Renderer::Backend::ISwapChain&, bool, bool)
+   72.3 %     32.80 s  invoke_viiiii
+   72.3 %     32.79 s  js-to-wasm:iiiii:
+   64.4 %     29.19 s  Renderer::Backend::GL::(anonymous namespace)::UploadDynamicBufferRegionImpl(unsigned int, unsigned int, unsign
+   53.1 %     24.07 s  CGameView::Prepare(Renderer::Backend::IDeviceCommandContext*)
+   52.9 %     24.00 s  CSceneRenderer::PrepareSubmissions(Renderer::Backend::IDeviceCommandContext*, CBoundingBoxAligned const&)
+   51.1 %     23.19 s  VertexArray::UploadIfNeeded(Renderer::Backend::IDeviceCommandContext*)
+   51.1 %     23.19 s  Renderer::Backend::GL::CDeviceCommandContext::UploadBufferRegion(Renderer::Backend::IBuffer*, unsigned int, un
+   51.1 %     23.19 s  Renderer::Backend::GL::CDeviceCommandContext::UploadBuffer(Renderer::Backend::IBuffer*, std::__2::function<voi
+   40.7 %     18.44 s  ShaderModelRenderer::UploadModels(Renderer::Backend::IDeviceCommandContext*)
+   40.7 %     18.44 s  CPUSkinnedModelVertexRenderer::UploadModelsData(Renderer::Backend::IDeviceCommandContext*, std::__2::span<CMod
+   34.6 %     15.67 s  ogl_WarnIfErrorLoc(char const*, int)
+   34.5 %     15.64 s  _glGetError
+   34.4 %     15.59 s  getError
+   29.6 %     13.43 s  CRenderer::RenderFrame2D(bool, bool)
+   27.3 %     12.40 s  std::__2::vector<unsigned char, std::__2::allocator<unsigned char>>::__construct_at_end(unsigned long)
+   25.1 %     11.39 s  std::__2::vector<unsigned char, std::__2::allocator<unsigned char>>::~vector[abi:ne200100]()
+   25.1 %     11.39 s  std::__2::vector<unsigned char, std::__2::allocator<unsigned char>>::__destroy_vector::operator()[abi:ne200100

@@ -1,0 +1,35 @@
+SHA-256 WASM original y relink con --emit-symbol-map: 991b7ed178cb8489fef6aa0b77e3b8918daf997be16e1c408fc5da004f01969d
+
+  js             append
+  js             put_char
+  js             write
+  js             write
+  js             doWritev
+  js             _fd_write
+wasm 19693 0x00b36df2 __stdio_write
+wasm 19719 0x00b379ef __fwritex
+wasm 19856 0x00b4221a out
+wasm 19855 0x00b421be printf_core
+wasm 19854 0x00b417e3 __vfprintf_internal
+wasm 19864 0x00b43224 vfiprintf
+wasm 19770 0x00b3a99c iprintf
+wasm 14597 0x0092c2c2 debug_printf(char const*, ...)
+  js             invoke_vii
+wasm 14717 0x00939289 sys_display_error(wchar_t const*, unsigned long)
+wasm 14595 0x0092bce4 debug_DisplayError(wchar_t const*, unsigned long, void*, wchar_t const*, wchar_t const*, int, char const*, std::__2::atomic<bool>*)
+wasm 14599 0x0092c387 debug_OnAssertionFailure(wchar_t const*, std::__2::atomic<bool>*, wchar_t const*, int, char const*)
+wasm 11806 0x00729b23 Renderer::Backend::GL::CDeviceCommandContext::UploadBufferRegion(Renderer::Backend::IBuffer*, void const*, unsigned int, unsigned int)
+wasm 11845 0x0072cac8 Renderer::Backend::GL::CDeviceCommandContext::SetUniform(int, std::__2::span<float const, 4294967295ul>)
+wasm 12901 0x007ff30d ShaderRenderModifier::BeginPass(Renderer::Backend::IDeviceCommandContext*, Renderer::Backend::IShaderProgram*)
+  js             invoke_viii
+wasm 12701 0x007e6af8 ShaderModelRenderer::Render(Renderer::Backend::IDeviceCommandContext*, std::__2::shared_ptr<RenderModifier> const&, CShaderDefines const&, int, int, ERenderMode)
+  js             invoke_viiiiiii
+wasm 12953 0x00808d3e CSceneRenderer::Internals::CallModelRenderers(Renderer::Backend::IDeviceCommandContext*, CShaderDefines const&, int, int, ERenderMode)
+  js             invoke_viiiiii
+wasm 12142 0x00773753 CGameView::RenderOverlays(Renderer::Backend::IDeviceCommandContext*)
+  js             invoke_vii
+wasm 12731 0x007f0f60 CRenderer::RenderFrameImpl(Renderer::Backend::ISwapChain&, bool, bool)
+wasm   585 0x0002e516 (anonymous namespace)::MainLoopIteration()
+  js             callUserCallback
+  js             runIter
+  js             MainLoop_runner

@@ -1,0 +1,514 @@
+{
+  "fria": {
+    "ms_desde_navegacion": {
+      "primer_frame": 102769,
+      "menu_principal": 102963,
+      "configuracion_habilitada": 103966,
+      "start_game": 104569,
+      "sesion_activa": 120887,
+      "orden_aceptada": 124027,
+      "primer_asset_http": 8874,
+      "ultimo_asset_http": 101598,
+      "assets_listos": 101615
+    },
+    "ms_start_game_a_sesion": 16318,
+    "ms_start_game_a_orden": 19458,
+    "ms_sesion_a_orden": 3140,
+    "hasta_menu": {
+      "solicitudes_cdp_iniciadas": 6967,
+      "respuestas_http_por_estado": {
+        "200": 6966,
+        "404": 1
+      },
+      "solicitudes_con_error": [],
+      "bytes_cdp_respuestas_terminadas": 472067410,
+      "respuestas_sin_estado_http_real": 0
+    },
+    "hasta_orden": {
+      "solicitudes_cdp_iniciadas": 6967,
+      "respuestas_http_por_estado": {
+        "200": 6966,
+        "404": 1
+      },
+      "solicitudes_con_error": [],
+      "bytes_cdp_respuestas_terminadas": 472067410,
+      "respuestas_sin_estado_http_real": 0
+    },
+    "entre_start_game_y_orden": {
+      "solicitudes_cdp_iniciadas": 0,
+      "respuestas_http_por_estado": {},
+      "solicitudes_con_error": [],
+      "bytes_cdp_respuestas_terminadas": 0,
+      "respuestas_sin_estado_http_real": 0
+    },
+    "visita_completa": {
+      "solicitudes_cdp_iniciadas": 6967,
+      "respuestas_http_por_estado": {
+        "200": 6966,
+        "404": 1
+      },
+      "solicitudes_con_error": [],
+      "bytes_cdp_respuestas_terminadas": 472067410,
+      "respuestas_sin_estado_http_real": 0
+    },
+    "activos_http": {
+      "respuestas": 6962,
+      "bytes_cdp": 467227324
+    },
+    "entradas_http": {
+      "index.html": {
+        "url": "http://127.0.0.1:18135/index.html?arg=-gamesetup&arg=-session-gui",
+        "type": "Document",
+        "start": 76.30507,
+        "headers": {
+          "Upgrade-Insecure-Requests": "1",
+          "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36",
+          "sec-ch-ua": "\"Google Chrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"Linux\""
+        },
+        "http": {
+          "status": 200,
+          "headers": {
+            "Cache-Control": "no-cache",
+            "Content-Encoding": "gzip",
+            "Content-Length": "1666",
+            "Content-Type": "text/html",
+            "Date": "Mon, 30 Nov 2026 01:34:59 GMT",
+            "ETag": "\"264413aeea910893aaf8c3d0ede247951dbcc743d3b3ee62ae8219086b467e96\"",
+            "Server": "SimpleHTTP/0.6 Python/3.13.9",
+            "Vary": "Accept-Encoding"
+          }
+        },
+        "status": 200,
+        "mimeType": "text/html",
+        "responseHeaders": {
+          "Cache-Control": "no-cache",
+          "Content-Encoding": "gzip",
+          "Content-Length": "1666",
+          "Content-Type": "text/html",
+          "Date": "Mon, 30 Nov 2026 01:34:59 GMT",
+          "ETag": "\"264413aeea910893aaf8c3d0ede247951dbcc743d3b3ee62ae8219086b467e96\"",
+          "Server": "SimpleHTTP/0.6 Python/3.13.9",
+          "Vary": "Accept-Encoding"
+        },
+        "protocol": "http/1.1",
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "end": 7181.568816999999,
+        "transferred": 1953,
+        "sha256_decodificado": "262942ea91283721af716786ec67de5a662b8e859a5e14e629cfb6bf59bba3fa"
+      },
+      "pyrogenesis-corregido.js": {
+        "url": "http://127.0.0.1:18135/pyrogenesis-corregido.js",
+        "type": "Script",
+        "start": 7179.863915,
+        "headers": {
+          "sec-ch-ua-platform": "\"Linux\"",
+          "Referer": "http://127.0.0.1:18135/index.html?arg=-gamesetup&arg=-session-gui",
+          "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36",
+          "sec-ch-ua": "\"Google Chrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+          "sec-ch-ua-mobile": "?0"
+        },
+        "http": {
+          "status": 200,
+          "headers": {
+            "Cache-Control": "no-cache",
+            "Content-Encoding": "gzip",
+            "Content-Length": "56105",
+            "Content-Type": "text/javascript",
+            "Date": "Mon, 30 Nov 2026 01:34:59 GMT",
+            "ETag": "\"982abdaa6485fcb99d6f3094433bfbab23c8f9a329bfa61c0240ac924074daf3\"",
+            "Server": "SimpleHTTP/0.6 Python/3.13.9",
+            "Vary": "Accept-Encoding"
+          }
+        },
+        "status": 200,
+        "mimeType": "text/javascript",
+        "responseHeaders": {
+          "Cache-Control": "no-cache",
+          "Content-Encoding": "gzip",
+          "ETag": "\"982abdaa6485fcb99d6f3094433bfbab23c8f9a329bfa61c0240ac924074daf3\"",
+          "Content-Length": "56105",
+          "Date": "Mon, 30 Nov 2026 01:34:59 GMT",
+          "Content-Type": "text/javascript",
+          "Vary": "Accept-Encoding",
+          "Server": "SimpleHTTP/0.6 Python/3.13.9"
+        },
+        "protocol": "http/1.1",
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "end": 7223.191401,
+        "transferred": 56399,
+        "sha256_decodificado": "6f07d972592c135012118e4fc0a4ee50e4d1134f357240e5a739e262089951ce"
+      },
+      "pyrogenesis-corregido.wasm": {
+        "url": "http://127.0.0.1:18135/pyrogenesis-corregido.wasm",
+        "type": "Fetch",
+        "start": 7233.694221,
+        "headers": {
+          "sec-ch-ua-platform": "\"Linux\"",
+          "Referer": "http://127.0.0.1:18135/index.html?arg=-gamesetup&arg=-session-gui",
+          "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36",
+          "sec-ch-ua": "\"Google Chrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+          "sec-ch-ua-mobile": "?0"
+        },
+        "status": 200,
+        "mimeType": "application/wasm",
+        "responseHeaders": {
+          "Cache-Control": "no-cache",
+          "Content-Encoding": "gzip",
+          "ETag": "\"8c8574f2e51c36904acc6d9bde34959d31402662b179f4d6084c7339d776c632\"",
+          "Content-Length": "4401630",
+          "Date": "Mon, 30 Nov 2026 01:34:59 GMT",
+          "Content-Type": "application/wasm",
+          "Vary": "Accept-Encoding",
+          "Server": "SimpleHTTP/0.6 Python/3.13.9"
+        },
+        "protocol": "http/1.1",
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "http": {
+          "status": 200,
+          "headers": {
+            "Cache-Control": "no-cache",
+            "Content-Encoding": "gzip",
+            "Content-Length": "4401630",
+            "Content-Type": "application/wasm",
+            "Date": "Mon, 30 Nov 2026 01:34:59 GMT",
+            "ETag": "\"8c8574f2e51c36904acc6d9bde34959d31402662b179f4d6084c7339d776c632\"",
+            "Server": "SimpleHTTP/0.6 Python/3.13.9",
+            "Vary": "Accept-Encoding"
+          }
+        },
+        "end": 7929.533003,
+        "transferred": 4401927,
+        "sha256_decodificado": "7726969322dd356a53821ba88f6fa1ff44a059accaaf86ab587c433de26d626e"
+      },
+      "asset-index.json": {
+        "url": "http://127.0.0.1:18135/asset-index.json",
+        "type": "Fetch",
+        "start": 7929.91907,
+        "headers": {
+          "sec-ch-ua-platform": "\"Linux\"",
+          "Referer": "http://127.0.0.1:18135/index.html?arg=-gamesetup&arg=-session-gui",
+          "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36",
+          "sec-ch-ua": "\"Google Chrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+          "sec-ch-ua-mobile": "?0"
+        },
+        "http": {
+          "status": 200,
+          "headers": {
+            "Cache-Control": "no-cache",
+            "Content-Encoding": "gzip",
+            "Content-Length": "378966",
+            "Content-Type": "application/json",
+            "Date": "Mon, 30 Nov 2026 01:35:00 GMT",
+            "ETag": "\"8cf198d76fc295508adbd6e056a0dde1ee24884c5fe75bc312df29de04907076\"",
+            "Server": "SimpleHTTP/0.6 Python/3.13.9",
+            "Vary": "Accept-Encoding"
+          }
+        },
+        "status": 200,
+        "mimeType": "application/json",
+        "responseHeaders": {
+          "Cache-Control": "no-cache",
+          "Content-Encoding": "gzip",
+          "ETag": "\"8cf198d76fc295508adbd6e056a0dde1ee24884c5fe75bc312df29de04907076\"",
+          "Content-Length": "378966",
+          "Date": "Mon, 30 Nov 2026 01:35:00 GMT",
+          "Content-Type": "application/json",
+          "Vary": "Accept-Encoding",
+          "Server": "SimpleHTTP/0.6 Python/3.13.9"
+        },
+        "protocol": "http/1.1",
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "end": 8860.198187,
+        "transferred": 379262,
+        "sha256_decodificado": "fcc345963a09384496f6fce941cb73f47fdbf977721e68b62f3adbd5be67cadb"
+      }
+    },
+    "arranque": {
+      "frame": 102824,
+      "stats": {
+        "revision": "6129c5db1aac1d37c97e10bffed6869674bb3a1567b2a48e7653972a6808318b",
+        "profiles": [
+          "session",
+          "gamesetup"
+        ],
+        "startup": {
+          "label": "startup",
+          "files": 6962,
+          "networkBytes": 465522439,
+          "cacheBytes": 0,
+          "localBytes": 0,
+          "failures": [],
+          "ms": 93604
+        },
+        "groups": {}
+      },
+      "gl": {
+        "renderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (CML GT2), OpenGL ES 3.2)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "viewport": [
+          1708,
+          833,
+          0.800000011920929
+        ]
+      }
+    },
+    "confirmacion_orden": "SPIKE: session command accepted current turn 5 execution turn 6 entity 151 from 50.544 247.515 action {\"action\":\"gather\",\"position\":{\"x\":116.98060607910156,\"y\":23.000015258789062,\"z\":295.8736572265625},\"selection\":[151],\"queued\":false,\"pushFront\":false}",
+    "avisos_webgl_invalid_enum": 55
+  },
+  "cache": {
+    "ms_desde_navegacion": {
+      "primer_frame": 29776,
+      "menu_principal": 29969,
+      "configuracion_habilitada": 30833,
+      "start_game": 31373,
+      "sesion_activa": 47316,
+      "orden_aceptada": 49952,
+      "primer_asset_http": null,
+      "ultimo_asset_http": null,
+      "assets_listos": 29223
+    },
+    "ms_start_game_a_sesion": 15943,
+    "ms_start_game_a_orden": 18579,
+    "ms_sesion_a_orden": 2636,
+    "hasta_menu": {
+      "solicitudes_cdp_iniciadas": 5,
+      "respuestas_http_por_estado": {
+        "304": 4,
+        "404": 1
+      },
+      "solicitudes_con_error": [],
+      "bytes_cdp_respuestas_terminadas": 1449,
+      "respuestas_sin_estado_http_real": 0
+    },
+    "hasta_orden": {
+      "solicitudes_cdp_iniciadas": 5,
+      "respuestas_http_por_estado": {
+        "304": 4,
+        "404": 1
+      },
+      "solicitudes_con_error": [],
+      "bytes_cdp_respuestas_terminadas": 1449,
+      "respuestas_sin_estado_http_real": 0
+    },
+    "entre_start_game_y_orden": {
+      "solicitudes_cdp_iniciadas": 0,
+      "respuestas_http_por_estado": {},
+      "solicitudes_con_error": [],
+      "bytes_cdp_respuestas_terminadas": 0,
+      "respuestas_sin_estado_http_real": 0
+    },
+    "visita_completa": {
+      "solicitudes_cdp_iniciadas": 5,
+      "respuestas_http_por_estado": {
+        "304": 4,
+        "404": 1
+      },
+      "solicitudes_con_error": [],
+      "bytes_cdp_respuestas_terminadas": 1449,
+      "respuestas_sin_estado_http_real": 0
+    },
+    "activos_http": {
+      "respuestas": 0,
+      "bytes_cdp": 0
+    },
+    "entradas_http": {
+      "index.html": {
+        "url": "http://127.0.0.1:18135/index.html?arg=-gamesetup&arg=-session-gui",
+        "type": "Document",
+        "start": 29.783582999999908,
+        "headers": {
+          "Upgrade-Insecure-Requests": "1",
+          "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36",
+          "sec-ch-ua": "\"Google Chrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+          "sec-ch-ua-mobile": "?0",
+          "sec-ch-ua-platform": "\"Linux\""
+        },
+        "http": {
+          "status": 304,
+          "headers": {
+            "Cache-Control": "no-cache",
+            "Date": "Mon, 30 Nov 2026 01:38:02 GMT",
+            "ETag": "\"264413aeea910893aaf8c3d0ede247951dbcc743d3b3ee62ae8219086b467e96\"",
+            "Server": "SimpleHTTP/0.6 Python/3.13.9",
+            "Vary": "Accept-Encoding"
+          }
+        },
+        "status": 200,
+        "mimeType": "text/html",
+        "responseHeaders": {
+          "Cache-Control": "no-cache",
+          "Content-Encoding": "gzip",
+          "Content-Length": "1666",
+          "Content-Type": "text/html",
+          "Date": "Mon, 30 Nov 2026 01:38:02 GMT",
+          "ETag": "\"264413aeea910893aaf8c3d0ede247951dbcc743d3b3ee62ae8219086b467e96\"",
+          "Server": "SimpleHTTP/0.6 Python/3.13.9",
+          "Vary": "Accept-Encoding"
+        },
+        "protocol": "http/1.1",
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "end": 92.56232899999986,
+        "transferred": 226,
+        "sha256_decodificado": "262942ea91283721af716786ec67de5a662b8e859a5e14e629cfb6bf59bba3fa"
+      },
+      "pyrogenesis-corregido.js": {
+        "url": "http://127.0.0.1:18135/pyrogenesis-corregido.js",
+        "type": "Script",
+        "start": 92.19917699999996,
+        "headers": {
+          "sec-ch-ua-platform": "\"Linux\"",
+          "Referer": "http://127.0.0.1:18135/index.html?arg=-gamesetup&arg=-session-gui",
+          "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36",
+          "sec-ch-ua": "\"Google Chrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+          "sec-ch-ua-mobile": "?0"
+        },
+        "http": {
+          "status": 304,
+          "headers": {
+            "Cache-Control": "no-cache",
+            "Date": "Mon, 30 Nov 2026 01:38:02 GMT",
+            "ETag": "\"982abdaa6485fcb99d6f3094433bfbab23c8f9a329bfa61c0240ac924074daf3\"",
+            "Server": "SimpleHTTP/0.6 Python/3.13.9",
+            "Vary": "Accept-Encoding"
+          }
+        },
+        "status": 200,
+        "mimeType": "text/javascript",
+        "responseHeaders": {
+          "Cache-Control": "no-cache",
+          "Content-Encoding": "gzip",
+          "ETag": "\"982abdaa6485fcb99d6f3094433bfbab23c8f9a329bfa61c0240ac924074daf3\"",
+          "Content-Length": "56105",
+          "Date": "Mon, 30 Nov 2026 01:38:02 GMT",
+          "Content-Type": "text/javascript",
+          "Vary": "Accept-Encoding",
+          "Server": "SimpleHTTP/0.6 Python/3.13.9"
+        },
+        "protocol": "http/1.1",
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "end": 578.9376939999997,
+        "transferred": 226,
+        "sha256_decodificado": "6f07d972592c135012118e4fc0a4ee50e4d1134f357240e5a739e262089951ce"
+      },
+      "pyrogenesis-corregido.wasm": {
+        "url": "http://127.0.0.1:18135/pyrogenesis-corregido.wasm",
+        "type": "Fetch",
+        "start": 590.78935,
+        "headers": {
+          "sec-ch-ua-platform": "\"Linux\"",
+          "Referer": "http://127.0.0.1:18135/index.html?arg=-gamesetup&arg=-session-gui",
+          "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36",
+          "sec-ch-ua": "\"Google Chrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+          "sec-ch-ua-mobile": "?0"
+        },
+        "http": {
+          "status": 304,
+          "headers": {
+            "Cache-Control": "no-cache",
+            "Date": "Mon, 30 Nov 2026 01:38:03 GMT",
+            "ETag": "\"8c8574f2e51c36904acc6d9bde34959d31402662b179f4d6084c7339d776c632\"",
+            "Server": "SimpleHTTP/0.6 Python/3.13.9",
+            "Vary": "Accept-Encoding"
+          }
+        },
+        "status": 200,
+        "mimeType": "application/wasm",
+        "responseHeaders": {
+          "Cache-Control": "no-cache",
+          "Content-Encoding": "gzip",
+          "ETag": "\"8c8574f2e51c36904acc6d9bde34959d31402662b179f4d6084c7339d776c632\"",
+          "Content-Length": "4401630",
+          "Date": "Mon, 30 Nov 2026 01:38:03 GMT",
+          "Content-Type": "application/wasm",
+          "Vary": "Accept-Encoding",
+          "Server": "SimpleHTTP/0.6 Python/3.13.9"
+        },
+        "protocol": "http/1.1",
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "end": 1242.727726,
+        "transferred": 226,
+        "sha256_decodificado": "7726969322dd356a53821ba88f6fa1ff44a059accaaf86ab587c433de26d626e"
+      },
+      "asset-index.json": {
+        "url": "http://127.0.0.1:18135/asset-index.json",
+        "type": "Fetch",
+        "start": 1243.214817,
+        "headers": {
+          "sec-ch-ua-platform": "\"Linux\"",
+          "Referer": "http://127.0.0.1:18135/index.html?arg=-gamesetup&arg=-session-gui",
+          "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36",
+          "sec-ch-ua": "\"Google Chrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+          "sec-ch-ua-mobile": "?0"
+        },
+        "http": {
+          "status": 304,
+          "headers": {
+            "Cache-Control": "no-cache",
+            "Date": "Mon, 30 Nov 2026 01:38:03 GMT",
+            "ETag": "\"8cf198d76fc295508adbd6e056a0dde1ee24884c5fe75bc312df29de04907076\"",
+            "Server": "SimpleHTTP/0.6 Python/3.13.9",
+            "Vary": "Accept-Encoding"
+          }
+        },
+        "status": 200,
+        "mimeType": "application/json",
+        "responseHeaders": {
+          "Cache-Control": "no-cache",
+          "Content-Encoding": "gzip",
+          "ETag": "\"8cf198d76fc295508adbd6e056a0dde1ee24884c5fe75bc312df29de04907076\"",
+          "Content-Length": "378966",
+          "Date": "Mon, 30 Nov 2026 01:38:03 GMT",
+          "Content-Type": "application/json",
+          "Vary": "Accept-Encoding",
+          "Server": "SimpleHTTP/0.6 Python/3.13.9"
+        },
+        "protocol": "http/1.1",
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "end": 2272.008119,
+        "transferred": 226,
+        "sha256_decodificado": "fcc345963a09384496f6fce941cb73f47fdbf977721e68b62f3adbd5be67cadb"
+      }
+    },
+    "arranque": {
+      "frame": 29798,
+      "stats": {
+        "revision": "6129c5db1aac1d37c97e10bffed6869674bb3a1567b2a48e7653972a6808318b",
+        "profiles": [
+          "session",
+          "gamesetup"
+        ],
+        "startup": {
+          "label": "startup",
+          "files": 6962,
+          "networkBytes": 0,
+          "cacheBytes": 465522439,
+          "localBytes": 0,
+          "failures": [],
+          "ms": 27607
+        },
+        "groups": {}
+      },
+      "gl": {
+        "renderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (CML GT2), OpenGL ES 3.2)",
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "viewport": [
+          1708,
+          833,
+          0.800000011920929
+        ]
+      }
+    },
+    "confirmacion_orden": "SPIKE: session command accepted current turn 5 execution turn 6 entity 151 from 50.544 247.515 action {\"action\":\"gather\",\"position\":{\"x\":116.98060607910156,\"y\":23.000015258789062,\"z\":295.8736572265625},\"selection\":[151],\"queued\":false,\"pushFront\":false}",
+    "avisos_webgl_invalid_enum": 52
+  }
+}

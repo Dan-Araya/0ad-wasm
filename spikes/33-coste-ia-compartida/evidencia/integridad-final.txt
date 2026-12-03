@@ -1,0 +1,8 @@
+index.html: OK
+pyrogenesis-corregido.js: OK
+pyrogenesis-corregido.wasm: OK
+asset-index.json: OK
+wasm-libs/hash-comparison/GOLDEN2_native.txt: OK
+wasm-libs/hash-comparison/GOLDEN_native.txt: OK
+build-premake-wasm/alpha-interna 27db7235cc433b2348f45d6954c4c5840677ed9a1c63f5b179fc489fb1153a6e 4794 assets verificados
+build-premake-wasm/spike33/candidato-mapas fdf7d2011114b6a40405f4dff4287f4fe6cdfc2ac5e50d4816cfaa90d1f7da66 4794 assets verificados

@@ -1,0 +1,1034 @@
+{
+  "referencia-fria": {
+    "ms_desde_navegacion": {
+      "navegacion": 0,
+      "inicio_preparado": 76919,
+      "primer_frame": 78012,
+      "menu": 78194,
+      "configuracion": 79173,
+      "start_game": 79748,
+      "sesion": 95547,
+      "orden": 99048
+    },
+    "preparacion": [
+      {
+        "label": "startup",
+        "files": 6962,
+        "networkBytes": 465522439,
+        "cacheBytes": 0,
+        "localBytes": 0,
+        "failures": [],
+        "ms": 76171
+      }
+    ],
+    "entradas_http": {
+      "index.html": {
+        "name": "index.html",
+        "url": "http://127.0.0.1:18136/index.html?arg=-gamesetup&arg=-session-gui&arg=-asset-probe",
+        "status": 200,
+        "mimeType": "text/html",
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "bytes": 3012,
+        "sha256": "262942ea91283721af716786ec67de5a662b8e859a5e14e629cfb6bf59bba3fa"
+      },
+      "pyrogenesis-corregido.js": {
+        "name": "pyrogenesis-corregido.js",
+        "url": "http://127.0.0.1:18136/pyrogenesis-corregido.js",
+        "status": 200,
+        "mimeType": "text/javascript",
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "bytes": 271520,
+        "sha256": "6f07d972592c135012118e4fc0a4ee50e4d1134f357240e5a739e262089951ce"
+      },
+      "pyrogenesis-corregido.wasm": {
+        "name": "pyrogenesis-corregido.wasm",
+        "url": "http://127.0.0.1:18136/pyrogenesis-corregido.wasm",
+        "status": 200,
+        "mimeType": "application/wasm",
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "bytes": 13541943,
+        "sha256": "7726969322dd356a53821ba88f6fa1ff44a059accaaf86ab587c433de26d626e"
+      },
+      "asset-index.json": {
+        "name": "asset-index.json",
+        "url": "http://127.0.0.1:18136/asset-index.json",
+        "status": 200,
+        "mimeType": "application/json",
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "bytes": 1325025,
+        "sha256": "fcc345963a09384496f6fce941cb73f47fdbf977721e68b62f3adbd5be67cadb"
+      }
+    },
+    "webgl": {
+      "renderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (CML GT2), OpenGL ES 3.2)",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "viewport": [
+        1708,
+        833,
+        0.800000011920929
+      ]
+    },
+    "ms_start_game_a_orden": 19300,
+    "http_por_ventana": {
+      "hasta_menu": {
+        "peticiones": 6967,
+        "bytes_cdp": 472067410,
+        "estados": {
+          "200": 6966,
+          "404": 1
+        },
+        "fallos_cdp": 0
+      },
+      "hasta_configuracion": {
+        "peticiones": 6967,
+        "bytes_cdp": 472067410,
+        "estados": {
+          "200": 6966,
+          "404": 1
+        },
+        "fallos_cdp": 0
+      },
+      "hasta_start_game": {
+        "peticiones": 6967,
+        "bytes_cdp": 472067410,
+        "estados": {
+          "200": 6966,
+          "404": 1
+        },
+        "fallos_cdp": 0
+      },
+      "hasta_orden": {
+        "peticiones": 6967,
+        "bytes_cdp": 472067410,
+        "estados": {
+          "200": 6966,
+          "404": 1
+        },
+        "fallos_cdp": 0
+      },
+      "start_game_a_orden": {
+        "peticiones": 0,
+        "bytes_cdp": 0,
+        "estados": {},
+        "fallos_cdp": 0
+      }
+    },
+    "http_por_grupo": {
+      "entrada": {
+        "peticiones": 5,
+        "bytes_cdp": 4840086,
+        "estados": {
+          "200": 4,
+          "404": 1
+        },
+        "fallos_cdp": 0,
+        "primer_inicio_ms_desde_navegacion": 6,
+        "ultimo_fin_ms_desde_navegacion": 2938
+      },
+      "menu": {
+        "peticiones": 238,
+        "bytes_cdp": 44748447,
+        "estados": {
+          "200": 238
+        },
+        "fallos_cdp": 0,
+        "primer_inicio_ms_desde_navegacion": 2940,
+        "ultimo_fin_ms_desde_navegacion": 76911
+      },
+      "partida": {
+        "peticiones": 5895,
+        "bytes_cdp": 420943593,
+        "estados": {
+          "200": 5895
+        },
+        "fallos_cdp": 0,
+        "primer_inicio_ms_desde_navegacion": 3232,
+        "ultimo_fin_ms_desde_navegacion": 75970
+      },
+      "configuracion": {
+        "peticiones": 829,
+        "bytes_cdp": 1535284,
+        "estados": {
+          "200": 829
+        },
+        "fallos_cdp": 0,
+        "primer_inicio_ms_desde_navegacion": 3233,
+        "ultimo_fin_ms_desde_navegacion": 75759
+      }
+    },
+    "http_total": {
+      "peticiones": 6967,
+      "bytes_cdp": 472067410,
+      "estados": {
+        "200": 6966,
+        "404": 1
+      },
+      "fallos_cdp": 0
+    },
+    "servidor_por_estado": {
+      "200": 6966,
+      "404": 1
+    },
+    "validación de montaje": null,
+    "progreso visible al pulsar Start Game": false,
+    "fallo recuperable": null,
+    "escenario y orden confirmados": {
+      "map": "maps/random/mainland",
+      "Size": 128,
+      "Seed": 42,
+      "Biome": "generic/temperate",
+      "AISeed": 0,
+      "VictoryConditions": [
+        "conquest"
+      ],
+      "PlayerData": [
+        {
+          "AI": false,
+          "Civ": "iber",
+          "Color": {
+            "r": 10,
+            "g": 10,
+            "b": 190
+          },
+          "Name": "web_user",
+          "Removed": false,
+          "Team": -1
+        },
+        {
+          "AI": "petra",
+          "AIDiff": 3,
+          "AIBehavior": "balanced",
+          "Civ": "gaul",
+          "Color": {
+            "r": 230,
+            "g": 10,
+            "b": 10
+          },
+          "Name": "Cativolcus",
+          "Removed": false,
+          "Team": -1
+        }
+      ]
+    }
+  },
+  "referencia-cache-inicial": {
+    "ms_desde_navegacion": {
+      "navegacion": 0,
+      "inicio_preparado": 3708,
+      "primer_frame": 4204,
+      "menu": 4378,
+      "configuracion": 5195,
+      "start_game": 5768,
+      "sesion": 21207,
+      "orden": 24069
+    },
+    "preparacion": [
+      {
+        "label": "startup",
+        "files": 6962,
+        "networkBytes": 0,
+        "cacheBytes": 465522439,
+        "localBytes": 0,
+        "failures": [],
+        "ms": 3161
+      }
+    ],
+    "entradas_http": {
+      "index.html": {
+        "name": "index.html",
+        "url": "http://127.0.0.1:18136/index.html?arg=-gamesetup&arg=-session-gui&arg=-asset-probe",
+        "status": 200,
+        "mimeType": "text/html",
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "bytes": 3012,
+        "sha256": "262942ea91283721af716786ec67de5a662b8e859a5e14e629cfb6bf59bba3fa"
+      },
+      "pyrogenesis-corregido.js": {
+        "name": "pyrogenesis-corregido.js",
+        "url": "http://127.0.0.1:18136/pyrogenesis-corregido.js",
+        "status": 200,
+        "mimeType": "text/javascript",
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "bytes": 271520,
+        "sha256": "6f07d972592c135012118e4fc0a4ee50e4d1134f357240e5a739e262089951ce"
+      },
+      "pyrogenesis-corregido.wasm": {
+        "name": "pyrogenesis-corregido.wasm",
+        "url": "http://127.0.0.1:18136/pyrogenesis-corregido.wasm",
+        "status": 200,
+        "mimeType": "application/wasm",
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "bytes": 13541943,
+        "sha256": "7726969322dd356a53821ba88f6fa1ff44a059accaaf86ab587c433de26d626e"
+      },
+      "asset-index.json": {
+        "name": "asset-index.json",
+        "url": "http://127.0.0.1:18136/asset-index.json",
+        "status": 200,
+        "mimeType": "application/json",
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "bytes": 1325025,
+        "sha256": "fcc345963a09384496f6fce941cb73f47fdbf977721e68b62f3adbd5be67cadb"
+      }
+    },
+    "webgl": {
+      "renderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (CML GT2), OpenGL ES 3.2)",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "viewport": [
+        1708,
+        833,
+        0.800000011920929
+      ]
+    },
+    "ms_start_game_a_orden": 18301,
+    "http_por_ventana": {
+      "hasta_menu": {
+        "peticiones": 5,
+        "bytes_cdp": 1449,
+        "estados": {
+          "304": 4,
+          "404": 1
+        },
+        "fallos_cdp": 0
+      },
+      "hasta_configuracion": {
+        "peticiones": 5,
+        "bytes_cdp": 1449,
+        "estados": {
+          "304": 4,
+          "404": 1
+        },
+        "fallos_cdp": 0
+      },
+      "hasta_start_game": {
+        "peticiones": 5,
+        "bytes_cdp": 1449,
+        "estados": {
+          "304": 4,
+          "404": 1
+        },
+        "fallos_cdp": 0
+      },
+      "hasta_orden": {
+        "peticiones": 5,
+        "bytes_cdp": 1449,
+        "estados": {
+          "304": 4,
+          "404": 1
+        },
+        "fallos_cdp": 0
+      },
+      "start_game_a_orden": {
+        "peticiones": 0,
+        "bytes_cdp": 0,
+        "estados": {},
+        "fallos_cdp": 0
+      }
+    },
+    "http_por_grupo": {
+      "entrada": {
+        "peticiones": 5,
+        "bytes_cdp": 1449,
+        "estados": {
+          "304": 4,
+          "404": 1
+        },
+        "fallos_cdp": 0,
+        "primer_inicio_ms_desde_navegacion": 21,
+        "ultimo_fin_ms_desde_navegacion": 1761
+      }
+    },
+    "http_total": {
+      "peticiones": 5,
+      "bytes_cdp": 1449,
+      "estados": {
+        "304": 4,
+        "404": 1
+      },
+      "fallos_cdp": 0
+    },
+    "servidor_por_estado": {
+      "304": 4,
+      "404": 1
+    },
+    "validación de montaje": null,
+    "progreso visible al pulsar Start Game": false,
+    "fallo recuperable": null,
+    "escenario y orden confirmados": {
+      "map": "maps/random/mainland",
+      "Size": 128,
+      "Seed": 42,
+      "Biome": "generic/temperate",
+      "AISeed": 0,
+      "VictoryConditions": [
+        "conquest"
+      ],
+      "PlayerData": [
+        {
+          "AI": false,
+          "Civ": "iber",
+          "Color": {
+            "r": 10,
+            "g": 10,
+            "b": 190
+          },
+          "Name": "web_user",
+          "Removed": false,
+          "Team": -1
+        },
+        {
+          "AI": "petra",
+          "AIDiff": 3,
+          "AIBehavior": "balanced",
+          "Civ": "gaul",
+          "Color": {
+            "r": 230,
+            "g": 10,
+            "b": 10
+          },
+          "Name": "Viridovix",
+          "Removed": false,
+          "Team": -1
+        }
+      ]
+    }
+  },
+  "referencia-cache": {
+    "ms_desde_navegacion": {
+      "navegacion": 0,
+      "inicio_preparado": 5799,
+      "primer_frame": 6952,
+      "menu": 7140,
+      "configuracion": 8283,
+      "start_game": 8785,
+      "sesion": 25241,
+      "orden": 28220
+    },
+    "preparacion": [
+      {
+        "label": "startup",
+        "files": 6962,
+        "networkBytes": 0,
+        "cacheBytes": 465522439,
+        "localBytes": 0,
+        "failures": [],
+        "ms": 5050
+      }
+    ],
+    "entradas_http": {
+      "index.html": {
+        "name": "index.html",
+        "url": "http://127.0.0.1:18136/index.html?arg=-gamesetup&arg=-session-gui&arg=-asset-probe",
+        "status": 200,
+        "mimeType": "text/html",
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "bytes": 3012,
+        "sha256": "262942ea91283721af716786ec67de5a662b8e859a5e14e629cfb6bf59bba3fa"
+      },
+      "pyrogenesis-corregido.js": {
+        "name": "pyrogenesis-corregido.js",
+        "url": "http://127.0.0.1:18136/pyrogenesis-corregido.js",
+        "status": 200,
+        "mimeType": "text/javascript",
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "bytes": 271520,
+        "sha256": "6f07d972592c135012118e4fc0a4ee50e4d1134f357240e5a739e262089951ce"
+      },
+      "pyrogenesis-corregido.wasm": {
+        "name": "pyrogenesis-corregido.wasm",
+        "url": "http://127.0.0.1:18136/pyrogenesis-corregido.wasm",
+        "status": 200,
+        "mimeType": "application/wasm",
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "bytes": 13541943,
+        "sha256": "7726969322dd356a53821ba88f6fa1ff44a059accaaf86ab587c433de26d626e"
+      },
+      "asset-index.json": {
+        "name": "asset-index.json",
+        "url": "http://127.0.0.1:18136/asset-index.json",
+        "status": 200,
+        "mimeType": "application/json",
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "bytes": 1325025,
+        "sha256": "fcc345963a09384496f6fce941cb73f47fdbf977721e68b62f3adbd5be67cadb"
+      }
+    },
+    "webgl": {
+      "renderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (CML GT2), OpenGL ES 3.2)",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "viewport": [
+        1710,
+        833,
+        0.800000011920929
+      ]
+    },
+    "ms_start_game_a_orden": 19435,
+    "http_por_ventana": {
+      "hasta_menu": {
+        "peticiones": 5,
+        "bytes_cdp": 4403150,
+        "estados": {
+          "304": 3,
+          "200": 1,
+          "404": 1
+        },
+        "fallos_cdp": 0
+      },
+      "hasta_configuracion": {
+        "peticiones": 5,
+        "bytes_cdp": 4403150,
+        "estados": {
+          "304": 3,
+          "200": 1,
+          "404": 1
+        },
+        "fallos_cdp": 0
+      },
+      "hasta_start_game": {
+        "peticiones": 5,
+        "bytes_cdp": 4403150,
+        "estados": {
+          "304": 3,
+          "200": 1,
+          "404": 1
+        },
+        "fallos_cdp": 0
+      },
+      "hasta_orden": {
+        "peticiones": 5,
+        "bytes_cdp": 4403150,
+        "estados": {
+          "304": 3,
+          "200": 1,
+          "404": 1
+        },
+        "fallos_cdp": 0
+      },
+      "start_game_a_orden": {
+        "peticiones": 0,
+        "bytes_cdp": 0,
+        "estados": {},
+        "fallos_cdp": 0
+      }
+    },
+    "http_por_grupo": {
+      "entrada": {
+        "peticiones": 5,
+        "bytes_cdp": 4403150,
+        "estados": {
+          "304": 3,
+          "200": 1,
+          "404": 1
+        },
+        "fallos_cdp": 0,
+        "primer_inicio_ms_desde_navegacion": 10,
+        "ultimo_fin_ms_desde_navegacion": 1092
+      }
+    },
+    "http_total": {
+      "peticiones": 5,
+      "bytes_cdp": 4403150,
+      "estados": {
+        "304": 3,
+        "200": 1,
+        "404": 1
+      },
+      "fallos_cdp": 0
+    },
+    "servidor_por_estado": {
+      "304": 3,
+      "200": 1,
+      "404": 1
+    },
+    "validación de montaje": null,
+    "progreso visible al pulsar Start Game": false,
+    "fallo recuperable": null,
+    "escenario y orden confirmados": {
+      "map": "maps/random/mainland",
+      "Size": 128,
+      "Seed": 42,
+      "Biome": "generic/temperate",
+      "AISeed": 0,
+      "VictoryConditions": [
+        "conquest"
+      ],
+      "PlayerData": [
+        {
+          "AI": false,
+          "Civ": "iber",
+          "Color": {
+            "r": 10,
+            "g": 10,
+            "b": 190
+          },
+          "Name": "web_user",
+          "Removed": false,
+          "Team": -1
+        },
+        {
+          "AI": "petra",
+          "AIDiff": 3,
+          "AIBehavior": "balanced",
+          "Civ": "gaul",
+          "Color": {
+            "r": 230,
+            "g": 10,
+            "b": 10
+          },
+          "Name": "Cingetorix",
+          "Removed": false,
+          "Team": -1
+        }
+      ]
+    }
+  },
+  "candidato-frio": {
+    "ms_desde_navegacion": {
+      "navegacion": 0,
+      "inicio_preparado": 11416,
+      "primer_frame": 12465,
+      "menu": 12792,
+      "configuracion": 14093,
+      "start_game": 14735,
+      "partida_preparada": 88783,
+      "sesion": 108576,
+      "orden": 154044
+    },
+    "preparacion": [
+      {
+        "label": "startup",
+        "files": 1067,
+        "networkBytes": 46023100,
+        "cacheBytes": 0,
+        "localBytes": 0,
+        "failures": [],
+        "ms": 10518
+      },
+      {
+        "label": "group mainland-match",
+        "files": 5895,
+        "networkBytes": 419499339,
+        "cacheBytes": 0,
+        "localBytes": 0,
+        "failures": [],
+        "ms": 75582
+      }
+    ],
+    "entradas_http": {
+      "index.html": {
+        "name": "index.html",
+        "url": "http://127.0.0.1:18137/index.html?arg=-gamesetup&arg=-session-gui&arg=-asset-probe",
+        "status": 200,
+        "mimeType": "text/html",
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "bytes": 3048,
+        "sha256": "3e19cfd0392606db2abc12baf4405d8e7e82a170aa29dddbc6fd991f4f39a4f2"
+      },
+      "pyrogenesis-corregido.js": {
+        "name": "pyrogenesis-corregido.js",
+        "url": "http://127.0.0.1:18137/pyrogenesis-corregido.js",
+        "status": 200,
+        "mimeType": "text/javascript",
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "bytes": 271853,
+        "sha256": "77fe8d9f47d218f31f1aee17a872e6c2bdc036a131ff77fdbf2ae3f94411a61c"
+      },
+      "pyrogenesis-corregido.wasm": {
+        "name": "pyrogenesis-corregido.wasm",
+        "url": "http://127.0.0.1:18137/pyrogenesis-corregido.wasm",
+        "status": 200,
+        "mimeType": "application/wasm",
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "bytes": 13541943,
+        "sha256": "7726969322dd356a53821ba88f6fa1ff44a059accaaf86ab587c433de26d626e"
+      },
+      "asset-index.json": {
+        "name": "asset-index.json",
+        "url": "http://127.0.0.1:18137/asset-index.json",
+        "status": 200,
+        "mimeType": "application/json",
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "bytes": 1537477,
+        "sha256": "076e1242504ba7a7c402e83f6d533b34e9c747b358acff1661a6f344eb485925"
+      }
+    },
+    "webgl": {
+      "renderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (CML GT2), OpenGL ES 3.2)",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "viewport": [
+        1708,
+        833,
+        0.800000011920929
+      ]
+    },
+    "ms_start_game_a_orden": 139309,
+    "http_por_ventana": {
+      "hasta_menu": {
+        "peticiones": 1086,
+        "bytes_cdp": 51238268,
+        "estados": {
+          "200": 1085,
+          "404": 1
+        },
+        "fallos_cdp": 0
+      },
+      "hasta_configuracion": {
+        "peticiones": 1138,
+        "bytes_cdp": 51356336,
+        "estados": {
+          "200": 1137,
+          "404": 1
+        },
+        "fallos_cdp": 0
+      },
+      "hasta_start_game": {
+        "peticiones": 1174,
+        "bytes_cdp": 51476859,
+        "estados": {
+          "200": 1173,
+          "404": 1
+        },
+        "fallos_cdp": 0
+      },
+      "hasta_orden": {
+        "peticiones": 6968,
+        "bytes_cdp": 472088455,
+        "estados": {
+          "200": 6967,
+          "404": 1
+        },
+        "fallos_cdp": 0
+      },
+      "start_game_a_orden": {
+        "peticiones": 5794,
+        "bytes_cdp": 420611596,
+        "estados": {
+          "200": 5794
+        },
+        "fallos_cdp": 0
+      }
+    },
+    "http_por_grupo": {
+      "entrada": {
+        "peticiones": 6,
+        "bytes_cdp": 4861131,
+        "estados": {
+          "200": 5,
+          "404": 1
+        },
+        "fallos_cdp": 0,
+        "primer_inicio_ms_desde_navegacion": 16,
+        "ultimo_fin_ms_desde_navegacion": 1799
+      },
+      "menu": {
+        "peticiones": 238,
+        "bytes_cdp": 44748447,
+        "estados": {
+          "200": 238
+        },
+        "fallos_cdp": 0,
+        "primer_inicio_ms_desde_navegacion": 1800,
+        "ultimo_fin_ms_desde_navegacion": 11405
+      },
+      "configuracion": {
+        "peticiones": 829,
+        "bytes_cdp": 1535284,
+        "estados": {
+          "200": 829
+        },
+        "fallos_cdp": 0,
+        "primer_inicio_ms_desde_navegacion": 2606,
+        "ultimo_fin_ms_desde_navegacion": 10402
+      },
+      "partida": {
+        "peticiones": 5895,
+        "bytes_cdp": 420943593,
+        "estados": {
+          "200": 5895
+        },
+        "fallos_cdp": 0,
+        "primer_inicio_ms_desde_navegacion": 12627,
+        "ultimo_fin_ms_desde_navegacion": 88198
+      }
+    },
+    "http_total": {
+      "peticiones": 6968,
+      "bytes_cdp": 472088455,
+      "estados": {
+        "200": 6967,
+        "404": 1
+      },
+      "fallos_cdp": 0
+    },
+    "servidor_por_estado": {
+      "200": 6967,
+      "404": 1
+    },
+    "validación de montaje": {
+      "count": 5895,
+      "missing": []
+    },
+    "progreso visible al pulsar Start Game": true,
+    "fallo recuperable": null,
+    "escenario y orden confirmados": {
+      "map": "maps/random/mainland",
+      "Size": 128,
+      "Seed": 42,
+      "Biome": "generic/temperate",
+      "AISeed": 0,
+      "VictoryConditions": [
+        "conquest"
+      ],
+      "PlayerData": [
+        {
+          "AI": false,
+          "Civ": "iber",
+          "Color": {
+            "r": 10,
+            "g": 10,
+            "b": 190
+          },
+          "Name": "web_user",
+          "Removed": false,
+          "Team": -1
+        },
+        {
+          "AI": "petra",
+          "AIDiff": 3,
+          "AIBehavior": "balanced",
+          "Civ": "gaul",
+          "Color": {
+            "r": 230,
+            "g": 10,
+            "b": 10
+          },
+          "Name": "Liscus",
+          "Removed": false,
+          "Team": -1
+        }
+      ]
+    }
+  },
+  "candidato-cache": {
+    "ms_desde_navegacion": {
+      "navegacion": 0,
+      "inicio_preparado": 2030,
+      "primer_frame": 2368,
+      "menu": 2663,
+      "configuracion": 3575,
+      "start_game": 4164,
+      "partida_preparada": 8757,
+      "sesion": 25105,
+      "orden": 40648
+    },
+    "preparacion": [
+      {
+        "label": "startup",
+        "files": 1067,
+        "networkBytes": 0,
+        "cacheBytes": 46023100,
+        "localBytes": 0,
+        "failures": [],
+        "ms": 543
+      },
+      {
+        "label": "group mainland-match",
+        "files": 5895,
+        "networkBytes": 0,
+        "cacheBytes": 419499339,
+        "localBytes": 0,
+        "failures": [],
+        "ms": 5759
+      }
+    ],
+    "entradas_http": {
+      "index.html": {
+        "name": "index.html",
+        "url": "http://127.0.0.1:18137/index.html?arg=-gamesetup&arg=-session-gui&arg=-asset-probe",
+        "status": 200,
+        "mimeType": "text/html",
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "bytes": 3048,
+        "sha256": "3e19cfd0392606db2abc12baf4405d8e7e82a170aa29dddbc6fd991f4f39a4f2"
+      },
+      "pyrogenesis-corregido.js": {
+        "name": "pyrogenesis-corregido.js",
+        "url": "http://127.0.0.1:18137/pyrogenesis-corregido.js",
+        "status": 200,
+        "mimeType": "text/javascript",
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "bytes": 271853,
+        "sha256": "77fe8d9f47d218f31f1aee17a872e6c2bdc036a131ff77fdbf2ae3f94411a61c"
+      },
+      "pyrogenesis-corregido.wasm": {
+        "name": "pyrogenesis-corregido.wasm",
+        "url": "http://127.0.0.1:18137/pyrogenesis-corregido.wasm",
+        "status": 200,
+        "mimeType": "application/wasm",
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "bytes": 13541943,
+        "sha256": "7726969322dd356a53821ba88f6fa1ff44a059accaaf86ab587c433de26d626e"
+      },
+      "asset-index.json": {
+        "name": "asset-index.json",
+        "url": "http://127.0.0.1:18137/asset-index.json",
+        "status": 200,
+        "mimeType": "application/json",
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "bytes": 1537477,
+        "sha256": "076e1242504ba7a7c402e83f6d533b34e9c747b358acff1661a6f344eb485925"
+      }
+    },
+    "webgl": {
+      "renderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (CML GT2), OpenGL ES 3.2)",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "viewport": [
+        1708,
+        833,
+        0.800000011920929
+      ]
+    },
+    "ms_start_game_a_orden": 36484,
+    "http_por_ventana": {
+      "hasta_menu": {
+        "peticiones": 6,
+        "bytes_cdp": 4403279,
+        "estados": {
+          "304": 4,
+          "200": 1,
+          "404": 1
+        },
+        "fallos_cdp": 0
+      },
+      "hasta_configuracion": {
+        "peticiones": 6,
+        "bytes_cdp": 4403279,
+        "estados": {
+          "304": 4,
+          "200": 1,
+          "404": 1
+        },
+        "fallos_cdp": 0
+      },
+      "hasta_start_game": {
+        "peticiones": 6,
+        "bytes_cdp": 4403279,
+        "estados": {
+          "304": 4,
+          "200": 1,
+          "404": 1
+        },
+        "fallos_cdp": 0
+      },
+      "hasta_orden": {
+        "peticiones": 6,
+        "bytes_cdp": 4403279,
+        "estados": {
+          "304": 4,
+          "200": 1,
+          "404": 1
+        },
+        "fallos_cdp": 0
+      },
+      "start_game_a_orden": {
+        "peticiones": 0,
+        "bytes_cdp": 0,
+        "estados": {},
+        "fallos_cdp": 0
+      }
+    },
+    "http_por_grupo": {
+      "entrada": {
+        "peticiones": 6,
+        "bytes_cdp": 4403279,
+        "estados": {
+          "304": 4,
+          "200": 1,
+          "404": 1
+        },
+        "fallos_cdp": 0,
+        "primer_inicio_ms_desde_navegacion": 8,
+        "ultimo_fin_ms_desde_navegacion": 2029
+      }
+    },
+    "http_total": {
+      "peticiones": 6,
+      "bytes_cdp": 4403279,
+      "estados": {
+        "304": 4,
+        "200": 1,
+        "404": 1
+      },
+      "fallos_cdp": 0
+    },
+    "servidor_por_estado": {
+      "304": 4,
+      "200": 1,
+      "404": 1
+    },
+    "validación de montaje": {
+      "count": 5895,
+      "missing": []
+    },
+    "progreso visible al pulsar Start Game": true,
+    "fallo recuperable": null,
+    "escenario y orden confirmados": {
+      "map": "maps/random/mainland",
+      "Size": 128,
+      "Seed": 42,
+      "Biome": "generic/temperate",
+      "AISeed": 0,
+      "VictoryConditions": [
+        "conquest"
+      ],
+      "PlayerData": [
+        {
+          "AI": false,
+          "Civ": "iber",
+          "Color": {
+            "r": 10,
+            "g": 10,
+            "b": 190
+          },
+          "Name": "web_user",
+          "Removed": false,
+          "Team": -1
+        },
+        {
+          "AI": "petra",
+          "AIDiff": 3,
+          "AIBehavior": "balanced",
+          "Civ": "gaul",
+          "Color": {
+            "r": 230,
+            "g": 10,
+            "b": 10
+          },
+          "Name": "Viridovix",
+          "Removed": false,
+          "Team": -1
+        }
+      ]
+    }
+  }
+}

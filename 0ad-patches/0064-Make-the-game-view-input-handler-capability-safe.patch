@@ -1,0 +1,44 @@
+From e08685a9d18adb7fe80efeec1beaf0b8f8ecee26 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Wed, 19 Aug 2026 18:50:23 -0400
+Subject: [PATCH 64/92] Make the game-view input handler capability-safe
+
+---
+ source/graphics/GameView.cpp      | 3 ++-
+ source/ps/GameSetup/GameSetup.cpp | 8 --------
+ 2 files changed, 2 insertions(+), 9 deletions(-)
+
+diff --git a/source/graphics/GameView.cpp b/source/graphics/GameView.cpp
+index 5f38558a16..93c033b92e 100644
+--- a/source/graphics/GameView.cpp
++++ b/source/graphics/GameView.cpp
+@@ -354,7 +354,8 @@ entity_id_t CGameView::GetFollowedEntity()
+ InReaction game_view_handler(const SDL_Event& ev)
+ {
+ 	// put any events that must be processed even if inactive here
+-	if (!g_app_has_focus || !g_Game || !g_Game->IsGameStarted() || g_Game->GetView()->GetCinema()->IsPlaying())
++	if (!g_app_has_focus || !g_Game || !g_Game->IsGameStarted() ||
++		!g_Game->GetView() || g_Game->GetView()->GetCinema()->IsPlaying())
+ 		return IN_PASS;
+ 
+ 	CGameView *pView=g_Game->GetView();
+diff --git a/source/ps/GameSetup/GameSetup.cpp b/source/ps/GameSetup/GameSetup.cpp
+index b3ccb19328..213bc56b18 100644
+--- a/source/ps/GameSetup/GameSetup.cpp
++++ b/source/ps/GameSetup/GameSetup.cpp
+@@ -265,15 +265,7 @@ void InitInput()
+ 	//  in the chain. I.e. the last one in the list added, is the
+ 	//  only handler that can block all messages before they are
+ 	//  processed.
+-#if !OS_EMSCRIPTEN
+ 	in_add_handler(game_view_handler);
+-#else
+-	// No CGameView is created in this target (see the OS_EMSCRIPTEN guard in
+-	// ps/Game.cpp), and game_view_handler dereferences g_Game->GetView()
+-	// unconditionally once a game is started: registering it would turn the
+-	// first event during a replay into a null dereference. There is no camera
+-	// to drive without a view either.
+-#endif
+ 
+ 	in_add_handler(CProfileViewer::InputThunk);
+ 

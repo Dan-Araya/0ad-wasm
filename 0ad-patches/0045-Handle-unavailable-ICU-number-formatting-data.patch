@@ -1,0 +1,37 @@
+From 3abb9df9eaa8f9501803387c63e3705ccd859df0 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Thu, 6 Aug 2026 19:11:44 -0400
+Subject: [PATCH 45/92] Handle unavailable ICU number formatting data
+
+---
+ source/i18n/L10n.cpp | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/source/i18n/L10n.cpp b/source/i18n/L10n.cpp
+index af2313ee47..d056c78826 100644
+--- a/source/i18n/L10n.cpp
++++ b/source/i18n/L10n.cpp
+@@ -42,6 +42,7 @@
+ #include <cstdint>
+ #include <cstring>
+ #include <exception>
++#include <locale>
+ #include <sstream>
+ #include <string>
+ #include <tinygettext/dictionary.hpp>
+@@ -496,6 +497,15 @@ std::string L10n::FormatDecimalNumberIntoString(double number) const
+ 	icu::UnicodeString utf16Number;
+ 	std::unique_ptr<icu::NumberFormat> numberFormatter{
+ 		icu::NumberFormat::createInstance(m_CurrentLocale, UNUM_DECIMAL, success)};
++	if (U_FAILURE(success) || !numberFormatter)
++	{
++		LOGERROR("Error creating NumberFormat: %s", u_errorName(success));
++		std::ostringstream fallback;
++		fallback.imbue(std::locale::classic());
++		fallback << number;
++		return fallback.str();
++	}
++
+ 	numberFormatter->format(number, utf16Number);
+ 	char utf8Number[512];
+ 	icu::CheckedArrayByteSink sink(utf8Number, ARRAY_SIZE(utf8Number));

@@ -1,0 +1,151 @@
+From 9f85785e985dd2dc37d2f27ff10586364144143c Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Tue, 21 Jul 2026 21:59:09 -0400
+Subject: [PATCH 39/92] Connect browser input to the GUI in the visual entry
+ point
+
+Pump the SDL queue (fed by the Emscripten SDL2 port from browser canvas
+events) each main-loop iteration and dispatch it through the native chain
+(in_dispatch_event -> gui_handler -> CGUIManager -> CGUI). Only
+gui_handler is registered: camera, hotkeys, console and touch stay out of
+scope, and no event can reach the simulation command path.
+
+Dispatch is guarded on GetPageCount(): CGUIManager::top() asserts on an
+empty page stack, and after the OK click closes the msgbox the mouse-up
+of that same click would hit it. Native never reaches that state (main.cpp
+shuts down when TickObjects returns a value); this spike keeps running,
+so late events are drained and dropped.
+
+One-shot JS probes wrap mbButton1's onPress (the mod's resolve callback
+still runs) and log enter/leave through the stdout print global, giving
+the hover chain and the click their own observable evidence.
+---
+ source/main_wasm_visual.cpp | 81 ++++++++++++++++++++++++++++++++++---
+ 1 file changed, 75 insertions(+), 6 deletions(-)
+
+diff --git a/source/main_wasm_visual.cpp b/source/main_wasm_visual.cpp
+index 2f83bd225e..e34e28bef8 100644
+--- a/source/main_wasm_visual.cpp
++++ b/source/main_wasm_visual.cpp
+@@ -30,7 +30,11 @@
+ // instantiates CGUIManager (stubbed out since the start of the port) and
+ // opens a real page: page_msgbox.xml of the base mod, XML parsed and
+ // RelaxNG-validated, JS init() run on SpiderMonkey in the page's own realm,
+-// drawn through GUIRenderer/CCanvas2D on top of the scene.
++// drawn through GUIRenderer/CCanvas2D on top of the scene. The input
++// iteration pumps the SDL queue (fed by the Emscripten SDL2 port from
++// browser canvas events) through the native dispatch chain
++// (in_dispatch_event -> gui_handler), so the msgbox button gets hover,
++// click and its real JS callback.
+ //
+ // The simulation stays byte-identical to the headless golden runs: CGame
+ // never gets a CGameView here (see the OS_EMSCRIPTEN guard in ps/Game.cpp),
+@@ -59,12 +63,14 @@
+ #include "graphics/TerritoryTexture.h"
+ #include "graphics/TextRenderer.h"
+ #include "graphics/TextureManager.h"
++#include "gui/CGUI.h"
+ #include "gui/GUIManager.h"
+ #include "lib/debug.h"
+ #include "lib/external_libraries/libsdl.h"
+ #include "lib/file/file_system.h"
+ #include "lib/file/vfs/vfs.h"
+ #include "lib/file/vfs/vfs_util.h"
++#include "lib/input.h"
+ #include "lib/tex/tex.h"
+ #include "maths/MathUtil.h"
+ #include "maths/Matrix3D.h"
+@@ -193,6 +199,9 @@ struct VisualState
+ 	// GUI. The manager requires a caller-owned ScriptInterface that
+ 	// outlives it (mirrors guiScriptInterface in main.cpp).
+ 	std::unique_ptr<ScriptInterface> guiScriptInterface;
++	// Input spike: one-shot JS probes on the OK button (see
++	// InstallInputProbes); installed only after the page's init() has run.
++	bool inputProbesInstalled = false;
+ 	SDL_Window* window = nullptr;
+ 	std::unique_ptr<Renderer::Backend::IDevice> device;
+ 	std::unique_ptr<Renderer::Backend::ISwapChain> swapChain;
+@@ -410,6 +419,44 @@ void InitGuiPage()
+ 	g_GUI->SwitchPage(L"page_msgbox.xml", g_State->guiScriptInterface.get(), initData);
+ 	debug_printf("SPIKE: GUI page loaded (%zu page(s) on the stack)\n",
+ 		g_GUI->GetPageCount());
++
++	// Input spike: register the GUI event handler. Of the native stack
++	// (GameSetup.cpp InitInput) only gui_handler is connected — camera,
++	// hotkeys, console and touch handlers are out of the spike's scope, so
++	// events are dispatched to the GUI or dropped.
++	in_add_handler(gui_handler);
++}
++
++// Input spike: one-shot JS probes on the OK button, installed after the
++// page's init() has run (init is deferred to the first CGUIManager tick;
++// before that mbButton1 has no onPress to wrap). onPress is wrapped, not
++// replaced: the mod's own callback (the resolve that closes the page) still
++// runs. The probes log through the `print` global (stdout -> harness
++// console mirror, the only channel that survives an assertion prompt):
++// enter/leave prove the hover chain, the onPress wrapper proves the click
++// reached the real handler.
++void InstallInputProbes()
++{
++	bool hooked = false;
++	if (!g_GUI->GetActiveGUI()->GetScriptInterface()->Eval(
++		"(function() {"
++		" const b = Engine.GetGUIObjectByName('mbButton1');"
++		" if (!b || !b.onPress) return false;"
++		" const orig = b.onPress;"
++		" b.onPress = function() {"
++		"  print('SPIKE: onPress mbButton1 -> running mod callback\\n');"
++		"  return orig();"
++		" };"
++		" b.onMouseEnter = function() { print('SPIKE: mouse ENTER mbButton1 (hover on)\\n'); };"
++		" b.onMouseLeave = function() { print('SPIKE: mouse LEAVE mbButton1 (hover off)\\n'); };"
++		" return true;"
++		"})()", hooked))
++		return;
++	if (hooked)
++	{
++		g_State->inputProbesInstalled = true;
++		debug_printf("SPIKE: input probes installed on mbButton1\n");
++	}
+ }
+ 
+ void ReplayStartGame(const std::string& attribsStr)
+@@ -647,11 +694,33 @@ void MainLoopIteration()
+ 		}
+ 	}
+ 
+-	// Per-frame GUI upkeep (incremental GC, object ticks, promise jobs) —
+-	// without input the msgbox close promise never settles, so the page
+-	// simply stays open.
+-	if (g_GUI)
+-		g_GUI->TickObjects();
++	// Input: drain the SDL queue the Emscripten SDL2 port fills from
++	// browser canvas events and dispatch through the native chain
++	// (in_dispatch_event -> gui_handler -> CGUIManager -> CGUI). Guarded on
++	// GetPageCount(): CGUIManager::top() has ENSURE(m_PageStack.size()),
++	// and after the OK click closes the page the mouse-up of that same
++	// click would hit it. Native never reaches that state because main.cpp
++	// shuts the engine down when TickObjects returns a value; this spike
++	// keeps running, so late events are drained and dropped instead.
++	if (g_State->rendererReady && g_GUI)
++	{
++		SDL_Event ev{};
++		while (in_poll_event(ev))
++		{
++			if (g_GUI->GetPageCount() != 0)
++				in_dispatch_event(ev);
++		}
++	}
++
++	// Per-frame GUI upkeep (incremental GC, object ticks, promise jobs).
++	// A returned value means the page stack emptied: the msgbox close
++	// promise settled — with input connected, proof the OK callback ran
++	// (native would quit or restart as Atlas here).
++	if (g_GUI && g_GUI->TickObjects().has_value())
++		debug_printf("SPIKE: GUI page closed (msgbox promise resolved)\n");
++
++	if (g_GUI && !g_State->inputProbesInstalled && g_GUI->GetPageCount() != 0)
++		InstallInputProbes();
+ 
+ 	if (g_State->rendererReady && g_State->gameStarted && g_State->scene)
+ 		RenderFrame();

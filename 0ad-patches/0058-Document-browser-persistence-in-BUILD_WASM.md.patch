@@ -1,0 +1,51 @@
+From 49ef9f8dcb7650ec3c13425ff99c59aa0a20e37f Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Wed, 12 Aug 2026 00:29:25 -0400
+Subject: [PATCH 58/92] Document browser persistence in BUILD_WASM.md
+
+---
+ BUILD_WASM.md | 18 ++++++++++++++++--
+ 1 file changed, 16 insertions(+), 2 deletions(-)
+
+diff --git a/BUILD_WASM.md b/BUILD_WASM.md
+index cfe8c18412..f709a8c411 100644
+--- a/BUILD_WASM.md
++++ b/BUILD_WASM.md
+@@ -1,6 +1,6 @@
+ # Build WebAssembly headless (rama `wasm-port`)
+ 
+-**Estado (2026-08-06):** el replay headless corre COMPLETO en WASM con
++**Estado (2026-08-12):** el replay headless corre COMPLETO en WASM con
+ determinismo bit-exacto verificado contra el binario nativo x86_64 en dos
+ escenarios independientes:
+ 
+@@ -17,7 +17,7 @@ copias sombra de archivos del motor fuera del árbol.
+ 
+ Convención de guards: **`OS_EMSCRIPTEN`** (`lib/sysdep/os.h`) y
+ **`ARCH_WASM32`** (`lib/sysdep/arch.h`), al estilo del resto de plataformas —
+-no `#ifdef __EMSCRIPTEN__` disperso. Detalle de la serie (47 commits con
++no `#ifdef __EMSCRIPTEN__` disperso. Detalle de la serie (58 commits con
+ este doc): ver
+ `../0ad-patches/README.md` (repo wrapper). Resumen:
+ 
+@@ -179,6 +179,20 @@ este doc): ver
+   hover, página hija abierta y cerrada), `-replay` dibujando su terreno y
+   `-norender` saliendo 0 en Node. Goldens intactos (200/200 y 501/501).
+   Ver `../spikes/SPIKE_ARRANQUE_REAL.md`.
++- **Spike persistencia (IDBFS, 2026-08-12):** el link visual añade
++  `-lidbfs.js` e inyecta
++  `lib/sysdep/os/emscripten/persistent_storage.js` con `--pre-js`. El hook
++  `preRun` monta con `autoPersist` las dos raíces XDG no regenerables
++  (`/home/web_user/.config/0ad` para ConfigDB y
++  `/home/web_user/.local/share/0ad` para `saves/`/datos del usuario), retiene
++  una run dependency mientras `FS.syncfs(true)` restaura IndexedDB y solo
++  entonces deja entrar a `main()`: `Init()` ve `user.cfg` desde el primer
++  acceso. Cache y logs siguen en MEMFS. Sin IndexedDB o ante error de setup,
++  registra un warning, libera la dependencia y arranca en modo efímero.
++  Chrome verificó escritura automática de `user.cfg` y `saves/`, recarga sin
++  repetir el splash y fail-open forzado; el visual en Node conserva 200
++  hashes, la generación nativa es byte-idéntica y los goldens siguen 200/200
++  y 501/501. Ver `../spikes/SPIKE_PERSISTENCIA.md`.
+ 
+ ## Cómo construir
+ 

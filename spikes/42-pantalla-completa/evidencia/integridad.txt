@@ -1,0 +1,6 @@
+Referencia: build-premake-wasm/alpha-mainland-panoramica
+Paquete de prueba: build-premake-wasm/alpha-mainland-pantalla-completa
+cmp del índice: iguales
+diff -qr del árbol de assets: sin diferencias (7.673 archivos)
+cmp del HTML de referencia con a51e693 y el nombre de bundle del paquete: iguales
+cmp del WASM de referencia con el binario del Spike 41: iguales

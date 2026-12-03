@@ -1,0 +1,39 @@
+From 4c014a0496813d087682d1ac1647da206c6fe799 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Fri, 17 Jul 2026 02:44:40 -0400
+Subject: [PATCH 22/92] Require a backend device for CGameView under Emscripten
+
+The WASM visual spike creates the backend device itself, without
+CVideoMode, and renders through a minimal Scene instead of CGameView.
+Without this guard CGame would construct a CGameView with a null device
+as soon as CRenderer exists. Keeping the view out also keeps the
+simulation identical to the headless golden runs: the UnitManager never
+gets an ObjectManager, so no actor/model loading happens.
+
+Verified: verify.sh 200/200 and 501/501.
+---
+ source/ps/Game.cpp | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/source/ps/Game.cpp b/source/ps/Game.cpp
+index a7dddac1b0..da6b10d27d 100644
+--- a/source/ps/Game.cpp
++++ b/source/ps/Game.cpp
+@@ -83,7 +83,17 @@ CGame::CGame(bool replayLog, const SimulationDebugOptions debugOptions):
+ 		CSimulation2::DEFAULT_SCRIPTS, debugOptions}},
+ 	// TODO: we need to remove that global dependency. Maybe the game view
+ 	// should be created outside only if needed.
++#if OS_EMSCRIPTEN
++	// The WASM visual spike creates the backend device itself, without
++	// CVideoMode, and renders through a minimal Scene instead of CGameView.
++	// Without a device here a CGameView cannot exist; leaving it out also
++	// keeps the simulation identical to the headless golden runs (the
++	// UnitManager never gets an ObjectManager, so no actor/model loading).
++	m_GameView(CRenderer::IsInitialised() && g_VideoMode.GetBackendDevice()
++		? new CGameView(g_VideoMode.GetBackendDevice(), this) : nullptr),
++#else
+ 	m_GameView(CRenderer::IsInitialised() ? new CGameView(g_VideoMode.GetBackendDevice(), this) : nullptr),
++#endif
+ 	m_GameStarted(false),
+ 	m_CheatsEnabled(false),
+ 	m_Paused(false),

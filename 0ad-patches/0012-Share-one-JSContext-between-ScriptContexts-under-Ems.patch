@@ -1,0 +1,130 @@
+From 257ad9ddcc609204651126b4528934f617654027 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 11 Jul 2026 23:51:58 -0400
+Subject: [PATCH 12/92] Share one JSContext between ScriptContexts under
+ Emscripten
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+SpiderMonkey allows a single live JSContext per thread
+(MOZ_RELEASE_ASSERT(!TlsContext.get()) in js::NewContext). Natively,
+coexisting ScriptContexts sit on different threads: random-map
+generation constructs its own ScriptContext on a worker thread while
+the game's context is alive. Single-threaded Emscripten runs everything
+on the main thread, so the second JS_NewContext aborted.
+
+Under OS_EMSCRIPTEN, coexisting ScriptContexts now share one refcounted
+JSContext: the first instance creates and configures it, later ones
+adopt it as-is, and only the last destroys it. Multiple globals/realms
+on one context is standard embedding practice. The creator's JobQueue
+stays installed on the shared context, so every promise job — including
+the ES-module loads that MapGenerator's wait loop pumps via RunJobs() —
+lands in that queue; RunJobs always drains the shared queue or module
+loading never completes ("Loading module ... takes too long").
+
+Constraint: the first-created ScriptContext must outlive the others,
+which the replay path satisfies (g_ScriptContext is created first,
+destroyed last). Replaces the out-of-tree patched copy
+wasm-libs/patched/ScriptContext.cpp; byte-exact 199-turn replay
+verified.
+---
+ source/scriptinterface/ScriptContext.cpp | 53 ++++++++++++++++++++++++
+ 1 file changed, 53 insertions(+)
+
+diff --git a/source/scriptinterface/ScriptContext.cpp b/source/scriptinterface/ScriptContext.cpp
+index 872d03de03..440a056601 100644
+--- a/source/scriptinterface/ScriptContext.cpp
++++ b/source/scriptinterface/ScriptContext.cpp
+@@ -43,6 +43,27 @@ namespace JS { class Realm; }
+ struct JSContext;
+ struct JSRuntime;
+ 
++#if OS_EMSCRIPTEN
++// SpiderMonkey allows one live JSContext per thread
++// (MOZ_RELEASE_ASSERT(!TlsContext.get()) in js::NewContext). Natively,
++// coexisting ScriptContexts live on different threads — the random-map
++// generator constructs its own ScriptContext on a worker thread while the
++// game's context is alive on the main thread. Single-threaded Emscripten
++// runs everything on one thread, so a second JS_NewContext would abort.
++// Instead, coexisting ScriptContexts share one refcounted JSContext
++// (multiple globals/realms on one context is standard embedding practice).
++//
++// Constraints: the first-created ScriptContext must outlive the others,
++// because its JobQueue stays installed on the shared context
++// (JS::SetJobQueue) and all promise jobs land in that queue no matter which
++// ScriptContext triggered them — RunJobs must therefore always pump the
++// shared queue. The replay path satisfies this: g_ScriptContext is created
++// first and destroyed last.
++static JSContext* g_SharedContext = nullptr;
++static int g_SharedContextRefs = 0;
++static Script::JobQueue* g_SharedJobQueue = nullptr;
++#endif
++
+ void GCSliceCallbackHook(JSContext*, JS::GCProgress progress, const JS::GCDescription&)
+ {
+ 	/**
+@@ -109,9 +130,25 @@ ScriptContext::ScriptContext(int contextSize, uint32_t heapGrowthBytesGCTrigger)
+ {
+ 	ENSURE(ScriptEngine::IsInitialised() && "The ScriptEngine must be initialized before constructing any ScriptContexts!");
+ 
++#if OS_EMSCRIPTEN
++	if (g_SharedContext)
++	{
++		// Adopt the shared context; it is already fully configured by its
++		// creator, whose JobQueue stays installed on it.
++		m_cx = g_SharedContext;
++		++g_SharedContextRefs;
++		return;
++	}
++#endif
++
+ 	m_cx = JS_NewContext(contextSize);
+ 	ENSURE(m_cx); // TODO: error handling
+ 
++#if OS_EMSCRIPTEN
++	g_SharedContext = m_cx;
++	g_SharedContextRefs = 1;
++#endif
++
+ 	// Set stack quota limits - JS scripts will stop with a "too much recursion" exception.
+ 	// This seems to refer to the program's actual stack size, so it should be lower than the lowest common denominator
+ 	// of the various stack sizes of supported OS.
+@@ -159,6 +196,9 @@ ScriptContext::ScriptContext(int contextSize, uint32_t heapGrowthBytesGCTrigger)
+ 	ScriptEngine::GetSingleton().RegisterContext(m_cx);
+ 
+ 	JS::SetJobQueue(m_cx, m_JobQueue.get());
++#if OS_EMSCRIPTEN
++	g_SharedJobQueue = m_JobQueue.get();
++#endif
+ 	JS::SetPromiseRejectionTrackerCallback(m_cx, &Script::UnhandledRejectedPromise);
+ 
+ 	JSRuntime* runtime{JS_GetRuntime(m_cx)};
+@@ -171,6 +211,13 @@ ScriptContext::~ScriptContext()
+ {
+ 	ENSURE(ScriptEngine::IsInitialised() && "The ScriptEngine must be active (initialized and not yet shut down) when destroying a ScriptContext!");
+ 
++#if OS_EMSCRIPTEN
++	if (--g_SharedContextRefs > 0)
++		return; // the shared context is still in use by another ScriptContext
++	g_SharedContext = nullptr;
++	g_SharedJobQueue = nullptr;
++#endif
++
+ 	JSRuntime* runtime{JS_GetRuntime(m_cx)};
+ 	JS::SetModuleDynamicImportHook(runtime, nullptr);
+ 	JS::SetModuleResolveHook(runtime, nullptr);
+@@ -279,7 +326,13 @@ void ScriptContext::ShrinkingGC()
+ 
+ void ScriptContext::RunJobs()
+ {
++#if OS_EMSCRIPTEN
++	// Promise jobs from every ScriptContext land in the creator's queue
++	// installed on the shared context (see the sharing block above).
++	g_SharedJobQueue->runJobs(m_cx);
++#else
+ 	m_JobQueue->runJobs(m_cx);
++#endif
+ }
+ 
+ void ScriptContext::PrepareZonesForIncrementalGC() const

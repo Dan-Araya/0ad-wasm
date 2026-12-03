@@ -1,0 +1,34 @@
+From 856c7e935f11a7c293e2466e0e30984330df0e75 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 8 Aug 2026 16:43:48 -0400
+Subject: [PATCH 52/92] Document the engine quit contract in BUILD_WASM.md
+
+---
+ BUILD_WASM.md | 14 ++++++++++++--
+ 1 file changed, 12 insertions(+), 2 deletions(-)
+
+diff --git a/BUILD_WASM.md b/BUILD_WASM.md
+index d86c4aadef..6b49e2aa20 100644
+--- a/BUILD_WASM.md
++++ b/BUILD_WASM.md
+@@ -142,8 +142,18 @@ este doc): ver
+   `GameSetup.cpp`. La profundidad de la pila de páginas se loguea cuando
+   cambia, que es como se ve en el log una página hija abierta por el JS
+   del mod (`Engine.OpenChildPage`). Verificado en Chrome: menú dibujado
+-  con arte real, hover, click en «Credits» y `page_credits.xml` abierta
+-  encima. Goldens intactos. Ver `../spikes/SPIKE_MENU_PRINCIPAL.md`.
++  con arte real, hover, click en «Credits», `page_credits.xml` abierta
++  encima y cerrada con su «Close» (pila 1 → 2 → 1). El entry point define
++  además `QuitEngine`/`IsQuitRequested`/`RestartEngine`, que no eran
++  bibliotecas ausentes sino el contrato de `main.cpp`, al que sustituye:
++  `GuiScriptingInit` registra `QuitEngine` como `Engine.Exit` en el realm
++  del GUI y `CCmpAIManager` en el de las IAs. En el navegador «salir»
++  significa parar el bucle principal y dejar el módulo vivo con el último
++  frame; reiniciar en Atlas no significa nada. Quedan 42 símbolos sin
++  resolver (`curl_*`, `enet_*`, `sodium_*`) de UserReport, ModIo y
++  network, que `GuiScriptingInit` volvió código vivo: deuda para cuando
++  entren lobby, gamesetup multijugador o mod.io. Goldens intactos. Ver
++  `../spikes/SPIKE_MENU_PRINCIPAL.md`.
+ 
+ ## Cómo construir
+ 

@@ -1,0 +1,7 @@
+cmp y diff -qr confirmaron que el índice y los 7.673 archivos de assets son idénticos.
+4252e984409d2861bf462da17068fbcb3f92fa067ff6179dc8fe01f6547d3c96  build-premake-wasm/alpha-mainland-vista/index.html
+61a873bedecece8aed26e1bb59c5571854e6565e7d25f5cf1277c55d8583c9b2  build-premake-wasm/alpha-mainland-vista/pyrogenesis-corregido.js
+86c8cb8b7a93a22abdb84782a1b5cf3dc3725d11b0a058d51f30c0658b190379  build-premake-wasm/alpha-mainland-vista/pyrogenesis-corregido.wasm
+ded5106a30594e27419bad59fe5a39a14faa3c1a75e7e68e08e63707d8ef96c8  build-premake-wasm/alpha-mainland-panoramica/index.html
+61a873bedecece8aed26e1bb59c5571854e6565e7d25f5cf1277c55d8583c9b2  build-premake-wasm/alpha-mainland-panoramica/pyrogenesis-corregido.js
+54ce6eda17ef3e9678bf7efafc7d2f9a4631359110c0da8169158ee13f7942b6  build-premake-wasm/alpha-mainland-panoramica/pyrogenesis-corregido.wasm

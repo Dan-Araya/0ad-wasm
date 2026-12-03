@@ -1,0 +1,114 @@
+From b241e189be28ee4db205dfd12d60ad1c48daec40 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 8 Aug 2026 15:16:46 -0400
+Subject: [PATCH 49/92] Open the public mod main menu in the visual entry point
+
+-pregame opens page_pregame.xml of the public mod instead of the base
+mod's msgbox: the real main menu, which loads its ES module through the
+GUIManager's module loader, runs the gui/common/ scripts and calls 46
+distinct Engine.* functions. GuiScriptingInit registers the engine's GUI
+scripting surface for both pages, as main.cpp does natively.
+
+The msgbox stays the default so the reproduction guides of the GUI, input
+and L10n spikes keep working verbatim. Its input probes are skipped under
+-pregame, where mbButton1 does not exist.
+
+The page stack depth is logged whenever it changes, which is how a child
+page opened by the mod's JS (Engine.OpenChildPage) shows up in the log
+rather than only on screen.
+---
+ source/main_wasm_visual.cpp | 40 +++++++++++++++++++++++++++++++++----
+ 1 file changed, 36 insertions(+), 4 deletions(-)
+
+diff --git a/source/main_wasm_visual.cpp b/source/main_wasm_visual.cpp
+index ae1d8498d1..481d884e0f 100644
+--- a/source/main_wasm_visual.cpp
++++ b/source/main_wasm_visual.cpp
+@@ -34,7 +34,10 @@
+ // iteration pumps the SDL queue (fed by the Emscripten SDL2 port from
+ // browser canvas events) through the native dispatch chain
+ // (in_dispatch_event -> gui_handler), so the msgbox button gets hover,
+-// click and its real JS callback.
++// click and its real JS callback. The main-menu iteration moves from the
++// base mod to `public`: -pregame opens page_pregame.xml, the real main menu,
++// with its ES modules, its gui/common/ scripts and the engine's own GUI
++// scripting surface registered (GuiScriptingInit).
+ //
+ // The simulation stays byte-identical to the headless golden runs: CGame
+ // never gets a CGameView here (see the OS_EMSCRIPTEN guard in ps/Game.cpp),
+@@ -65,6 +68,7 @@
+ #include "graphics/TextureManager.h"
+ #include "gui/CGUI.h"
+ #include "gui/GUIManager.h"
++#include "gui/Scripting/ScriptFunctions.h"
+ #include "i18n/L10n.h"
+ #include "lib/debug.h"
+ #include "lib/external_libraries/libsdl.h"
+@@ -209,6 +213,10 @@ struct VisualState
+ 	// Input spike: one-shot JS probes on the OK button (see
+ 	// InstallInputProbes); installed only after the page's init() has run.
+ 	bool inputProbesInstalled = false;
++	// Last observed depth of the CGUIManager page stack, so that a child page
++	// opening or closing (Engine.OpenChildPage from the mod's JS) leaves a
++	// line in the log instead of only a change on screen.
++	size_t guiPageCount = 0;
+ 	SDL_Window* window = nullptr;
+ 	std::unique_ptr<Renderer::Backend::IDevice> device;
+ 	std::unique_ptr<Renderer::Backend::ISwapChain> swapChain;
+@@ -485,21 +493,36 @@ bool InitEngineRenderer()
+ // `translate("OK")`, which routes the button caption through Engine.Translate
+ // -> L10n -> the tinygettext dictionary. That makes the button the spike's
+ // visible translation oracle (untranslated "OK" without a matching .po).
++//
++// -pregame opens page_pregame.xml of the public mod instead: the real main
++// menu, whose pages call Engine.* from JS. The msgbox stays the default so
++// the reproduction guides of the GUI, input and L10n spikes keep working
++// verbatim.
+ void InitGuiPage()
+ {
+ 	g_State->guiScriptInterface =
+ 		std::make_unique<ScriptInterface>("Engine", "gui", *g_ScriptContext);
+ 	g_GUI = new CGUIManager{*g_ScriptContext, *g_State->guiScriptInterface};
+ 
++	// The engine's own GUI scripting surface (ScriptFunctions.cpp), as
++	// main.cpp registers it natively. The msgbox needed no Engine.* call at
++	// all; the public mod's menu uses 46 of them.
++	GuiScriptingInit(*g_State->guiScriptInterface);
++
+ 	ScriptRequest rq(*g_State->guiScriptInterface);
+ 	JS::RootedValue initData(rq.cx);
+-	ENSURE(Script::ParseJSON(rq,
++	const bool pregame = g_CmdLineArgs.Has("pregame");
++	// isStartup is deliberately absent: SplashScreenHandler only opens the
++	// splash screen as a child page when it is set, so the menu comes up on
++	// its own and the page stack stays at one until the spike asks for more.
++	ENSURE(Script::ParseJSON(rq, pregame ? "{}" :
+ 		"{\"title\":\"0 A.D. WASM\","
+ 		"\"message\":\"Real GUI page: XML parsed and validated, JS init() on "
+ 		"SpiderMonkey, rendered by GUIRenderer/CCanvas2D on WebGL2.\","
+ 		"\"width\":420,\"height\":200}",
+ 		&initData));
+-	g_GUI->SwitchPage(L"page_msgbox.xml", g_State->guiScriptInterface.get(), initData);
++	g_GUI->SwitchPage(pregame ? L"page_pregame.xml" : L"page_msgbox.xml",
++		g_State->guiScriptInterface.get(), initData);
+ 	debug_printf("SPIKE: GUI page loaded (%zu page(s) on the stack)\n",
+ 		g_GUI->GetPageCount());
+ 
+@@ -842,7 +865,16 @@ void MainLoopIteration()
+ 	if (g_GUI && g_GUI->TickObjects().has_value())
+ 		debug_printf("SPIKE: GUI page closed (msgbox promise resolved)\n");
+ 
+-	if (g_GUI && !g_State->inputProbesInstalled && g_GUI->GetPageCount() != 0)
++	if (g_GUI && g_GUI->GetPageCount() != g_State->guiPageCount)
++	{
++		g_State->guiPageCount = g_GUI->GetPageCount();
++		debug_printf("SPIKE: GUI page stack depth is now %zu\n", g_State->guiPageCount);
++	}
++
++	// The probes target the msgbox's OK button; under -pregame that object
++	// does not exist and every tick would log a lookup error.
++	if (g_GUI && !g_State->inputProbesInstalled && g_GUI->GetPageCount() != 0 &&
++		!g_CmdLineArgs.Has("pregame"))
+ 	{
+ 		InstallInputProbes();
+ 		if (g_State->inputProbesInstalled && g_CmdLineArgs.Has("l10n-probe"))

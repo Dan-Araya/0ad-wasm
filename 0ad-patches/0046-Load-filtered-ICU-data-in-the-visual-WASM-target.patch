@@ -1,0 +1,134 @@
+From 8ec5642ec2cdd62c922feaf3ee75906a25782dd5 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 8 Aug 2026 13:59:42 -0400
+Subject: [PATCH 46/92] Load filtered ICU data in the visual WASM target
+
+---
+ source/main_wasm_visual.cpp | 78 ++++++++++++++++++++++++++++++++-----
+ 1 file changed, 68 insertions(+), 10 deletions(-)
+
+diff --git a/source/main_wasm_visual.cpp b/source/main_wasm_visual.cpp
+index c0d53af541..6ba43241e3 100644
+--- a/source/main_wasm_visual.cpp
++++ b/source/main_wasm_visual.cpp
+@@ -116,6 +116,7 @@
+ #include "simulation2/helpers/SimulationCommand.h"
+ 
+ #include <emscripten.h>
++#include <unicode/udata.h>
+ 
+ #include <cstddef>
+ #include <cstdint>
+@@ -172,6 +173,10 @@ struct VisualState
+ 	std::unique_ptr<ScriptEngine> scriptEngine;
+ 	std::unique_ptr<CXeromycesEngine> xeromycesEngine;
+ 	std::unique_ptr<Threading::TaskManager> taskManager;
++	// ICU keeps the pointer passed to udata_setCommonData for the lifetime
++	// of the process. max_align_t satisfies the data package's required
++	// 8-byte alignment and recommended 16-byte alignment.
++	std::vector<std::max_align_t> icuData;
+ 
+ 	// Replay stepping.
+ 	std::ifstream stream;
+@@ -352,6 +357,53 @@ bool InitBackendDevice()
+ 	return true;
+ }
+ 
++// ICU-data spike: the Emscripten port links ICU against stubdata, so the real
++// common-data package is preloaded into MEMFS and registered before the first
++// ICU service is used. ICU does not copy the package; VisualState owns the
++// aligned backing storage for the browser process's whole lifetime.
++bool InitIcuData()
++{
++	constexpr const char* DATA_PATH = "/icu/icudt68l.dat";
++	std::ifstream dataFile(DATA_PATH, std::ios::binary | std::ios::ate);
++	if (!dataFile.good())
++	{
++		debug_printf("SPIKE: ICU data file missing: %s\n", DATA_PATH);
++		return false;
++	}
++
++	const std::streamsize dataSize = dataFile.tellg();
++	if (dataSize <= 0)
++	{
++		debug_printf("SPIKE: ICU data file is empty: %s\n", DATA_PATH);
++		return false;
++	}
++
++	const std::size_t storageSize =
++		(static_cast<std::size_t>(dataSize) + sizeof(std::max_align_t) - 1) /
++		sizeof(std::max_align_t);
++	g_State->icuData.resize(storageSize);
++	dataFile.seekg(0, std::ios::beg);
++	if (!dataFile.read(reinterpret_cast<char*>(g_State->icuData.data()), dataSize))
++	{
++		debug_printf("SPIKE: failed to read ICU data file: %s\n", DATA_PATH);
++		g_State->icuData.clear();
++		return false;
++	}
++
++	UErrorCode status = U_ZERO_ERROR;
++	udata_setCommonData(g_State->icuData.data(), &status);
++	if (U_FAILURE(status))
++	{
++		debug_printf("SPIKE: udata_setCommonData failed: %s\n", u_errorName(status));
++		g_State->icuData.clear();
++		return false;
++	}
++
++	debug_printf("SPIKE: ICU common data initialized (%lld bytes)\n",
++		static_cast<long long>(dataSize));
++	return true;
++}
++
+ // L10n spike: the real localisation singleton, backed by the Emscripten icu
+ // port (-sUSE_ICU=1, CONFIG2_ICU=1 — see emscripten5.lua). Mirrors `new L10n`
+ // in GameSetup.cpp's Init(), and like it must run after the config database
+@@ -466,13 +518,9 @@ void InitGuiPage()
+ // console mirror, the only channel that survives an assertion prompt):
+ // enter/leave prove the hover chain, the onPress wrapper proves the click
+ // reached the real handler.
+-// Optional probe (-l10n-probe): exercises the corners of L10n that need an icu
+-// data archive, which the Emscripten port does not ship — it builds against
+-// stubdata. Opt-in because the last call is expected to be fatal:
+-// NumberFormat::createInstance returns nullptr without data and
+-// FormatDecimalNumberIntoString dereferences it unchecked (L10n.cpp), taking
+-// the module down. Ordered least- to most-destructive so the log keeps every
+-// earlier result.
++// Optional probe (-l10n-probe): exercises every L10n family that depends on
++// the filtered ICU archive. It remains opt-in because these checks are useful
++// evidence for the port rather than work the real game performs every frame.
+ void RunL10nProbe()
+ {
+ 	debug_printf("SPIKE: L10n probe: GetAllLocales() -> %zu locale(s)\n",
+@@ -486,7 +534,16 @@ void RunL10nProbe()
+ 	debug_printf("SPIKE: L10n probe: FormatMillisecondsIntoDateString(0) -> '%s'\n",
+ 		g_L10n.FormatMillisecondsIntoDateString(0, "yyyy-MM-dd HH:mm:ss", false).c_str());
+ 
+-	debug_printf("SPIKE: L10n probe: calling FormatDecimalNumberIntoString(1234.5)\n");
++	const auto logLocalizedDateTime = [](const char* styleName, icu::DateFormat::EStyle style)
++	{
++		debug_printf("SPIKE: L10n probe: LocalizeDateTime(0, %s) -> '%s'\n",
++			styleName, g_L10n.LocalizeDateTime(0, L10n::DateTime, style).c_str());
++	};
++	logLocalizedDateTime("full", icu::DateFormat::kFull);
++	logLocalizedDateTime("long", icu::DateFormat::kLong);
++	logLocalizedDateTime("medium", icu::DateFormat::kMedium);
++	logLocalizedDateTime("short", icu::DateFormat::kShort);
++
+ 	debug_printf("SPIKE: L10n probe: FormatDecimalNumberIntoString(1234.5) -> '%s'\n",
+ 		g_L10n.FormatDecimalNumberIntoString(1234.5).c_str());
+ }
+@@ -546,9 +603,10 @@ void ReplayStartGame(const std::string& attribsStr)
+ 		// InitBackendDevice initialises the config database L10n reads, and
+ 		// InitEngineRenderer loads fonts through it: L10n goes between them.
+ 		const bool backendReady = InitBackendDevice();
+-		if (backendReady)
++		const bool icuReady = backendReady && InitIcuData();
++		if (icuReady)
+ 			InitL10n();
+-		if (backendReady && InitEngineRenderer())
++		if (icuReady && InitEngineRenderer())
+ 			g_State->rendererReady = true;
+ 		else
+ 		{

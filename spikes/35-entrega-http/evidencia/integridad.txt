@@ -1,0 +1,8 @@
+alpha-interna-spike33 fdf7d2011114b6a40405f4dff4287f4fe6cdfc2ac5e50d4816cfaa90d1f7da66 4794 entradas verificadas; manifiesto OK
+alpha-mainland-arte-v2 6129c5db1aac1d37c97e10bffed6869674bb3a1567b2a48e7653972a6808318b 6962 entradas verificadas; manifiesto OK
+paquete 6129c5db1aac1d37c97e10bffed6869674bb3a1567b2a48e7653972a6808318b 6962 entradas verificadas; manifiesto OK
+diff -qr del árbol completo: 0 diferencias (7677 archivos)
+wasm-libs/hash-comparison/GOLDEN2_native.txt: OK
+wasm-libs/hash-comparison/GOLDEN_native.txt: OK
+## wasm-port
+bdb4ac126348c5b0a0361ba12fda8416d918823e

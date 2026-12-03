@@ -1,0 +1,35 @@
+From cf76668f0dc66aa38e8c3ebbf4c9d489546197f1 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 11 Jul 2026 22:18:53 -0400
+Subject: [PATCH 05/92] Use %s instead of %hs for narrow strings in wide format
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+%hs is a glibc/MSVC extension; musl's vswprintf rejects it, which turned
+every assertion/error text under Emscripten into "(error while
+formatting error message)". C99 defines %s in wide printf functions as
+a narrow (multibyte) string, so plain %s is correct on glibc, MSVC and
+musl alike — no platform guard needed.
+
+Replaces the out-of-tree patched copy wasm-libs/patched/debug.cpp.
+Note: ps/Pyrogenesis.cpp (psBundleLogs) still contains %hs uses; they
+are unreachable in the headless replay and can be fixed the same way
+when that path becomes relevant.
+---
+ source/lib/debug.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/source/lib/debug.cpp b/source/lib/debug.cpp
+index 71e5572be7..e086786ea6 100644
+--- a/source/lib/debug.cpp
++++ b/source/lib/debug.cpp
+@@ -283,7 +283,7 @@ const wchar_t* debug_BuildErrorMessage(
+ 	// header
+ 	if(!writer(
+ 		L"%ls\r\n"
+-		L"Location: %ls:%d (%hs)\r\n"
++		L"Location: %ls:%d (%s)\r\n"
+ 		L"\r\n"
+ 		L"Call stack:\r\n"
+ 		L"\r\n",

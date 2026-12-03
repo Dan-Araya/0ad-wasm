@@ -1,0 +1,38 @@
+From 4dd1d766b70325e770b32c5d333715fdf8b26425 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Fri, 17 Jul 2026 02:44:42 -0400
+Subject: [PATCH 23/92] Null-check the CVideoMode device in the gpuskinning
+ hook under Emscripten
+
+CRenderingOptions::ReadConfigAndSetupHooks registers a gpuskinning hook
+that dereferences g_VideoMode.GetBackendDevice() unconditionally (the
+only hook that touches the device). In the stock init order CVideoMode
+always owns the device by then; the WASM visual spike owns it directly,
+so the hook crashed while being registered (RegisterHookAndCall runs it
+immediately).
+
+Verified: verify.sh 200/200 and 501/501.
+---
+ source/renderer/RenderingOptions.cpp | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/source/renderer/RenderingOptions.cpp b/source/renderer/RenderingOptions.cpp
+index a035c44ae7..dbdcaa3344 100644
+--- a/source/renderer/RenderingOptions.cpp
++++ b/source/renderer/RenderingOptions.cpp
+@@ -244,6 +244,15 @@ void CRenderingOptions::ReadConfigAndSetupHooks()
+ 	m_ConfigHooks->Setup("silhouettes", m_Silhouettes);
+ 
+ 	m_ConfigHooks->Setup("gpuskinning", [this]() {
++#if OS_EMSCRIPTEN
++		// The WASM visual spike creates the backend device itself, without
++		// CVideoMode; this is the only hook that dereferences the device.
++		if (!g_VideoMode.GetBackendDevice())
++		{
++			m_GPUSkinning = false;
++			return;
++		}
++#endif
+ 		const Renderer::Backend::IDevice::Capabilities& capabilities{
+ 			g_VideoMode.GetBackendDevice()->GetCapabilities()};
+ 		if (!g_ConfigDB.Get("gpuskinning", false))

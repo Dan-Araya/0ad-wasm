@@ -1,0 +1,109 @@
+From 14f1cb1fc0f53d99434143f7bf8c21e696d1b15b Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Wed, 12 Aug 2026 00:29:20 -0400
+Subject: [PATCH 57/92] Persist browser user data with IDBFS
+
+---
+ build/premake/emscripten5.lua                 | 10 ++-
+ .../os/emscripten/persistent_storage.js       | 71 +++++++++++++++++++
+ 2 files changed, 80 insertions(+), 1 deletion(-)
+ create mode 100644 source/lib/sysdep/os/emscripten/persistent_storage.js
+
+diff --git a/build/premake/emscripten5.lua b/build/premake/emscripten5.lua
+index 761f6f478a..9e1015b2b0 100644
+--- a/build/premake/emscripten5.lua
++++ b/build/premake/emscripten5.lua
+@@ -76,7 +76,15 @@ function emscripten_setup_main_exe()
+ 		"-sERROR_ON_UNDEFINED_SYMBOLS=0",
+ 	}
+ 	if _OPTIONS["emscripten"] == "visual" then
+-		linkoptions { "-sMIN_WEBGL_VERSION=2", "-sMAX_WEBGL_VERSION=2" }
++		linkoptions {
++			"-sMIN_WEBGL_VERSION=2",
++			"-sMAX_WEBGL_VERSION=2",
++			-- Persist only the browser build's XDG config and user-data
++			-- directories. persistent_storage.js restores them before main()
++			-- and IDBFS auto-persists subsequent writes on file close.
++			"-lidbfs.js",
++			"--pre-js " .. path.getabsolute(rootdir.."/source/lib/sysdep/os/emscripten/persistent_storage.js"),
++		}
+ 		-- Terrain/text spikes: public-mod art and the fonts the visual
+ 		-- build needs on top of the (frozen) headless asset bundle —
+ 		-- terrain XMLs, alphamaps, pre-generated .cached.dds, real .ttf.
+diff --git a/source/lib/sysdep/os/emscripten/persistent_storage.js b/source/lib/sysdep/os/emscripten/persistent_storage.js
+new file mode 100644
+index 0000000000..f2882d3918
+--- /dev/null
++++ b/source/lib/sysdep/os/emscripten/persistent_storage.js
+@@ -0,0 +1,71 @@
++/**
++ * Copyright (C) 2026 Wildfire Games.
++ *
++ * This file is part of 0 A.D.
++ *
++ * 0 A.D. is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 2 of the License, or
++ * (at your option) any later version.
++ *
++ * 0 A.D. is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with 0 A.D.  If not, see <http://www.gnu.org/licenses/>.
++ */
++
++// Paths uses the Unix XDG layout under Emscripten's /home/web_user. Keep
++// configuration and user-created data across browser reloads, but deliberately
++// leave caches and logs in MEMFS: they are regenerable and can grow without
++// bound. The initial IndexedDB -> MEMFS synchronization must finish before
++// main(), because Init() reads config/user.cfg during startup.
++Module["preRun"] ??= [];
++Module["preRun"].push(() => {
++	const dependency = "0ad-persistent-user-data";
++	const mountPoints = [
++		"/home/web_user/.config/0ad",
++		"/home/web_user/.local/share/0ad",
++	];
++	let complete = false;
++
++	const finish = () => {
++		if (complete)
++			return;
++		complete = true;
++		removeRunDependency(dependency);
++	};
++
++	addRunDependency(dependency);
++
++	if (typeof indexedDB === "undefined")
++	{
++		console.warn("WASM persistence: IndexedDB unavailable; using ephemeral storage");
++		finish();
++		return;
++	}
++
++	try
++	{
++		for (const mountPoint of mountPoints)
++		{
++			FS.mkdirTree(mountPoint);
++			FS.mount(IDBFS, { "autoPersist": true }, mountPoint);
++		}
++
++		FS.syncfs(true, error => {
++			if (error)
++				console.warn("WASM persistence: restore failed; continuing with ephemeral state", error);
++			else
++				console.log(`WASM persistence: restored ${mountPoints.length} mount points before main()`);
++			finish();
++		});
++	}
++	catch (error)
++	{
++		console.warn("WASM persistence: setup failed; using ephemeral storage", error);
++		finish();
++	}
++});

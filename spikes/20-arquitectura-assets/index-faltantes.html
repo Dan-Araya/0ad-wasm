@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<!--
+  0 A.D. WASM — Spike 20, fase B: detector de assets ausentes.
+
+  Igual que `index.html`, pero registra toda ruta que el motor consulte y no
+  exista en MEMFS. Es el mecanismo que cierra la lista del índice: el
+  manifiesto de la fase A solo contiene *lecturas*, y el motor además
+  comprueba existencia de archivos que nunca abre (`/system/pyrogenesis`,
+  por ejemplo, con el que `Paths` localiza la raíz de la instalación).
+
+  Misma idea que la lista de texturas del spike 10: la lista está cerrada
+  cuando ejecutar el motor deja de nombrar ausentes.
+
+  El hook se instala desde aquí y no desde el --pre-js a propósito: así
+  iterar no cuesta un relink.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>0 A.D. WASM — spike 20: assets ausentes</title>
+<style>
+  body { background: #111; color: #ccc; font-family: monospace; margin: 0; }
+  #canvas { display: block; margin: 8px auto; outline: 1px solid #444;
+            background: black; width: 1024px; height: 768px; }
+  #status { padding: 4px 12px; color: #8c8; }
+  #log { height: 220px; overflow-y: scroll; white-space: pre; padding: 4px 12px;
+         font-size: 11px; color: #999; border-top: 1px solid #333; }
+</style>
+</head>
+<body>
+<div id="status">cargando…</div>
+<canvas id="canvas" width="1024" height="768" oncontextmenu="event.preventDefault()"></canvas>
+<div id="log"></div>
+<script>
+  const logDiv = document.getElementById('log');
+  const statusDiv = document.getElementById('status');
+  const faltantes = new Map();   // ruta -> nº de consultas fallidas
+  window.__spike20Faltantes = faltantes;
+
+  function append(text) {
+    console.log(text);
+    logDiv.textContent += text + '\n';
+    logDiv.scrollTop = logDiv.scrollHeight;
+    if (/^(Turn|Replay complete|SPIKE|Game started)/.test(text))
+      statusDiv.textContent = text;
+  }
+
+  var Module = {
+    canvas: document.getElementById('canvas'),
+    arguments: [],
+    print: append,
+    printErr: append,
+    // Corre antes que el preRun de persistent_storage.js y que el de
+    // asset_loader.js, que hacen push sobre este mismo array.
+    preRun: [function installMissingHook() {
+      const anota = (path) => {
+        const p = String(path);
+        // Las escrituras del motor (caché, logs, config) no existen hasta
+        // que las crea: no son assets que haya que servir.
+        if (p.startsWith('/home/web_user/') || p.startsWith('/data/cache/')) return;
+        faltantes.set(p, (faltantes.get(p) || 0) + 1);
+      };
+      for (const nombre of ['stat', 'lstat', 'open', 'readdir']) {
+        const orig = FS[nombre];
+        FS[nombre] = function(path) {
+          try {
+            return orig.apply(FS, arguments);
+          } catch (e) {
+            // ENOENT (44 en el errno de wasi/emscripten) = el motor
+            // preguntó por algo que el índice no trajo.
+            if (e && (e.errno === 44 || e.code === 'ENOENT')) anota(path);
+            throw e;
+          }
+        };
+      }
+    }],
+  };
+  Module.arguments.push(...new URLSearchParams(location.search).getAll('arg'));
+</script>
+<script src="pyrogenesis.js"></script>
+</body>
+</html>

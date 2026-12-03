@@ -1,0 +1,21 @@
+--- a/binaries/data/mods/public/simulation/ai/common-api/shared.js
++++ b/binaries/data/mods/public/simulation/ai/common-api/shared.js
+@@ -266,11 +266,17 @@
+ 	{
+ 		const changes = state.entities[id];
+ 		const entity = this._entities.get(+id);
++		const collections = new Set();
+ 		for (const prop in changes)
+ 		{
+ 			entity._entity[prop] = changes[prop];
+-			this.updateEntityCollections(prop, entity);
++			const registered = this._entityCollectionsByDynProp[prop];
++			if (registered)
++				for (const collection of registered.values())
++					collections.add(collection);
+ 		}
++		for (const collection of collections)
++			collection.updateEnt(entity);
+ 	}
+ 
+ 	// apply per-entity aura-related changes.

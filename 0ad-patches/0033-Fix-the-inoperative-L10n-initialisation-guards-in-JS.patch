@@ -1,0 +1,48 @@
+From eac528edb4607d3534e8dfdfcacf2d8775f31c2e Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Tue, 21 Jul 2026 01:01:45 -0400
+Subject: [PATCH 33/92] Fix the inoperative L10n initialisation guards in
+ JSInterface_L10n
+
+L10nGetter and TranslateArray guard with g_L10n.IsInitialised(), but
+g_L10n is the macro L10n::GetSingleton(): in C++ the object expression
+of a static member call is still evaluated, so GetSingleton() runs
+ENSURE(ms_singleton) and aborts before the guard can return. The guard
+could never fire on any platform; it goes unnoticed because the game
+always creates L10n during Init. Call IsInitialised() through the class
+instead. Upstream-report candidate (found while hosting the GUI without
+L10n in the WASM port).
+---
+ source/i18n/scripting/JSInterface_L10n.cpp | 10 +++++++---
+ 1 file changed, 7 insertions(+), 3 deletions(-)
+
+diff --git a/source/i18n/scripting/JSInterface_L10n.cpp b/source/i18n/scripting/JSInterface_L10n.cpp
+index a25a055afa..bf9c000196 100644
+--- a/source/i18n/scripting/JSInterface_L10n.cpp
++++ b/source/i18n/scripting/JSInterface_L10n.cpp
+@@ -33,18 +33,22 @@ namespace JSI_L10n
+ {
+ L10n* L10nGetter(const ScriptRequest&, JS::CallArgs&)
+ {
+-	if (!g_L10n.IsInitialised())
++	// Call IsInitialised through the class: g_L10n is the macro
++	// L10n::GetSingleton(), whose object expression is evaluated even for a
++	// static member call, so `g_L10n.IsInitialised()` hits
++	// ENSURE(ms_singleton) before the guard can return.
++	if (!L10n::IsInitialised())
+ 	{
+ 		LOGERROR("Trying to access g_L10n when it's not initialized!");
+ 		return nullptr;
+ 	}
+-	return &g_L10n.GetSingleton();
++	return &L10n::GetSingleton();
+ }
+ 
+ std::vector<std::string> TranslateArray(const std::vector<std::string>& sourceArray)
+ {
+ 	std::vector<std::string> translatedArray;
+-	if (g_L10n.IsInitialised())
++	if (L10n::IsInitialised())
+ 		for (const std::string& elem : sourceArray)
+ 			translatedArray.push_back(g_L10n.Translate(elem));
+ 

@@ -1,0 +1,111 @@
+From d4a5abe8c1b40c65d192c74ac4cade987063bc35 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 17:14:45 -0300
+Subject: [PATCH] Resize the WASM renderer to the browser canvas
+
+---
+ source/main_wasm_visual.cpp | 29 ++++++++++++++++++++++++-----
+ source/ps/VideoMode.cpp     | 13 ++++++++++---
+ 2 files changed, 34 insertions(+), 8 deletions(-)
+
+diff --git a/source/main_wasm_visual.cpp b/source/main_wasm_visual.cpp
+index d99ad0150c..565bbded87 100644
+--- a/source/main_wasm_visual.cpp
++++ b/source/main_wasm_visual.cpp
+@@ -127,6 +127,7 @@
+ #include "simulation2/system/TurnManager.h"
+ 
+ #include <emscripten.h>
++#include <emscripten/html5.h>
+ #include <unicode/udata.h>
+ 
+ #include <algorithm>
+@@ -658,6 +659,18 @@ bool InitIcuData()
+ 	return true;
+ }
+ 
++bool GetBrowserCanvasSize(int& width, int& height)
++{
++	double cssWidth, cssHeight;
++	if (emscripten_get_element_css_size("#canvas", &cssWidth, &cssHeight) != EMSCRIPTEN_RESULT_SUCCESS ||
++		cssWidth < 2 || cssHeight < 2)
++		return false;
++
++	width = static_cast<int>(std::lround(cssWidth));
++	height = static_cast<int>(std::lround(cssHeight));
++	return true;
++}
++
+ // Config the browser target needs on top of config/default.cfg. Everything
+ // here has to be in place before InitGraphics: CVideoMode::ReadConfig sizes
+ // the window from it, g_RenderingOptions.ReadConfigAndSetupHooks reads the
+@@ -666,12 +679,13 @@ bool InitIcuData()
+ // CONFIG_Init, so these win without editing the packaged file.
+ void ApplyBrowserConfig()
+ {
+-	// The page's canvas is 1024x768; SDL resizes it to whatever the window
+-	// asks for, so pin the size instead of inheriting default.cfg's.
+-	g_ConfigDB.SetValueString(CFG_COMMAND, "xres", "1024");
+-	g_ConfigDB.SetValueString(CFG_COMMAND, "yres", "768");
+-	// There is no desktop to go fullscreen over.
++	int width = 1024, height = 768;
++	GetBrowserCanvasSize(width, height);
++	g_ConfigDB.SetValueString(CFG_COMMAND, "xres", std::to_string(width));
++	g_ConfigDB.SetValueString(CFG_COMMAND, "yres", std::to_string(height));
++	// The page owns fullscreen and provides the canvas size in CSS pixels.
+ 	g_ConfigDB.SetValueBool(CFG_COMMAND, "windowed", true);
++	g_ConfigDB.SetValueBool(CFG_COMMAND, "hidpi", false);
+ 	// default.cfg asks for the "sdl" cursor backend, which uploads the mod's
+ 	// own cursor art through SDL_CreateColorCursor. Those .png are Git LFS
+ 	// pointers in this checkout, so every cursor change logged "Can't decode
+@@ -1552,6 +1566,11 @@ void MainLoopIteration()
+ 			LogCameraInputEvent(ev);
+ 			in_dispatch_event(ev);
+ 		}
++		// Drain input in the coordinate space SDL used to queue it, then
++		// apply the new browser size before laying out and drawing the frame.
++		int width, height;
++		if (GetBrowserCanvasSize(width, height))
++			g_VideoMode.ResizeWindow(width, height);
+ 	}
+ 
+ 	// The live command probe runs after input so the click accepted at the
+diff --git a/source/ps/VideoMode.cpp b/source/ps/VideoMode.cpp
+index d1352c5976..c36da388c2 100644
+--- a/source/ps/VideoMode.cpp
++++ b/source/ps/VideoMode.cpp
+@@ -387,9 +387,10 @@ bool CVideoMode::SetVideoMode(int w, int h, int bpp, bool fullscreen)
+ 		flags |= SDL_WINDOW_SHOWN;
+ #if !OS_EMSCRIPTEN
+ 		flags |= SDL_WINDOW_RESIZABLE;
++#else
++		// The browser frame loop applies CSS size changes through ResizeWindow.
++		// Keep SDL's browser resize handler from resizing the canvas separately.
+ #endif
+-		// In Emscripten the page scales the canvas with CSS. Keep SDL's
+-		// window size fixed so browser resizes only affect pointer scaling.
+ 		if (m_ConfigEnableHiDPI)
+ 			flags |= SDL_WINDOW_ALLOW_HIGHDPI;
+ 		if (isGLBackend)
+@@ -775,6 +776,12 @@ void CVideoMode::Rescale(float scale)
+ 
+ float CVideoMode::GetScale() const
+ {
++#if OS_EMSCRIPTEN
++	// Fit the reference GUI layout in small browser windows. Use the same
++	// scale on both axes and respect gui.scale when there is enough room.
++	if (g_xres > 0 && g_yres > 0)
++		return std::min({m_Scale, g_xres / 1024.0f, g_yres / 768.0f});
++#endif
+ 	return m_Scale;
+ }
+ 
+@@ -889,7 +896,7 @@ void CVideoMode::UpdateRenderer(int w, int h)
+ 	if (g_Console)
+ 		g_Console->UpdateScreenSize(w, h);
+ 
+-	if (g_Game)
++	if (g_Game && g_Game->GetView())
+ 		g_Game->GetView()->SetViewport(vp);
+ }
+ 

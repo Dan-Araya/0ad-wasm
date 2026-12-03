@@ -1,0 +1,5 @@
+globalThis.exitButton = async (caption,since,timeout=900000) => {const hit=await until('"caption":"'+caption+'"',since,timeout); const button=JSON.parse(hit.data.slice(hit.data.indexOf("["))).find(b=>b.caption===caption); return {hit,button};};
+const {hit}=await exitButton("Quit and View Summary",0); record("aviso de fin de partida",hit); await shot("20-resultado-conquista"); const last=await turn(); await replay(); return record("replay antes del resumen",last)
+const since=logs.length; const {button}=await exitButton("Quit and View Summary",0); await click(button.x,button.y,"left","Quit and View Summary"); const {hit}=await exitButton("Continue",since,45000); record("Continue habilitado en el resumen",hit); await shot("21-resumen-insignias"); return record("resumen capturado",hit.ms)
+await click(326,106,"left","pestaña Units"); await sleep(350); await shot("22-resumen-unidades"); return record("pestaña Units capturada",null)
+const {button}=await exitButton("Continue",0); await click(button.x,button.y,"left","Continue"); await sleep(650); await shot("23-regreso-menu"); return record("menú tras el resumen",null)

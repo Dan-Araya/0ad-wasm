@@ -1,0 +1,164 @@
+{
+  "antes/base-ibera.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "antes/centro.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "antes/minimapa-observador.webp": {
+    "pixeles": 2672,
+    "caja": [
+      82,
+      649,
+      194,
+      760
+    ]
+  },
+  "antes/noreste.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "antes/noroeste.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "antes/sureste.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "antes/suroeste.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "despues/base-gala.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "despues/base-ibera.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "despues/centro.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "despues/ciervo.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "despues/minimapa-observador.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "despues/noreste.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "despues/noroeste.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "despues/resumen.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "despues/sureste.webp": {
+    "pixeles": 1024,
+    "caja": [
+      512,
+      728,
+      543,
+      759
+    ]
+  },
+  "despues/suroeste.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "galeria/galeria-00.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "galeria/galeria-05.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "galeria/galeria-10.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "galeria/galeria-16.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "galeria/galeria-22.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "galeria/galeria-26.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "galeria/galeria-30.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "galeria/galeria-35.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "galeria/galeria-38.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "galeria/galeria-39.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "conquista/02-configuracion.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "conquista/03-sesion.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "conquista/13-velocidad-2x.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "conquista/14-base-gala-explorada.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "conquista/16-base-ibera.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "conquista/20-resultado-conquista.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "conquista/21-resumen-insignias.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "conquista/22-resumen-unidades.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "conquista/23-regreso-menu.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "conquista/combate-turno-406.webp": {
+    "pixeles": 0,
+    "caja": null
+  },
+  "conquista/etxe-turno-246.webp": {
+    "pixeles": 0,
+    "caja": null
+  }
+}

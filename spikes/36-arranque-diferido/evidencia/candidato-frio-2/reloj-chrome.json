@@ -1,0 +1,37 @@
+[
+  {
+    "marker": "WASM assets: startup ready in 10525 ms (1067 files; profiles: session,gamesetup)",
+    "chrome_ms": 1796084846167.456,
+    "cdp_ms": 11653
+  },
+  {
+    "marker": "SPIKE: first native CRenderer frame presented",
+    "chrome_ms": 1796084847331.435,
+    "cdp_ms": 12817
+  },
+  {
+    "marker": "WASM assets: late group mainland-match ready in 67773 ms (5895 files, 419499339 network bytes, 0 cache bytes)",
+    "chrome_ms": 1796084915738.041,
+    "cdp_ms": 81224
+  },
+  {
+    "marker": "SPIKE36: Start Game liberado",
+    "chrome_ms": 1796084915739.142,
+    "cdp_ms": 81225
+  },
+  {
+    "marker": "SPIKE: live match started from the mod's gamesetup page",
+    "chrome_ms": 1796084931972.778,
+    "cdp_ms": 97459
+  },
+  {
+    "marker": "SPIKE: session command accepted current turn 109 execution turn 110 entity 151 from 50.544 247.515 action {\"action\":\"gather\",\"position\":{\"x\":116.98060607910156,\"y\":23.000015258789062,\"z\":295.8736572265625},\"selection\":[151],\"queued\":false,\"pushFront\":false}",
+    "chrome_ms": 1796084956573.756,
+    "cdp_ms": 122060
+  },
+  {
+    "marker": "SPIKE: session command accepted current turn 120 execution turn 121 entity 155 from 95.799 241.858 action {\"action\":\"move\",\"position\":{\"z\":280.4347839355469,\"x\":413.64129638671875},\"selection\":[155],\"queued\":false,\"pushFront\":false}",
+    "chrome_ms": 1796084958883.994,
+    "cdp_ms": 124371
+  }
+]

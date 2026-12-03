@@ -1,0 +1,1504 @@
+start {"settings":{"Ceasefire":0,"CheatsEnabled":true,"CircularMap":true,"DisableSpies":false,"DisableTreasures":false,"LastManStanding":false,"LockTeams":false,"RevealMap":false,"ExploreMap":false,"AllyView":false,"mapName":"Anatolian Plateau","mapPreview":"cropped:0.78125,0.5859375:session/icons/mappreview/anatolian_plateau.png","Size":192,"Nomad":false,"PlayerData":[{"AI":"petra","AIDiff":3,"AIBehavior":"balanced","Civ":"rome","Color":{"r":10,"g":10,"b":190},"Name":"Lucius Tarquinius Collatinus","Removed":false,"Team":-1},{"AI":"petra","AIDiff":3,"AIBehavior":"balanced","Civ":"mace","Color":{"r":230,"g":10,"b":10},"Name":"Pyrrhus of Epirus","Removed":false,"Team":-1},{"AI":"petra","AIDiff":3,"AIBehavior":"balanced","Civ":"maur","Color":{"r":125,"g":235,"b":15},"Name":"Kunala Maurya","Removed":false,"Team":-1}],"PlayerPlacement":"randomGroup","PopulationCapType":"player","PopulationCap":300,"Seed":9001,"AISeed":7,"StartingResources":300,"TriggerScripts":["scripts/NonVisualTrigger.js","scripts/TriggerHelper.js","scripts/ConquestCommon.js","scripts/Conquest.js"],"VictoryConditions":["conquest"]},"gameSpeed":1,"map":"maps/random/anatolian_plateau","mapType":"random","script":"anatolian_plateau.js","matchID":"6FB03FA4EEF44FBE","timestamp":1783829290,"engine_serialization_version":"0.29.0","mods":[{"mod":"public","name":"0ad","version":"0.29.0","ignoreInCompatibilityChecks":false}]}
+turn 0 200
+end
+hash 6304fca50b53ef73fac60cb2daabf4dc
+turn 1 200
+end
+hash 38602253c61e914a80ff03c1c012fb36
+turn 2 200
+end
+hash db2777cc4600a31c60ec40ecd092444b
+turn 3 200
+end
+hash a907e7ebb527eeb80bfa21f54ca2887b
+turn 4 200
+end
+hash b1b968bf920afab471458a999079fc11
+turn 5 200
+end
+hash f72f6868156444d141a8fbb2d754857b
+turn 6 200
+end
+hash 869e9d820dfedcd2ab6798456b9cb5dd
+turn 7 200
+end
+hash 6d82c7e5357585580e503a4ac152df45
+turn 8 200
+end
+hash 9aa2ad65e617c3f1840016ba4ce99cd6
+turn 9 200
+end
+hash a709860e900fadb6a3193d0c7f2e7df6
+turn 10 200
+end
+hash 8579bc3d133259464cacddebab38883c
+turn 11 200
+end
+hash 50254f30f3f0bc155f9ccbab5ceff829
+turn 12 200
+end
+hash a51f8ab62ba04f5a49b9160e10970688
+turn 13 200
+end
+hash c2aaa45d07295a08b0c19cd203c758db
+turn 14 200
+end
+hash 194ca6559f79fe3ba198557d025b3f03
+turn 15 200
+end
+hash f306d38dbda26f925236937ee94312d6
+turn 16 200
+end
+hash a1599ce53d9e3e969eb48b3506d18693
+turn 17 200
+end
+hash b24cb043d41f90d927ded5c662a1e44b
+turn 18 200
+end
+hash 33c080ba3241470c1aa9046222b9b7e7
+turn 19 200
+end
+hash cc30e747cda0f9cad1448a4890e3c808
+turn 20 200
+end
+hash bc0cc263a0805a7eb53887d0977faf74
+turn 21 200
+end
+hash 729639382807c64f2b9f3b821ea3f840
+turn 22 200
+end
+hash 81190702635738ee32c295ea3507c1f6
+turn 23 200
+end
+hash 1ad52c29c1a40f0ebdaf9e0f98f2b509
+turn 24 200
+end
+hash 1525a5ce62556afe8ede96675267eb9f
+turn 25 200
+end
+hash c39db5d18f1932103e073d497a21069b
+turn 26 200
+end
+hash b24794ee0df72ac451f1d4e1008aaca9
+turn 27 200
+end
+hash 57776e24401c3a3b0053f56e982ba1af
+turn 28 200
+end
+hash 8ec5ab4948d38a4dc19b5ba04a69167b
+turn 29 200
+end
+hash 50b0d44cdb3fb70d71c9951ab6d9041f
+turn 30 200
+end
+hash 9ac9d9b61e49004e77e77673d4cba3e0
+turn 31 200
+end
+hash 7d86a3ed7e22d86884120a9602c6bfdb
+turn 32 200
+end
+hash 2275d2809f6ef3d43634cec5915228df
+turn 33 200
+end
+hash 551adca9a65db7a1bc217f6fd4697cb9
+turn 34 200
+end
+hash 6de69d04520d5009486dc32aa519b113
+turn 35 200
+end
+hash ad1a9e088ce899794500e6d535be0d6a
+turn 36 200
+end
+hash efec6e227cd3d0a48e68296acc42b6b1
+turn 37 200
+end
+hash 6e188013bce46024dd9e7ef8f2e3fc07
+turn 38 200
+end
+hash 2a1667c1b69dc94295f338c4c64ef28e
+turn 39 200
+end
+hash 0e038eadd6fa531a766b42d0f88b9fd6
+turn 40 200
+end
+hash b876c169d6d38c7d0efed57887bb62b3
+turn 41 200
+end
+hash ba7d451bf356886199f6187b2ab2d5a6
+turn 42 200
+end
+hash 1fe3ef06a2bd084cb02a21d6e5a3082d
+turn 43 200
+end
+hash 20c2712bb5af10419815d79b1576ae27
+turn 44 200
+end
+hash d32fe9a5a73b8676da8f78ba99dcefe5
+turn 45 200
+end
+hash 4d4242230f1ed4d04011fb57b43a00b9
+turn 46 200
+end
+hash 0467ef3f105ad6d7ba3d65f67eb24a1f
+turn 47 200
+end
+hash 39f0a35caddfb8e87398e0adf8099593
+turn 48 200
+end
+hash 2031dbb07669326fdbaf4e0db212aff9
+turn 49 200
+end
+hash 0dd73d611236a8322d416869be8eb258
+turn 50 200
+end
+hash 2770abb6b64433a1176d916b3a6b6b06
+turn 51 200
+end
+hash 715ed949c91fce4f9e8e92d25d477b2c
+turn 52 200
+end
+hash 96e937175bf4947632bf71fce74d6139
+turn 53 200
+end
+hash 011a6ecb51699d30ae7daaad294b2211
+turn 54 200
+end
+hash 6c9c8d05ff805b93e4648ce625e3d9db
+turn 55 200
+end
+hash e81d3e53255c03668c3b5e05656d7539
+turn 56 200
+end
+hash f7ed33101e27044adbca4611c43e6bff
+turn 57 200
+end
+hash 1faf8df35d509ac33e530ccf2e347e06
+turn 58 200
+end
+hash 2f51daadb1390ef72b6912f4dce1cd68
+turn 59 200
+end
+hash 44968e41f018b30863b225bc5152e5f4
+turn 60 200
+end
+hash 9d58dee85947fdcfaafbccc39339ab20
+turn 61 200
+end
+hash 1a643a29fbfbd108798456256681ebe7
+turn 62 200
+end
+hash 9ccb30e17d0c580efc0598d5043aa413
+turn 63 200
+end
+hash 0ee4ca782cb6c19c08edac28e5c0a3e8
+turn 64 200
+end
+hash 3a711befdd5ac231c3c3aab478c355bf
+turn 65 200
+end
+hash cdcb8998cd00ff5912f2e9f2c8e739c3
+turn 66 200
+end
+hash c6bf365fce0e62e34d2a0000d087e6fd
+turn 67 200
+end
+hash ea4dbe4575af9c0eb08eb632ea8c31ac
+turn 68 200
+end
+hash db9c66a8e1a08729dbca860c4fc3adcf
+turn 69 200
+end
+hash bd543125578c30b015af5d4d78862d0e
+turn 70 200
+end
+hash 724d265e72397f8a1517e535ef4d4c91
+turn 71 200
+end
+hash 3652c86ddcf4fe7e4a09da060c03db4a
+turn 72 200
+end
+hash 7944b3ecdf44c6a26641de15735116ee
+turn 73 200
+end
+hash 2b82a1795edfc76d3cc1e4694880236b
+turn 74 200
+end
+hash acbf95233f0191e2729fc6087b9bd77d
+turn 75 200
+end
+hash 318764d20e13317f4363446d7f1060ec
+turn 76 200
+end
+hash 3fe2093102102c562a260157682d7871
+turn 77 200
+end
+hash ac5caefdebb58204b824c42c0c2fd575
+turn 78 200
+end
+hash adc49fd680ec45c878c61c76c400fad4
+turn 79 200
+end
+hash 638d757ff71a39315dae82d1f04ba2ed
+turn 80 200
+end
+hash 84fbde2f29cd3143924376ac76c57cc2
+turn 81 200
+end
+hash 9d283913724503f2531846ab67415281
+turn 82 200
+end
+hash e27e18032d7e4b6cee3d52930acd66e7
+turn 83 200
+end
+hash fba2c2bed5a6a4b57a4e8ba3ee0df84e
+turn 84 200
+end
+hash e25f60b30baf25aa54447339ba126236
+turn 85 200
+end
+hash 8aa29a29322d84226e0ab4fa1ca30ceb
+turn 86 200
+end
+hash 51ee2ef946c80fe30bf12c2b96cd6b9e
+turn 87 200
+end
+hash 6d01e786fef1491d246b758d961106d1
+turn 88 200
+end
+hash 03c69538c3533f592350786bcdd39cf0
+turn 89 200
+end
+hash 341e36c9578dbbd6d5c56b478cb3a801
+turn 90 200
+end
+hash dbaed800ffa8af9631c973a9c6de4b99
+turn 91 200
+end
+hash 9f0e6246c5c304956e4924d1a492b092
+turn 92 200
+end
+hash 8447d67cbf1250457e5523d9d548a8d3
+turn 93 200
+end
+hash f41dcf450249d5b2d31f9cd61097cc35
+turn 94 200
+end
+hash 73b07d7b2dc228268d1d67e68870d209
+turn 95 200
+end
+hash bfb6c45b9df6e33f96293d9e20bd0bec
+turn 96 200
+end
+hash ffbab82a533eeb47601227609576bb00
+turn 97 200
+end
+hash afee4e86a6778fca18e5b91018a48de8
+turn 98 200
+end
+hash 97e90065c25e91cf15de62cc8585cdb8
+turn 99 200
+end
+hash 260173931b4f35fd3ea3b37a91e1ac88
+turn 100 200
+end
+hash 93acafaee8647dd658c6cbc20ba05694
+turn 101 200
+end
+hash 508a1c6f0264ef9a2e495818709847fa
+turn 102 200
+end
+hash ff2d054a49f8d93ee78997582a42cf1a
+turn 103 200
+end
+hash cb6e5890e7a8db36685d33cf7c8575ab
+turn 104 200
+end
+hash 1b0bf84292b4b8e0eec083ed41defe72
+turn 105 200
+end
+hash 125d3eeba8acded5c1f7f3ea8c38d597
+turn 106 200
+end
+hash ea65aa3dfbc752cfce9a6b003de5d960
+turn 107 200
+end
+hash bb5f3e0f657d040859a5935dd29c27df
+turn 108 200
+end
+hash b6997790d5b8c5c103377f95086672d8
+turn 109 200
+end
+hash 1c1367b5423a24918bb7da4a03f113cf
+turn 110 200
+end
+hash 3eba50b81d8733be8db844cc36185370
+turn 111 200
+end
+hash cc0ea0c9e668010e10773ca0e43ae8df
+turn 112 200
+end
+hash acf6b725285b92edcc73b824acb20d49
+turn 113 200
+end
+hash 70355c9c3baf11706e7d3818fad4b4d8
+turn 114 200
+end
+hash cb8a9976eb36426c8441787e0d336bf3
+turn 115 200
+end
+hash 9cbb33c8af9bd0749a9c0f695215f9b5
+turn 116 200
+end
+hash 576e7551a818126bf5d6d0271da2a633
+turn 117 200
+end
+hash a3e54e93af59097d8e190681646db260
+turn 118 200
+end
+hash 1a8de07796b1b34ec62d2cc6eb5bc317
+turn 119 200
+end
+hash 96f63f7f7cef092e1fd9c09f2d9b422b
+turn 120 200
+end
+hash 2c703aaa02aa54daa6601f2f29287d35
+turn 121 200
+end
+hash ca2cb752ae8dee7b0faa06d7949ae4f6
+turn 122 200
+end
+hash 1f4526ca4c430144e31e476481d1dbf7
+turn 123 200
+end
+hash f3b0d33e40799c0d26f2a565b47a41e4
+turn 124 200
+end
+hash 6b5c3b5ee1fb63e230b99e339aea180e
+turn 125 200
+end
+hash 451945dc3fb0ebfb70d536bd5013a2d4
+turn 126 200
+end
+hash d5e39848e3cf2970e2456e8714b23f9b
+turn 127 200
+end
+hash 6cb64741ec8de06ed2750078c4d979e9
+turn 128 200
+end
+hash d219378554071c7a3585d176315e2f81
+turn 129 200
+end
+hash bf5dc13a4f3cfaf8c4997041d2c7fc24
+turn 130 200
+end
+hash aaf792ab779de868b413ab378b8be88f
+turn 131 200
+end
+hash 18eb11c74af5b7126d486ea91a1aac5c
+turn 132 200
+end
+hash d036736733d7234caea2231b34ecd593
+turn 133 200
+end
+hash cf879cde6ca959bf6204addab49a8438
+turn 134 200
+end
+hash 337a380513cdac72c046db7dd6ccbfb6
+turn 135 200
+end
+hash 0765a9aa2a05b39c6ba861a0e23bfa9c
+turn 136 200
+end
+hash b4fccb29d18acfdb1bab124f291a5100
+turn 137 200
+end
+hash d04df9aeed884202793c059c6e2aac50
+turn 138 200
+end
+hash ec433fea75914cbef37a5f0c5b7538df
+turn 139 200
+end
+hash c33fe6920b5fc51288277ab14d50b8a5
+turn 140 200
+end
+hash 16c20d57c953f390843b163fa7e099c0
+turn 141 200
+end
+hash eda61382d0cbd55afdc9116d4ad2c370
+turn 142 200
+end
+hash 9d6d18e85c4e808ba3e1f18f55daed7d
+turn 143 200
+end
+hash 79dc6630c193e1c00435d2139c9d15a4
+turn 144 200
+end
+hash 3abf1e4f0bbdada77164c50ea55c275e
+turn 145 200
+end
+hash 38d189cb6161e3c73d9144c9bf00b258
+turn 146 200
+end
+hash 6002721a10b51aa57acbeb84ea6f379c
+turn 147 200
+end
+hash efd7fda81da89271aad4b126b2de8593
+turn 148 200
+end
+hash 31de05c2d6bd314b2cc3b3fed803a05a
+turn 149 200
+end
+hash dee7424e7d06ac58b9db364d9a2638d6
+turn 150 200
+end
+hash 74fd972df5e3310ca57ded0a4d192949
+turn 151 200
+end
+hash 84ab1b2b471ede1504184e82f92d04bd
+turn 152 200
+end
+hash 08ca313c3ef500111b5ef04fcb157956
+turn 153 200
+end
+hash 6d160d140b32403e42be3d0f2e96bb11
+turn 154 200
+end
+hash dd935b51e97a8fdfa879ea98878592a7
+turn 155 200
+end
+hash 9b8bf76c88ebfc382d37b72706c3dafd
+turn 156 200
+end
+hash 6934d9d1505d08bd089c4c8a89af6e9d
+turn 157 200
+end
+hash 212f4d3a3450e79946d4a6ea476c2f96
+turn 158 200
+end
+hash 06ed314fe0768a8c785614b03f07ebed
+turn 159 200
+end
+hash 79e2810d6cd391d49a73c8382c63d92d
+turn 160 200
+end
+hash e9c3a31dc3d712caaea3603e0f392f52
+turn 161 200
+end
+hash 55e1b8718826ebcc733cf026a9b05569
+turn 162 200
+end
+hash 6ce82264ac87efa94e7ecf06a79446ec
+turn 163 200
+end
+hash f8562422264ecf3e050d691143668b0c
+turn 164 200
+end
+hash a618d22bd3907a3a5ecde5493d7b2cdf
+turn 165 200
+end
+hash 2da7950f484ec96120fb4863b58e71d9
+turn 166 200
+end
+hash 9c2473988cc6453a6ab3e647617fc6cc
+turn 167 200
+end
+hash a4add940debe3a3bc822ec44f90d4108
+turn 168 200
+end
+hash 303564fdf6b99a5629d63337feb0a2f7
+turn 169 200
+end
+hash fd6f1a7b95a1ede3dd3c0f683adc8f71
+turn 170 200
+end
+hash 2344db5ac13c06ee74c9e55ba1f539b3
+turn 171 200
+end
+hash 29dc23976706d29b3767504ab18f5d1a
+turn 172 200
+end
+hash 8379f2cbeee1b7a5ef3a013ab91b689d
+turn 173 200
+end
+hash ef7b825b992cb7f58e34e5ca4fc24eac
+turn 174 200
+end
+hash 19df070eae67e2af9e3a2ad6e16003b5
+turn 175 200
+end
+hash 47b1fc4dfe383d3cd69079fe19307768
+turn 176 200
+end
+hash 9c162647507fd242e32ebc126aaf81ec
+turn 177 200
+end
+hash 9bce6afce7bee0c9dfac3f0221f94bb5
+turn 178 200
+end
+hash 501da027fc074f2dcb66117083d86326
+turn 179 200
+end
+hash 0821db09527d3c60dc53589f6fc17577
+turn 180 200
+end
+hash 32da8536f67db4120fe39719dfe61d29
+turn 181 200
+end
+hash 9ccce79a63a3957ce3ba86d30cd50229
+turn 182 200
+end
+hash cd4c82299c21b2fb2052fd04c64c1897
+turn 183 200
+end
+hash 2dcb2d178ae6be11d3e3a8356e281671
+turn 184 200
+end
+hash 75e510bd3ce9e5db143bf16a7951a7c4
+turn 185 200
+end
+hash e3c4210077dad4c337e453bf48ee34e9
+turn 186 200
+end
+hash f54ad67f5e8b625dc7372064c83a27b4
+turn 187 200
+end
+hash c4042081611ff88a0930fffcd73e4ccd
+turn 188 200
+end
+hash 997ea1e9ffdaf93ba5c89acb804d434e
+turn 189 200
+end
+hash b2ee071c2c8736035d90ddb5e09dc863
+turn 190 200
+end
+hash c2b05e6d7672f17ea7d5895800891dea
+turn 191 200
+end
+hash 439829c9887c532046f34b651f8b2b65
+turn 192 200
+end
+hash d3749261320f34240f5a6d6aa549b67e
+turn 193 200
+end
+hash 562c789bdf22dafff39b22f5a16b899b
+turn 194 200
+end
+hash 449a4e08581df0627706279fe35dade6
+turn 195 200
+end
+hash 50fb2d71404124e5d4fc2f7e27e83c1a
+turn 196 200
+end
+hash d1692068be37e07d7e57532b0b49a418
+turn 197 200
+end
+hash cba031662d662817e7d946356d172012
+turn 198 200
+end
+hash 5639b1dcecf7ab15bc50d510111663fc
+turn 199 200
+end
+hash a0b65e419fa2040bf3eec25a6f25a51e
+turn 200 200
+end
+hash 45c609b0cac203209fde73882e03397f
+turn 201 200
+end
+hash 304ee651fc3b60db8ed14a029e99dd32
+turn 202 200
+end
+hash 4877359d5d0bb71579a88fe4bcb9977f
+turn 203 200
+end
+hash 96e8cfdc1c7521eeac8acbce1806f9a4
+turn 204 200
+end
+hash 8bd6539ae11c44a4e2b26c14ebf4022e
+turn 205 200
+end
+hash 0821b219fd70f32d3fe4c1eddc1104ac
+turn 206 200
+end
+hash a5c92128ba6c559d1da58360602391d6
+turn 207 200
+end
+hash b7022165203dcbb7c0f7bd3fe091d36b
+turn 208 200
+end
+hash ebee3ef2c70f03718774127597d804ad
+turn 209 200
+end
+hash 7c07555f9703dc31dae1de59d8781b22
+turn 210 200
+end
+hash 8f0ac90c9f20c9f76df91aa27c6aa249
+turn 211 200
+end
+hash 52041d390f7684a509fd04c7344670dd
+turn 212 200
+end
+hash 1606bc37d8eada5b4f2e94a767618000
+turn 213 200
+end
+hash 23275c76b40feebcc7c875b87416ae51
+turn 214 200
+end
+hash 77c6ac8595f83f78f143baa0b1d0d35b
+turn 215 200
+end
+hash ef88029d868b88279773ad569dc3dadc
+turn 216 200
+end
+hash 45c1a177f96108e8f6bb5c42c724fc8f
+turn 217 200
+end
+hash 798eb141ba8f8feb28f5263ebccbdfcf
+turn 218 200
+end
+hash a27c8cb1b95e8c33ad6e0c2e785fff62
+turn 219 200
+end
+hash 39d808172e4f8af85de7767abb89269b
+turn 220 200
+end
+hash 05a878e374662d34ba06c8e9a338a25f
+turn 221 200
+end
+hash 25e959bb2b356bafaa0551e9b1e590b3
+turn 222 200
+end
+hash 88e2a9363b2c2b6bddaf65dbf10224e7
+turn 223 200
+end
+hash 71a3662b5e8f5683095dc8afd09c9592
+turn 224 200
+end
+hash 764292c2ff740a3db16a794267484fcb
+turn 225 200
+end
+hash 641e6b1cf7460f35489fe496d910e0d9
+turn 226 200
+end
+hash d666b994397032bdff8c098685103c28
+turn 227 200
+end
+hash a26f7a106f8583a9a5508b6eb538b56a
+turn 228 200
+end
+hash 31e8d95ec7e0dcc7d5df14d2008d81bb
+turn 229 200
+end
+hash a6e3c3f570124032e56b5b1a03922966
+turn 230 200
+end
+hash 4993355ee0d683b29157218c3590ad7d
+turn 231 200
+end
+hash 378997bb53e3a57f9cca8f4f1aa2024b
+turn 232 200
+end
+hash e624127f1e6b6dff2f7072696435c34e
+turn 233 200
+end
+hash 380ec1cd9d98e95f5d9539cd88504f96
+turn 234 200
+end
+hash c67855ff3b7cc206702a5cc08428f2e7
+turn 235 200
+end
+hash 6f7f89176b9477111061c19a3a23064e
+turn 236 200
+end
+hash d6491d8a3cba9c0da0dd26b72ba27c1a
+turn 237 200
+end
+hash 75f0c22e604c21ac6fc1263805cac1e9
+turn 238 200
+end
+hash bacdf617c93d41c0b2db3fa71a88b1ec
+turn 239 200
+end
+hash 011f25fe94310047f2da02b1ec3f0251
+turn 240 200
+end
+hash a4c78e85a060361be71625d72c4f5a51
+turn 241 200
+end
+hash 2c76b9b190daee6179d0a14d6603f852
+turn 242 200
+end
+hash 604881bd47575a8c543809957313042e
+turn 243 200
+end
+hash 988494bf8538e05bd9f3fa401499433a
+turn 244 200
+end
+hash 8c51fb6045c4df03425eb93aa2371069
+turn 245 200
+end
+hash c5cecbeaf6dffb5fd1003902a63c269a
+turn 246 200
+end
+hash cfd7a142062e24b0a21a62cb4813886c
+turn 247 200
+end
+hash b888857ad82c4a7a271cfbd8f0b117b6
+turn 248 200
+end
+hash 2f238aface103a8a3892aa6708cc1e22
+turn 249 200
+end
+hash cf5bb9bc38fd2e5a9ae066b32b165f9d
+turn 250 200
+end
+hash f0369d9db1d8ed0fae33b4a28d3db764
+turn 251 200
+end
+hash 4e51d7a3915bdca3559a0940c503dc8a
+turn 252 200
+end
+hash af60ec1785100b9a72c90da04fdb5338
+turn 253 200
+end
+hash bca7f31ae6087b189c73382901e89656
+turn 254 200
+end
+hash e5dd6ee8e37b07dc8c1391820080c1c8
+turn 255 200
+end
+hash 60b5b72dd66ca6f45913f9ded5fb8322
+turn 256 200
+end
+hash 371a1e2c13f988a20a52c13a57d0ae3c
+turn 257 200
+end
+hash b76fa3ab982b658d3f8563a33ee75395
+turn 258 200
+end
+hash 8589510cdca3702a856667ea4eaedf51
+turn 259 200
+end
+hash 28430e4d295b3e8ec83e4f13738c8f7c
+turn 260 200
+end
+hash 1841d3ee0555adaa33148b074f0e5968
+turn 261 200
+end
+hash f23ef28e8a8731b3a5b2432662544f6f
+turn 262 200
+end
+hash 35c29890e1165d366689a5806f86c346
+turn 263 200
+end
+hash 6c59d7180e893182122584d73f6177a8
+turn 264 200
+end
+hash 86372dd57e55dd0f72f95ca96fa81e3f
+turn 265 200
+end
+hash 9c3eacbd2ce6b67f7f308d9ec908debe
+turn 266 200
+end
+hash 77a281f4dbf675f50482bf6bbeca0f3b
+turn 267 200
+end
+hash 9bdd96594e33079a10570ddb706a3705
+turn 268 200
+end
+hash c86721fb5aa059d0d631badf648dfdf8
+turn 269 200
+end
+hash a91f515a09c0f97f7d86a426bd613fcf
+turn 270 200
+end
+hash 2ef2c3676c5547c7942dbfbd0bdbb0cd
+turn 271 200
+end
+hash 0768caae43249212fc6b06645582f618
+turn 272 200
+end
+hash 88b9a21b4a606934eaf3c59b7069bcce
+turn 273 200
+end
+hash b7e63648fe0361b52ca633c26b3d1a60
+turn 274 200
+end
+hash f9e2bdf833d3d69867851c0127133809
+turn 275 200
+end
+hash 3a8eaa28084d8952caf6c8193f9da48d
+turn 276 200
+end
+hash 2ee4cb465ac843e6c3d5da8477ca131a
+turn 277 200
+end
+hash 0bc1a0663fff518e7f4142c1ed313dd7
+turn 278 200
+end
+hash ac4401ebcba80158fb6acf52a5542c93
+turn 279 200
+end
+hash eee78fbf38bb3d8bb8ac0fc9d35e4993
+turn 280 200
+end
+hash 78fdb34d4e00eac88461c48ba31ea7b1
+turn 281 200
+end
+hash 089d2fd6e8bdde7e4d3ce5f23e36ab68
+turn 282 200
+end
+hash bb2c954772cc4b0c41dba938271bcb29
+turn 283 200
+end
+hash 97af733f7f930a88451da8a37a60e973
+turn 284 200
+end
+hash f6217e0f9bf61a08f46a7573a8a3a8b2
+turn 285 200
+end
+hash b6a02316da0f377d516675215b7dfde8
+turn 286 200
+end
+hash dfb2c91ab43b040afe7f8c123a3bd1ae
+turn 287 200
+end
+hash 6262fc876c818b4d6f35eb6105abd6be
+turn 288 200
+end
+hash 7a9169ae2148cbc5d785734269d5c5f7
+turn 289 200
+end
+hash 54e45da29803a8df5674b9973b4cd910
+turn 290 200
+end
+hash 8164b3843375302d04b08997b16b1576
+turn 291 200
+end
+hash 996d7284b351a45489f842843a66b31c
+turn 292 200
+end
+hash e2246b9ed2bff430e6273eb52d848664
+turn 293 200
+end
+hash 574dc7ded44ef3a872b8e2f3dca35da7
+turn 294 200
+end
+hash 80b4dddbf1089b94f4717464b1106094
+turn 295 200
+end
+hash 7053ab3c12a78b838a90dd1bd5be3a9b
+turn 296 200
+end
+hash 76e39bacad3b1c370952031cacac9e21
+turn 297 200
+end
+hash c4522200f38b28089ca2fe20280a8e7d
+turn 298 200
+end
+hash 297b05488f03cf78605129eefe59b8c0
+turn 299 200
+end
+hash c67c7044b404d3714cad1629dbe65b69
+turn 300 200
+end
+hash ff3d7836784f0fc63fa8c2b90df92602
+turn 301 200
+end
+hash f9ff83c559421a4a764ee2d2d719c5c9
+turn 302 200
+end
+hash ee25e570df830c30f81b8dc624aa568c
+turn 303 200
+end
+hash e4d0b4b5eb46d5c60ba72b79266a6b8a
+turn 304 200
+end
+hash 3813a58ff94311177534a21823c938c8
+turn 305 200
+end
+hash 214b9a5f4e32113b5bc8b2e712ccade9
+turn 306 200
+end
+hash 080c4110f9896f607e028961f3472fd7
+turn 307 200
+end
+hash 93a19ff18cd9540751b6428e691a8196
+turn 308 200
+end
+hash 17e964ec06da1839b40fa7fd7fd3415e
+turn 309 200
+end
+hash f61ebf940b5bc50acfc5974c787583af
+turn 310 200
+end
+hash b67fbe62d52a73f1844e3baee17e2ac3
+turn 311 200
+end
+hash 0a1c63fec833dd166260bfb1e946abaa
+turn 312 200
+end
+hash b22d46a34724d3202fff39caa52c9730
+turn 313 200
+end
+hash 95876a9f61373e166a7413c372228f21
+turn 314 200
+end
+hash b38e632ef71e8837f87e8991ce00268d
+turn 315 200
+end
+hash 8fd31885ec3f307c29f2e5d4e85c1a7e
+turn 316 200
+end
+hash 3bf164746a08ed8cd10a63e7863b6ea2
+turn 317 200
+end
+hash 511acaaa010952c9f93bcc7905c98825
+turn 318 200
+end
+hash 8b00d765a04447937c22907e7edea4be
+turn 319 200
+end
+hash 153c2fe23024db214d60518b9a783cc1
+turn 320 200
+end
+hash 00d20a1bf0c4c4acb8b8b27795dd003b
+turn 321 200
+end
+hash de5718d9164938b8fca622228d0fdc84
+turn 322 200
+end
+hash 15eee37277c14647a4a9faa8a7170b57
+turn 323 200
+end
+hash b2fdc218135bf5f3bc7f05fbc85263a9
+turn 324 200
+end
+hash b6e9b3444c8dba3252758fedb2140eac
+turn 325 200
+end
+hash 407d13e99b21dd28e16db308c2653203
+turn 326 200
+end
+hash 26ec309d9a73156437b6ca224cf03a37
+turn 327 200
+end
+hash 5ef2e235bbfac9d6b751295df236d1d0
+turn 328 200
+end
+hash 3d8335259a784d359d8cc1b7fda5271e
+turn 329 200
+end
+hash 06c1537fd90b98e63762321f176b1d9e
+turn 330 200
+end
+hash ca9ca4a813afc3152b13908f78ebe81c
+turn 331 200
+end
+hash c5473f9634ee3b2edd18ca6e35cc20b4
+turn 332 200
+end
+hash 57194c77436bfda63f1bd3ac74c05024
+turn 333 200
+end
+hash 0d86a3244302a46ca4f8e6543c9bb65e
+turn 334 200
+end
+hash 038b915f2911839a9f896018766e85e7
+turn 335 200
+end
+hash ce69be5697c762014b4a466de58a9ca4
+turn 336 200
+end
+hash 742ba41194d60ec77d4a2630a31086d2
+turn 337 200
+end
+hash 81e0f665d8448e81a3291c11107aa155
+turn 338 200
+end
+hash 0c41f738e9570f71f4b26056937c753d
+turn 339 200
+end
+hash 965b8303508f5e382813398068a3e898
+turn 340 200
+end
+hash 8018a6dde0296c413f2d43ccd5f8db59
+turn 341 200
+end
+hash af1435fba72a8c5245a7be443b9fbe29
+turn 342 200
+end
+hash 591afb48edf952a433a7b55e8cb49019
+turn 343 200
+end
+hash 84a4788d2ceb550e835215f632590230
+turn 344 200
+end
+hash 9f81e337b71147f2ec84bbc0bd9329ab
+turn 345 200
+end
+hash 804d0da3b3db8a632fa2e6bd852731c3
+turn 346 200
+end
+hash 718c091f055e71dd99ab8f64a3c608b9
+turn 347 200
+end
+hash 16438a1c27ae1ff8cb241e6afd8b7831
+turn 348 200
+end
+hash 566e9885435cab40803fe79642103410
+turn 349 200
+end
+hash 6d1b785758e36718798a91e4d1e453e7
+turn 350 200
+end
+hash ca40b2576d3d561ead594b4ab824591f
+turn 351 200
+end
+hash 5944fdf6d11492f5a258c67fcb27dc69
+turn 352 200
+end
+hash 9188a1ea9a92912e5edf2404b35215c3
+turn 353 200
+end
+hash 022dd2517bbb8bdf18330d5a16eb353f
+turn 354 200
+end
+hash dddb46e83ab721da42ef3224d3228aab
+turn 355 200
+end
+hash ce55841eaeb7750f6f56842ec121ba97
+turn 356 200
+end
+hash ce2eb8ce1d696fbf9f52459b9bf3b886
+turn 357 200
+end
+hash 45ac9463f2621bc2396f87cc933769b9
+turn 358 200
+end
+hash 30c3b87e9b722db5c83de6c59966beb6
+turn 359 200
+end
+hash ba78f5bd8bc9d33ba42b3498d7308bc1
+turn 360 200
+end
+hash fb9cf0179d73cf9704884c329fdf4569
+turn 361 200
+end
+hash 1b620c8e6c63c3842db64722a18c6fc0
+turn 362 200
+end
+hash aefb82518bb8694c01ca7420a3161056
+turn 363 200
+end
+hash 6828d026b7ef9e3cf9401ba542c19a73
+turn 364 200
+end
+hash 02a3b1d9f789e7c20de44e942026ddc1
+turn 365 200
+end
+hash ecb38a6c396d49e117e2f145e28a6db2
+turn 366 200
+end
+hash cbb5afc04a2e33b1b769e75ab1a90e0c
+turn 367 200
+end
+hash 13f55ffc4a1196637d63b81b0ba6abb5
+turn 368 200
+end
+hash 49e099b0a7fe9a4d333c0f40bef097ab
+turn 369 200
+end
+hash 8a2457d22f9d8c16bd3fbf6362b48b5a
+turn 370 200
+end
+hash afda311673f32bff20252afa2285ddfe
+turn 371 200
+end
+hash aac4a1c1b63089dee5de453e0dadc590
+turn 372 200
+end
+hash 63f6f03069d0d1cf21b701d025dbeb4f
+turn 373 200
+end
+hash 0a34ff519d4f28431a87a289920605eb
+turn 374 200
+end
+hash 63cde18ebcfec7829e484342a5e55e7d
+turn 375 200
+end
+hash 7c0089e0f089503c921c2de40010a005
+turn 376 200
+end
+hash 9c7763f533b4c92c78c65c5777e33aa4
+turn 377 200
+end
+hash 66965dc6ba5fc29e746d1ae115a9ff79
+turn 378 200
+end
+hash 0eb958d357112f9dbc300921d78c83cf
+turn 379 200
+end
+hash 48a6410d23c22c22dfccc01177a8d75f
+turn 380 200
+end
+hash a14cd882b73450df7c6872d866889901
+turn 381 200
+end
+hash 9f2ea0ae00169a61a36d5a2bcbd85d2a
+turn 382 200
+end
+hash eedd2b83aad229ff70f526f951313740
+turn 383 200
+end
+hash 9de48d2c42233b8ce11900c9d1a5f52c
+turn 384 200
+end
+hash 0d4495376134ff70a4bc3cd1bb3e5ee6
+turn 385 200
+end
+hash 038252fda481bad2537193babf93ea12
+turn 386 200
+end
+hash a40c5941abae770a97d46fe0eceb25f1
+turn 387 200
+end
+hash e810d85f8166b70360c7055edbfe8f7f
+turn 388 200
+end
+hash 98a51a99de87e1f8e9f945fbb991d69d
+turn 389 200
+end
+hash c563d3834c7c8c17e85efac07291ac99
+turn 390 200
+end
+hash c582cba173abe4f87db57bc4afa5251b
+turn 391 200
+end
+hash 40e4f035ad2fafeeb66918952cbf4f00
+turn 392 200
+end
+hash 7cbcad9e787ed177234a124128dec9cd
+turn 393 200
+end
+hash a5da335baa3000660c90a69347bc6ec2
+turn 394 200
+end
+hash d1b3b871ea0b8acee9dd42411451358e
+turn 395 200
+end
+hash a6968b53fc02ea298d470c08a97c72ed
+turn 396 200
+end
+hash d6378ad95ff0ecc4e3f759277f0785c8
+turn 397 200
+end
+hash 55d457b1d6a8ccb1a9ce313247d2d6ca
+turn 398 200
+end
+hash 6d56bac5958fc71def77cd34b841c507
+turn 399 200
+end
+hash 1b4f31aac5bb2103642f0afbb888c6e6
+turn 400 200
+end
+hash 9aaf89f8077abaefbdfcdc6ff561d6e0
+turn 401 200
+end
+hash f49b7f2298cf7c58d95241d96ae31196
+turn 402 200
+end
+hash d019b0b8ffba6f06bee819c1bfdacf28
+turn 403 200
+end
+hash 2e7503ec0bf34b0ad9bb7946a2f4d011
+turn 404 200
+end
+hash 774cad1d1eae5bf25809f630465640b5
+turn 405 200
+end
+hash 66c74b86bb92de4607c67dde067b7ced
+turn 406 200
+end
+hash 8119c60463fe3bdf38c5e29cabd10ccf
+turn 407 200
+end
+hash e649a642b1c6acbe7e3c34559ca78274
+turn 408 200
+end
+hash 569887ebca21cbec487c2aa58424588f
+turn 409 200
+end
+hash 86a97a5e2fad6f85bb0e87f62c7b6f8b
+turn 410 200
+end
+hash 58648419a476840ceab66a9f77d499be
+turn 411 200
+end
+hash 775ef712fbf2672ae971af53b01d2c81
+turn 412 200
+end
+hash 1f93f6b68a3a3973439b5466cf0a3059
+turn 413 200
+end
+hash f727b07c0e07fff8d443606db144e9d7
+turn 414 200
+end
+hash 43a3f7c83f583a1f5975d3a7cc714b1d
+turn 415 200
+end
+hash a94d4f64697e028d443be2488cfe6493
+turn 416 200
+end
+hash 3847c9abe29d39a92e0ffbe3525a0e16
+turn 417 200
+end
+hash cc51f223895f9055628386574214bb11
+turn 418 200
+end
+hash 850fcf4a67318e296740ff6fd9e18960
+turn 419 200
+end
+hash 63b9716348e7b8ecc9e9423fb094d16a
+turn 420 200
+end
+hash 46304474640238be09600783069c42e3
+turn 421 200
+end
+hash 31f212eef1a5899687d75f649239c6a7
+turn 422 200
+end
+hash c9d19e5c511087f4829280855378943a
+turn 423 200
+end
+hash e956e04b5b01685021ef77c3d2a6fcb7
+turn 424 200
+end
+hash 0c408d6d08058cc8f436ec17e48d8975
+turn 425 200
+end
+hash e457ac89c4db55b4905c618c4715efb7
+turn 426 200
+end
+hash 81aafc05235be26783ecc7ae2ee42568
+turn 427 200
+end
+hash 58d3046f292f20630cfb8be13788f1d5
+turn 428 200
+end
+hash ce7c65726c5247170833e871945cfcef
+turn 429 200
+end
+hash f4dcf89b04d279ef59bac1ea8ec0c9dd
+turn 430 200
+end
+hash f01594d9e9054632c3c31c543888dc8e
+turn 431 200
+end
+hash 70e8ed8463fdfb2f0297017226dc9792
+turn 432 200
+end
+hash d47f7d646ca0e10a43fbba8c16661c11
+turn 433 200
+end
+hash 799a7b9f06b3b087087be844c17ef54f
+turn 434 200
+end
+hash 2275aed29e131946169f7e22b72af538
+turn 435 200
+end
+hash 2622f61f8c1b1820a1dedf3fbdc9bf02
+turn 436 200
+end
+hash 1d3923b03439957f4fce5dafa2affab7
+turn 437 200
+end
+hash f02da7b475fdf52a138b5042c8f58b12
+turn 438 200
+end
+hash 588b7da8a20eb902745090b8ccefba98
+turn 439 200
+end
+hash bee3205ed2d1d371743593b96561dd87
+turn 440 200
+end
+hash 761927d4f23a57f3bf83a7240e80f8bc
+turn 441 200
+end
+hash f4e3736246d0fcaf506d1dd915f6eaec
+turn 442 200
+end
+hash f4c519302fa27e97a595f992be6d4a07
+turn 443 200
+end
+hash 828cd42c94ff7410fb2fce811b4cb752
+turn 444 200
+end
+hash aec32f87db9afab5f1a9685ce0ea19e8
+turn 445 200
+end
+hash c557d8e75d18384816daa9e5150e1c8f
+turn 446 200
+end
+hash 78b65d661e634e7bf218135a7def8894
+turn 447 200
+end
+hash 1fafee8f794608d9b16fd2de81c48680
+turn 448 200
+end
+hash 7cdb5a409c187089e40ba6109375b269
+turn 449 200
+end
+hash e92d21c4cc06da67353544171a6b0c29
+turn 450 200
+end
+hash 63f9263b3487d6bed79170335a91ac4e
+turn 451 200
+end
+hash 633f5778d1c794b675a53c155f7554e7
+turn 452 200
+end
+hash f4319017d0e2a9abb3542efde3fd5681
+turn 453 200
+end
+hash 83ac6b37b06a4a877eec3639ffa21e0a
+turn 454 200
+end
+hash 49375b049306395a32bfa7c8226756e5
+turn 455 200
+end
+hash 820285750aeeaf05d0989f33614c06e3
+turn 456 200
+end
+hash 073bcde0172dd3e79a2c60889e356aa6
+turn 457 200
+end
+hash 0a0696338d9cfceaaba960fce8798ba2
+turn 458 200
+end
+hash 321869e8020de6c4a700bdea8181433d
+turn 459 200
+end
+hash 2556802815036c8c25352c346a08d1b7
+turn 460 200
+end
+hash 3f3b2898400d2614fb089b42934b26f5
+turn 461 200
+end
+hash b1167c53297f78e530649111d3489646
+turn 462 200
+end
+hash 68a4553568eb513d6a3834e74c441856
+turn 463 200
+end
+hash eb4b896ce4a06e8f7e6f28f3b81d70c7
+turn 464 200
+end
+hash fc973b1dad537373c0589dca36678d8e
+turn 465 200
+end
+hash 4df3dceb3d2d2112a1af2185c03f09a4
+turn 466 200
+end
+hash a07ae1b4290634a9607fe38fc92b9f9f
+turn 467 200
+end
+hash c7ae2d08bf599f2ad4f1e77b59e96e0c
+turn 468 200
+end
+hash f2f3e3e42451eda06e8fd5773fe2c622
+turn 469 200
+end
+hash 4be3d448bed2ccf41cd5eb326a15643d
+turn 470 200
+end
+hash 721ace44ca50a6974f19984790b34fed
+turn 471 200
+end
+hash 383c2a7f35519886c613f43eb53436ee
+turn 472 200
+end
+hash 13913e423c676502580b2547b7583f4c
+turn 473 200
+end
+hash 89542e7c8e960d185cb3aae2b0ab673d
+turn 474 200
+end
+hash 65ec25e4c394917f9bcfc822bb93d00c
+turn 475 200
+end
+hash ca33dcb9df213c8129fb133bf6d74212
+turn 476 200
+end
+hash b9c2142e8d67f11701dca8171bafe432
+turn 477 200
+end
+hash e1b794d69ba2aa81168ae6d72752e38b
+turn 478 200
+end
+hash 295df7804c1ef7d75c187683dd7ba067
+turn 479 200
+end
+hash 9adf62948a5ba41c9e8ab737435cf10b
+turn 480 200
+end
+hash 1573f8c37514e950fe2e33c11208fcb7
+turn 481 200
+end
+hash 806e8f4258fec5a699ed36438c625c76
+turn 482 200
+end
+hash 7cbd69d15467022c321dced3220ebaff
+turn 483 200
+end
+hash 58d539b84a03aa0465649ea37d37538b
+turn 484 200
+end
+hash c795b4acbf344a4e42c9635eb5f88ffc
+turn 485 200
+end
+hash c659aa3517d395b7ca471f3abd17f664
+turn 486 200
+end
+hash 655deac81549a37ba3adf16b36dd2c4e
+turn 487 200
+end
+hash 5a369ab3aa6512f9dd7e262e4c2c84cb
+turn 488 200
+end
+hash 304f6815814de53e65e8cff199d5b82b
+turn 489 200
+end
+hash 5ce64559f92f9dff971514bfbb13a0c0
+turn 490 200
+end
+hash f53d41c7b075c391d8c6ed322555b7b9
+turn 491 200
+end
+hash d32daf50e6c315c4fdcb7c57b2d8297d
+turn 492 200
+end
+hash 4fc05bf5d81449d76170107f3f6b580f
+turn 493 200
+end
+hash 7dc92723a596b7d8a0fa77e30a4514b2
+turn 494 200
+end
+hash e0fae89f19dc2bda10e2d1aa2b1b1417
+turn 495 200
+end
+hash e859c30b61dabe8a123ace0db57a3bb0
+turn 496 200
+end
+hash 2b9e28e81257aff146d7f862635fc7ef
+turn 497 200
+end
+hash b71b0edbd1890842dffa81415d4de1c7
+turn 498 200
+end
+hash beb670d8b15b798a9c3a8e5347d1b187
+turn 499 200
+end
+hash 7dc36bd04e245abca9deb58a8959c11c
+turn 500 200
+end
+hash 9e26ef9d2154ffe4250163435168ab30

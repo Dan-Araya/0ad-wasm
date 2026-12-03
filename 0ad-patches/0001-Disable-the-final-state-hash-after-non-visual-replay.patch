@@ -1,0 +1,41 @@
+From 64f083afb34f1a5735ed01d11096919c5badc643 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 11 Jul 2026 21:59:48 -0400
+Subject: [PATCH 01/92] Disable the final-state hash after non-visual replays
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The recorded regression replay (commands.txt, 199 turns) is truncated
+mid-game; computing the final full-state hash after the command stream
+ends crashes in the final serialization. The per-turn hashes requested
+via `hash` lines / -ooslog are unaffected.
+
+Local patch from spike 01 (BUILD_LESSONS.md §6); both the native
+reference binary and the WASM build compile this version. Backed up as
+0ad-patches/0001-replay-disable-final-state-hash.patch in the wrapper
+repo.
+---
+ source/ps/Replay.cpp | 9 +++++----
+ 1 file changed, 5 insertions(+), 4 deletions(-)
+
+diff --git a/source/ps/Replay.cpp b/source/ps/Replay.cpp
+index 17a38df592..d889f3d89f 100644
+--- a/source/ps/Replay.cpp
++++ b/source/ps/Replay.cpp
+@@ -327,10 +327,11 @@ void CReplayPlayer::Replay(const int serializationtestturn, const int rejointest
+ 
+ 	g_Profiler2.SaveToFile();
+ 
+-	std::string hash;
+-	bool ok = g_Game->GetSimulation2()->ComputeStateHash(hash, false);
+-	ENSURE(ok);
+-	debug_printf("# Final state: %s\n", Hexify(hash).c_str());
++	// Disabled for incomplete replay testing
++	// std::string hash;
++	// bool ok = g_Game->GetSimulation2()->ComputeStateHash(hash, false);
++	// ENSURE(ok);
++	// debug_printf("# Final state: %s\n", Hexify(hash).c_str());
+ 	timer_DisplayClientTotals();
+ 
+ 	SAFE_DELETE(g_Game);

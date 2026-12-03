@@ -1,0 +1,47 @@
+From 19ac8d8763eb9bc0b2e8bc38824f46cdf61dfc55 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Fri, 17 Jul 2026 02:44:53 -0400
+Subject: [PATCH 25/92] Upload dynamic buffer regions without glMapBuffer under
+ Emscripten
+
+WebGL has no buffer mapping at all: GLAD resolves glMapBuffer to a null
+pointer, and the first dynamic-buffer upload (OverlayRenderer's
+VertexArray in PrepareSubmissions) trapped with 'null function'.
+-sFULL_ES3 doesn't help; it emulates glMapBufferRange (GLES3) while
+this path uses classic glMapBuffer(GL_WRITE_ONLY). Stage the region in
+memory and upload it with glBufferSubData, keeping the orphaning
+glBufferData(nullptr).
+
+Verified: verify.sh 200/200 and 501/501.
+---
+ source/renderer/backend/gl/DeviceCommandContext.cpp | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/source/renderer/backend/gl/DeviceCommandContext.cpp b/source/renderer/backend/gl/DeviceCommandContext.cpp
+index 3e9cd2d9c1..1836b36c5d 100644
+--- a/source/renderer/backend/gl/DeviceCommandContext.cpp
++++ b/source/renderer/backend/gl/DeviceCommandContext.cpp
+@@ -137,6 +137,15 @@ void UploadDynamicBufferRegionImpl(
+ 	glBufferDataARB(target, bufferSize, nullptr, GL_DYNAMIC_DRAW);
+ 	ogl_WarnIfError();
+ 
++#if OS_EMSCRIPTEN
++	// WebGL has no buffer mapping at all (GLAD resolves glMapBuffer to a
++	// null pointer), so stage the region in memory and upload it with
++	// glBufferSubData; the orphaning glBufferData above is kept.
++	std::vector<u8> staging(dataSize);
++	uploadFunction(staging.data());
++	glBufferSubDataARB(target, dataOffset, dataSize, staging.data());
++	ogl_WarnIfError();
++#else
+ 	while (true)
+ 	{
+ 		// (In theory, glMapBufferRange with GL_MAP_INVALIDATE_BUFFER_BIT could be used
+@@ -160,6 +169,7 @@ void UploadDynamicBufferRegionImpl(
+ 		// and hope it will eventually succeed
+ 		LOGMESSAGE("glUnmapBuffer failed, trying again...\n");
+ 	}
++#endif
+ }
+ 
+ /**

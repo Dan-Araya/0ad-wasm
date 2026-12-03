@@ -1,0 +1,48 @@
+{
+  "assetStats": {
+    "revision": "be3aedace13417533efbabf584ceff4c0a88e2842e23c796b03b7e531f6a059f",
+    "profiles": [
+      "replay"
+    ],
+    "startup": {
+      "label": "startup",
+      "files": 2849,
+      "networkBytes": 39636316,
+      "cacheBytes": 0,
+      "localBytes": 0,
+      "failures": [],
+      "ms": 6095
+    },
+    "groups": {}
+  },
+  "unitGroup": {
+    "files": 61,
+    "bytes": 1168081
+  },
+  "selected": "SPIKE: command probe selected player 1 entity 151 template units/iber/support_civilian at 50.544 22.999 247.515",
+  "visual": "SPIKE: unit 151 visual ready phenotype female model art/meshes/skeletal/new/f_dress.dae bones 46 selections base,face-a,hair-shoulder,iber-female-1a,idle",
+  "animations": {
+    "idle": "SPIKE: unit 151 animation idle skeletal yes",
+    "walk": "SPIKE: unit 151 animation walk skeletal yes"
+  },
+  "paused": "SPIKE: command probe paused at current turn 50; awaiting right click",
+  "gesture": {
+    "click": {
+      "x": 845,
+      "y": 479
+    },
+    "domGesture": "SPIKE: DOM command mouseup button 2 at 717 445",
+    "posted": "SPIKE: human command posted current turn 50 execution turn 51 click 717 445 from 50.544 251.207 payload {\"type\":\"walk\",\"entities\":[151],\"x\":54.6875,\"z\":234.5000,\"queued\":false,\"pushFront\":false,\"formation\":null,\"spike23\":\"human-command-v1\"}"
+  },
+  "movement": "SPIKE: human command observable at turn 52 entity 151 moved 1.656 units to 50.943 249.599",
+  "summary": "SPIKE: command probe captured 60 full hashes; command count 1; movement observed",
+  "unitErrors": [],
+  "replay": {
+    "sha256": "db531e389d3d7a8a17ab65e0900cc75495a8ba17fac8bae1b3b1f382a96724a2",
+    "turns": 60,
+    "fullHashes": 60,
+    "commands": 1,
+    "humanCommandTurn": 50,
+    "matchesSpike23Hashes": true
+  }
+}

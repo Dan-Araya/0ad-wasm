@@ -1,0 +1,44 @@
+From 380a6f30adbf9acd40c403616de1fe583600d386 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 5 Sep 2026 11:55:50 -0400
+Subject: [PATCH 78/92] Document the gamesetup patches in BUILD_WASM.md
+
+---
+ BUILD_WASM.md | 24 ++++++++++++++++++++++++
+ 1 file changed, 24 insertions(+)
+
+diff --git a/BUILD_WASM.md b/BUILD_WASM.md
+index 79edc61e43..213fc42c75 100644
+--- a/BUILD_WASM.md
++++ b/BUILD_WASM.md
+@@ -287,6 +287,30 @@ este doc): ver
+   siguen 200/200 y 501/501. Reserva: los paneles se dibujan con la textura de
+   reemplazo salvo las tres máscaras de ratón del minimapa. Ver
+   `../spikes/SPIKE_SELECCION_SESION.md`.
++- **Spike 25, partida desde «Single-player» (2026-09-05):** el flag opt-in
++  `-gamesetup` no abre ningún replay: el motor se queda en el menú real y la
++  partida nace donde la empezaría un jugador, `page_gamesetup.xml` →
++  `Engine.StartGame` → `page_loading.xml` → `page_session.xml`. Eso exigió las
++  dos mitades del `Frame()` nativo que este entry point nunca había tenido.
++  `MainLoopIteration` había crecido alrededor de dos formas de avanzar el mundo
++  que no son la del juego —`StepReplay` y `AdvanceCommandProbe`— y le faltaban
++  `ProgressiveLoad()`, sin la cual la cola que llena `Engine.StartGame` no se
++  drena nunca y la pantalla de carga espera para siempre (su rama
++  `INFO::ALL_COMPLETE` es quien llama a `ReallyStartGame()`, que a su vez llama
++  al `reallyStartGame` de `loading.js`), y `g_Game->Update(dt)`, guardado con
++  `liveGameStarted` porque suelto doblaría el paso de todo replay. `CGame` gana
++  un dispositivo de vista por defecto opt-in: bajo `OS_EMSCRIPTEN` era
++  `nullptr` incondicional —correcto mientras el único creador de partidas del
++  visual pasaba el suyo a mano— y una partida creada desde la GUI habría
++  corrido sin `CGameView`. Dos sondas publican dónde dibujó el mod lo que el
++  arnés tiene que pulsar; la de la unidad se republica cada 30 frames porque
++  esta partida corre en tiempo real y la unidad camina. El cargador HTTP gana
++  el perfil `gamesetup`, que arrastra además `replay` y `session`. Resultado:
++  «Single-player» → «Matches» → «Start Game!» arranca Mainland con dos
++  jugadores, y en la sesión resultante la unidad 151 se selecciona y se ordena
++  por el camino del mod; los cuatro oráculos siguen 200/501/60/60. Reserva: sin
++  fin de partida y con el arte de sesión aún en textura de reemplazo. Ver
++  `../spikes/SPIKE_PARTIDA_SINGLE_PLAYER.md`.
+ 
+ ## Cómo construir
+ 

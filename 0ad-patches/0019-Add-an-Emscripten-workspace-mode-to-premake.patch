@@ -1,0 +1,468 @@
+From a63dab5048adfbd7939c3661d880096ba00a2299 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sun, 12 Jul 2026 18:37:12 -0400
+Subject: [PATCH 19/92] Add an Emscripten workspace mode to premake
+
+--emscripten[=headless|visual] generates a gmake workspace whose
+makefiles carry the real per-header dependency graph (-MD -MF) and the
+complete per-project source lists, replacing the hand-maintained file
+lists of wasm-libs/build_engine.sh / build_visual.sh as the source of
+truth for what to compile (their failure mode: a file missing from the
+list survives the link via -sERROR_ON_UNDEFINED_SYMBOLS=0 and aborts
+at runtime, see spike 07 P2/P3). The workspace builds with emmake; all
+WASM specifics live in the new build/premake/emscripten5.lua, loaded
+only under the option: extern_lib_defs overrides pointing at sm_full.a,
+the WASM libxml2 and the Emscripten ports, plus compile/link flags
+mirroring the verified manual scripts. FreeType-dependent sources are
+excluded via removefiles until the FreeType strategy is decided
+(spike 07).
+
+The native path is unaffected: generation without the option is
+byte-identical (pristine-vs-modified diff -r on every iteration). The
+headless product was verified against the frozen golden hashes:
+200/200 (mainland) and 501/501 (anatolian, 3 AIs), exit 0. The manual
+scripts remain the canonical build and are untouched; rationale, file
+list audit and deprecation criteria in spikes/SPIKE_BUILDSYSTEM.md of
+the wrapper repo.
+---
+ BUILD_WASM.md                 |  29 +++++-
+ build/premake/emscripten5.lua | 160 ++++++++++++++++++++++++++++++++++
+ build/premake/premake5.lua    |  97 ++++++++++++++++++---
+ 3 files changed, 272 insertions(+), 14 deletions(-)
+ create mode 100644 build/premake/emscripten5.lua
+
+diff --git a/BUILD_WASM.md b/BUILD_WASM.md
+index dd1d6639e3..442568ff4d 100644
+--- a/BUILD_WASM.md
++++ b/BUILD_WASM.md
+@@ -55,6 +55,28 @@ bash wasm-libs/build_engine.sh        # compila el motor desde ESTA rama + linke
+ cd wasm-libs/build && node pyrogenesis.js   # replay mainland completo, exit 0
+ ```
+ 
++### Alternativa: workspace premake (coexiste con los scripts)
++
++Premake genera makefiles con la **lista real de archivos y dependencias
++por header** (opción `--emscripten` + módulo `build/premake/emscripten5.lua`;
++racional y verificación en `../spikes/SPIKE_BUILDSYSTEM.md`):
++
++```sh
++cd 0ad/build/premake
++../../libraries/source/premake-core/bin/premake5 --file=premake5.lua \
++  --outpath=../../../build-premake-wasm/headless --emscripten=headless \
++  --minimal-flags --without-pch --without-tests --without-atlas \
++  --without-audio --without-lobby --without-nvtt --without-miniupnpc \
++  --without-dap-interface gmake
++source ~/emsdk/emsdk_env.sh
++cd ../../../build-premake-wasm/headless && emmake make -j"$(nproc)" config=release
++node bin/pyrogenesis.js -replay=verify_commands.txt    # → 200× hash ok
++```
++
++Modo visual: `--emscripten=visual --gles` (y otro `--outpath`). Los
++scripts manuales siguen siendo el build canónico hasta que un humano
++decida retirarlos.
++
+ Flags de build que NO son parches de código y viven en el script:
+ `-fexceptions` (el default de emcc aborta en cualquier throw del motor),
+ `-sUSE_SDL=2`, `-sSTACK_SIZE=8M`, `-sINITIAL_MEMORY=512M`,
+@@ -78,8 +100,11 @@ Goldens congelados en `../wasm-libs/hash-comparison/GOLDEN*_native.txt`
+ - Renderer/main loop real (WebGL/WebGPU), SDL de verdad, GUI.
+ - ICU (`-sUSE_ICU=1` requiere emsdk > 2026-05-28; el headless no lo usa).
+ - Threads (`-pthread` + SharedArrayBuffer, incluye rebuild de SpiderMonkey).
+-- Target `emscripten` en premake (`build/premake/premake5.lua`,
+-  `sysdep_dirs`).
++- Estrategia FreeType (cross-compilar freetype2-wasm32, port de emcc o
++  stub): hoy `--emscripten` excluye los 6 archivos que arrastran
++  `<ft2build.h>` (HWDetect, Font*, TextRenderer, Renderer).
++- Reactivar `-sERROR_ON_UNDEFINED_SYMBOLS` (=1) cuando icu/curl/enet/sodium
++  dejen de ser header-only.
+ - `%hs` restantes en `ps/Pyrogenesis.cpp` (psBundleLogs, inalcanzable
+   headless).
+ - Valorar upstream de los fixes sin guard (`%hs`, `psSetLogDir`).
+diff --git a/build/premake/emscripten5.lua b/build/premake/emscripten5.lua
+new file mode 100644
+index 0000000000..7a4126f90e
+--- /dev/null
++++ b/build/premake/emscripten5.lua
+@@ -0,0 +1,160 @@
++-- Emscripten (WASM32) target support. Loaded from premake5.lua only when
++-- --emscripten is passed, so the native path never executes this file.
++--
++-- Pragmatic scope (see SPIKE_BUILDSYSTEM.md in the wrapper repo): no
++-- Emscripten toolset/platform is registered. The generated gmake makefiles
++-- are toolchain-neutral ($(origin CC) guards), so they must be built with
++-- emmake:
++--
++--   cd build/premake
++--   ../../libraries/source/premake-core/bin/premake5 --file=premake5.lua \
++--     --outpath=<workspace> --emscripten[=visual] --minimal-flags \
++--     --without-pch --without-tests --without-atlas \
++--     --without-audio --without-lobby --without-nvtt --without-miniupnpc \
++--     --without-dap-interface [--gles] gmake
++--   cd <workspace> && emmake make -j$(nproc) config=release pyrogenesis
++--
++-- Modes: --emscripten (or --emscripten=headless) builds the Node.js replay
++-- runner around main_wasm.cpp; --emscripten=visual (together with --gles)
++-- builds the browser WebGL2 build around main_wasm_visual.cpp.
++--
++-- This file does two things:
++--   1. Replaces extern_lib_defs entries: the native definitions resolve
++--      host libraries through pkg-config, which is meaningless for wasm32.
++--      SpiderMonkey and libxml2 point at the prebuilt WASM artifacts in the
++--      wrapper repo; SDL2/zlib/libpng use Emscripten ports; the remaining
++--      libraries are header-only against the spike 03 sysroot, leaving
++--      their symbols undefined at link exactly like the verified manual
++--      build (-sERROR_ON_UNDEFINED_SYMBOLS=0, unreached in the replay).
++--   2. Provides the emscripten_* helpers premake5.lua calls under the
++--      option (compile flags, main exe link line).
++--
++-- Link flags mirror wasm-libs/build_engine.sh / build_visual.sh, the
++-- configuration verified against the golden hashes (200/200 and 501/501).
++
++-- Layout of the wrapper repo this checkout lives in (0ad-wasm/):
++local wasm_wrapper_root = rootdir.."/.."
++local wasm_libs = wasm_wrapper_root.."/wasm-libs"
++local wasm_spidermonkey_a = wasm_wrapper_root.."/spikes/02-sm-compilacion/sm_full.a"
++local wasm_sysroot_include = wasm_wrapper_root.."/spikes/03-integracion/sysroot/usr/include"
++local wasm_assets = wasm_wrapper_root.."/spikes/03-integracion/assets"
++
++-- Flags every project needs at compile time.
++function emscripten_set_build_flags()
++	-- The engine throws (PSERROR and friends); emcc's default aborts on
++	-- the first throw.
++	buildoptions { "-fexceptions" }
++	-- premake's gcc toolset emits a bare -s (strip) at link unless symbols
++	-- is "On", and emcc would parse that -s as the start of a setting.
++	-- Keep symbols On (no -s) and neutralize its -g with a later -g0:
++	-- no debug info, like the manual builds.
++	symbols "On"
++	buildoptions { "-g0" }
++end
++
++-- pyrogenesis project: entry artifacts and the link line.
++function emscripten_setup_main_exe()
++	-- em++ -o pyrogenesis.js emits pyrogenesis.{js,wasm,data}
++	targetextension(".js")
++
++	linkoptions {
++		"-fexceptions",
++		-- Objects are compiled -O0 (--minimal-flags); -O2 here runs the
++		-- binaryen post-link optimizer, same as the manual scripts.
++		"-O2",
++		"-sUSE_SDL=2",
++		"-sUSE_LIBPNG",
++		"-sUSE_ZLIB=1",
++		"-sSTACK_SIZE=8388608",
++		"-sINITIAL_MEMORY=536870912",
++		"-sALLOW_MEMORY_GROWTH=1",
++		-- icu/curl/enet/sodium/freetype symbols stay undefined by design
++		-- (header-only, unreached in the replay). A *forgotten source
++		-- file* is caught by premake's computed file list instead.
++		"-sERROR_ON_UNDEFINED_SYMBOLS=0",
++		"--preload-file " .. path.getabsolute(wasm_assets) .. "@/",
++	}
++	if _OPTIONS["emscripten"] == "visual" then
++		linkoptions { "-sMIN_WEBGL_VERSION=2", "-sMAX_WEBGL_VERSION=2" }
++	end
++end
++
++-- extern_lib_defs overrides -------------------------------------------------
++
++local function emscripten_sysroot_includes()
++	externalincludedirs { wasm_sysroot_include }
++end
++
++-- Header-only against the spike 03 sysroot; no wasm32 build of the library
++-- exists (yet) and the replay never reaches its code.
++extern_lib_defs.boost = { compile_settings = emscripten_sysroot_includes }
++extern_lib_defs.enet = { compile_settings = emscripten_sysroot_includes }
++extern_lib_defs.icu = { compile_settings = emscripten_sysroot_includes }
++extern_lib_defs.libcurl = { compile_settings = emscripten_sysroot_includes }
++extern_lib_defs.libsodium = { compile_settings = emscripten_sysroot_includes }
++
++extern_lib_defs.fmt = {
++	compile_settings = function()
++		emscripten_sysroot_includes()
++		-- No wasm32 libfmt; the manual builds use fmt header-only.
++		defines { "FMT_HEADER_ONLY" }
++	end,
++}
++
++extern_lib_defs.cpp_httplib = {
++	compile_settings = function()
++		externalincludedirs { libraries_source_dir.."cpp-httplib/include" }
++	end,
++	-- No wasm32 cpp-httplib library; symbols undefined and unreached.
++}
++
++-- Emscripten ports resolve both headers and the library.
++extern_lib_defs.sdl = {
++	compile_settings = function()
++		buildoptions { "-sUSE_SDL=2" }
++	end,
++}
++extern_lib_defs.zlib = {
++	compile_settings = function()
++		buildoptions { "-sUSE_ZLIB=1" }
++	end,
++}
++extern_lib_defs.libpng = {
++	compile_settings = function()
++		buildoptions { "-sUSE_LIBPNG" }
++	end,
++}
++
++-- Prebuilt WASM artifacts (see BUILD_WASM.md for how to regenerate them).
++extern_lib_defs.libxml2 = {
++	compile_settings = function()
++		externalincludedirs { wasm_libs.."/install/include/libxml2" }
++	end,
++	link_settings = function()
++		-- linkoptions, not links: premake would split a path into
++		-- -L dir -lname, which mangles unconventional archive names.
++		linkoptions { path.getabsolute(wasm_libs.."/install/lib/libxml2.a") }
++	end,
++}
++extern_lib_defs.spidermonkey = {
++	compile_settings = function()
++		-- NUNBOX32/wasm32 headers matching sm_full.a; never mix with the
++		-- native include-release (PUNBOX64) headers.
++		externalincludedirs { wasm_libs.."/sm-include" }
++	end,
++	link_settings = function()
++		linkoptions { path.getabsolute(wasm_spidermonkey_a) }
++	end,
++}
++
++-- Neutralized: either disabled by CONFIG2_* or provided by Emscripten's
++-- libc. Overriding them also keeps host pkg-config results (or failures)
++-- out of the generated makefiles.
++extern_lib_defs.iconv = {}     -- bundled in Emscripten's musl libc
++extern_lib_defs.openal = {}    -- CONFIG2_AUDIO=0
++extern_lib_defs.vorbis = {}    -- CONFIG2_AUDIO=0
++extern_lib_defs.miniupnpc = {} -- CONFIG2_MINIUPNPC=0
++extern_lib_defs.valgrind = {}
++extern_lib_defs.freetype = {}  -- strategy pending (spike 07 §6); the
++                               -- font/HWDetect sources are excluded under
++                               -- --emscripten in premake5.lua
+diff --git a/build/premake/premake5.lua b/build/premake/premake5.lua
+index dedc3713a2..3a3f4fcd28 100644
+--- a/build/premake/premake5.lua
++++ b/build/premake/premake5.lua
+@@ -41,6 +41,7 @@ print("")
+ 
+ newoption { category = "Pyrogenesis", trigger = "android", description = "Use non-working Android cross-compiling mode" }
+ newoption { category = "Pyrogenesis", trigger = "coverage", description = "Enable code coverage data collection (GCC only)" }
++newoption { category = "Pyrogenesis", trigger = "emscripten", value = "mode", description = "Generate an Emscripten (WASM32) workspace to build with emmake; mode is 'headless' (default) or 'visual' (pass --gles too). See emscripten5.lua" }
+ newoption { category = "Pyrogenesis", trigger = "gles", description = "Use non-working OpenGL ES 2.0 mode" }
+ newoption { category = "Pyrogenesis", trigger = "minimal-flags", description = "Only set compiler/linker flags that are really needed. Has no effect on Windows builds" }
+ newoption { category = "Pyrogenesis", trigger = "outpath", description = "Location for generated project files", default="../workspaces/default" }
+@@ -91,7 +92,12 @@ end
+ arch = "x86"
+ macos_arch = "x86_64"
+ 
+-if _OPTIONS["android"] then
++if _OPTIONS["emscripten"] then
++	-- No lib/sysdep/arch/wasm32 exists: with an arch value no branch below
++	-- matches, no arch-specific sources or flags are selected, which is
++	-- what the verified WASM build links.
++	arch = "wasm32"
++elseif _OPTIONS["android"] then
+ 	arch = "arm"
+ elseif os.istarget("windows") then
+ 	if os.getenv("HOSTTYPE") then
+@@ -153,6 +159,13 @@ end
+ -- External libraries should know about arch.
+ dofile("extern_libs5.lua")
+ 
++-- Emscripten (WASM32) target: replaces extern_lib_defs entries and provides
++-- the emscripten_* helpers used below. Kept in its own file so that the
++-- native path stays byte-identical when the option is absent.
++if _OPTIONS["emscripten"] then
++	dofile("emscripten5.lua")
++end
++
+ -- Test whether we need to link libexecinfo.
+ -- This is mostly the case on musl systems, as well as on BSD systems : only glibc provides the
+ -- backtrace symbols we require in the libc, for other libcs we use the libexecinfo library.
+@@ -181,6 +194,10 @@ workspace "pyrogenesis"
+ targetdir(rootdir.."/binaries/system")
+ libdirs(rootdir.."/binaries/system")
+ location(_OPTIONS["outpath"])
++if _OPTIONS["emscripten"] then
++	-- Keep WASM artifacts away from the native binaries in binaries/system.
++	targetdir(_OPTIONS["outpath"].."/bin")
++end
+ configurations { "Release", "Debug" }
+ startproject "pyrogenesis"
+ 
+@@ -260,10 +277,18 @@ function project_set_build_flags()
+ 		if _OPTIONS["with-lto"] then
+ 			linktimeoptimization("On")
+ 		end
+-		defines { "NDEBUG", "CONFIG_FINAL=1" }
++		if not _OPTIONS["emscripten"] then
++			-- The golden-verified WASM builds define neither (they mirror
++			-- wasm-libs/build_engine.sh, which never passed them).
++			defines { "NDEBUG", "CONFIG_FINAL=1" }
++		end
+ 
+ 	filter { }
+ 
++	if _OPTIONS["emscripten"] then
++		emscripten_set_build_flags()
++	end
++
+ 	if mozjs_is_debug_build then
+ 		defines "DEBUG"
+ 	end
+@@ -383,7 +408,7 @@ function project_set_build_flags()
+ 				}
+ 			end
+ 
+-			if os.istarget("linux") or os.istarget("bsd") then
++			if (os.istarget("linux") or os.istarget("bsd")) and not _OPTIONS["emscripten"] then
+ 				buildoptions { "-fPIC" }
+ 				if next(sanitizers) == nil then
+ 					linkoptions { "-Wl,--no-undefined", "-Wl,--as-needed", "-Wl,-z,relro" }
+@@ -461,7 +486,7 @@ function project_set_build_flags()
+ 			defines { "INSTALLED_LIBDIR=" .. _OPTIONS["libdir"] }
+ 		end
+ 
+-		if os.istarget("linux") or os.istarget("bsd") then
++		if (os.istarget("linux") or os.istarget("bsd")) and not _OPTIONS["emscripten"] then
+ 			-- To use our local shared libraries, they need to be found in the
+ 			-- runtime dynamic linker path. Add their path to -rpath.
+ 			if _OPTIONS["libdir"] then
+@@ -898,6 +923,12 @@ function setup_all_libs ()
+ 
+ 	setup_static_lib_project("engine", source_dirs, extern_libs, {})
+ 
++	if _OPTIONS["emscripten"] then
++		-- FreeType strategy pending (spike 07 §6): there is no wasm32
++		-- freetype yet and HWDetect includes its headers unconditionally.
++		-- The golden-verified headless binary lacks this file too.
++		removefiles { source_root.."ps/GameSetup/HWDetect.cpp" }
++	end
+ 
+ 	source_dirs = {
+ 		"graphics",
+@@ -927,6 +958,18 @@ function setup_all_libs ()
+ 	end
+ 	setup_static_lib_project("graphics", source_dirs, extern_libs, {})
+ 
++	if _OPTIONS["emscripten"] then
++		-- FreeType strategy pending (spike 07 §6): these pull <ft2build.h>
++		-- in via Font.h / FontManager.h. None of them is part of the
++		-- verified headless or visual-spike links.
++		removefiles {
++			source_root.."graphics/Font.cpp",
++			source_root.."graphics/FontManager.cpp",
++			source_root.."graphics/FontMetrics.cpp",
++			source_root.."graphics/TextRenderer.cpp",
++			source_root.."renderer/Renderer.cpp",
++		}
++	end
+ 
+ 	source_dirs = {
+ 		"tools/atlas/GameInterface",
+@@ -1025,12 +1068,16 @@ function setup_all_libs ()
+ 		windows = { "lib/sysdep/os/win", "lib/sysdep/os/win/wposix", "lib/sysdep/os/win/whrt" },
+ 		macosx = { "lib/sysdep/os/osx", "lib/sysdep/os/unix" },
+ 		bsd = { "lib/sysdep/os/bsd", "lib/sysdep/os/unix", "lib/sysdep/os/unix/x" },
++		-- the unix impls work under Emscripten's POSIX-ish libc; the
++		-- emscripten dir adds what differs (see the wasm-port series).
++		emscripten = { "lib/sysdep/os/emscripten", "lib/sysdep/os/unix" },
+ 	}
+-	for i,v in pairs(sysdep_dirs[os.target()]) do
++	local sysdep_target = _OPTIONS["emscripten"] and "emscripten" or os.target()
++	for i,v in pairs(sysdep_dirs[sysdep_target]) do
+ 		table.insert(source_dirs, v);
+ 	end
+ 
+-	if os.istarget("linux") then
++	if os.istarget("linux") and not _OPTIONS["emscripten"] then
+ 		if _OPTIONS["android"] then
+ 			table.insert(source_dirs, "lib/sysdep/os/android")
+ 		else
+@@ -1055,9 +1102,15 @@ function setup_all_libs ()
+ 
+ 	setup_static_lib_project("lowlevel", source_dirs, extern_libs, extra_params)
+ 
++	if _OPTIONS["emscripten"] then
++		-- os_cpu_* implementations: the Linux ones work under Emscripten
++		-- (sysconf-based); lib/sysdep/os/emscripten provides only what
++		-- differs. Matches the object set of the verified manual build.
++		files { source_root.."lib/sysdep/os/linux/lcpu.cpp" }
++	end
+ 
+ 	extern_libs = { "glad" }
+-	if not os.istarget("windows") and not _OPTIONS["android"] and not os.istarget("macosx") then
++	if not os.istarget("windows") and not _OPTIONS["android"] and not os.istarget("macosx") and not _OPTIONS["emscripten"] then
+ 		table.insert(extern_libs, "x11")
+ 	end
+ 	setup_static_lib_project("gladwrapper", {}, extern_libs, { no_pch = 1 })
+@@ -1070,7 +1123,9 @@ function setup_all_libs ()
+ 		files { glad_path.."src/gl.cpp" }
+ 		if os.istarget("windows") then
+ 			files { glad_path.."src/wgl.cpp" }
+-		elseif os.istarget("linux") or os.istarget("bsd") then
++		elseif (os.istarget("linux") or os.istarget("bsd")) and not _OPTIONS["emscripten"] then
++			-- no EGL/GLX under Emscripten; WebGL contexts come from the
++			-- browser (SDL2 port / -sMIN_WEBGL_VERSION in visual mode)
+ 			files { glad_path.."src/egl.cpp", glad_path.."src/glx.cpp" }
+ 		end
+ 	end
+@@ -1112,7 +1167,7 @@ used_extern_libs = {
+ 	"oleaut32",
+ }
+ 
+-if not os.istarget("windows") and not _OPTIONS["android"] and not os.istarget("macosx") then
++if not os.istarget("windows") and not _OPTIONS["android"] and not os.istarget("macosx") and not _OPTIONS["emscripten"] then
+ 	-- X11 should only be linked on *nix
+ 	table.insert(used_extern_libs, "x11")
+ end
+@@ -1148,15 +1203,30 @@ function setup_main_exe ()
+ 		extra_files = { "main.cpp" },
+ 		no_pch = 1
+ 	}
++	if _OPTIONS["emscripten"] then
++		-- Entry points from the wasm-port series instead of the SDL/Atlas
++		-- main loop of main.cpp.
++		if _OPTIONS["emscripten"] == "visual" then
++			extra_params.extra_files = { "main_wasm_visual.cpp" }
++		else
++			extra_params.extra_files = { "main_wasm.cpp" }
++		end
++	end
+ 	project_add_contents(source_root, {}, {}, extra_params)
+ 	project_add_extern_libs(used_extern_libs, target_type)
+ 
+-	dependson { "Collada" }
++	if not _OPTIONS["emscripten"] then
++		dependson { "Collada" }
++	end
+ 
+ 	rtti "off"
+ 
+ 	-- Platform Specifics
+-	if os.istarget("windows") then
++	if _OPTIONS["emscripten"] then
++
++		emscripten_setup_main_exe()
++
++	elseif os.istarget("windows") then
+ 
+ 		files { source_root.."lib/sysdep/os/win/icon.rc" }
+ 		files { source_root.."lib/sysdep/os/win/pyrogenesis.rc" }
+@@ -1666,7 +1736,10 @@ if not _OPTIONS["without-atlas"] then
+ 	setup_atlas_frontends()
+ end
+ 
+-setup_collada_projects()
++if not _OPTIONS["emscripten"] then
++	-- SharedLib loaded with dlopen at runtime; not part of the WASM build.
++	setup_collada_projects()
++end
+ 
+ if not _OPTIONS["without-tests"] then
+ 	setup_tests()

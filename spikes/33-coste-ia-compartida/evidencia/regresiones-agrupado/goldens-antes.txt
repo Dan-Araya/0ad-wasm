@@ -1,0 +1,2 @@
+wasm-libs/hash-comparison/GOLDEN2_native.txt: OK
+wasm-libs/hash-comparison/GOLDEN_native.txt: OK

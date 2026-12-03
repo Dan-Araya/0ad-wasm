@@ -1,0 +1,39 @@
+From 7d84efca9cdd4027c8ff9ca1f036fad616e80495 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 18 Jul 2026 03:24:47 -0400
+Subject: [PATCH 29/92] Skip the icu locale lookup in CFontManager::LoadFont
+ under Emscripten
+
+g_L10n needs icu, which is deliberately header-only and unlinked in the
+WASM build; calling icu::Locale::getUS() there aborts at runtime. It is
+the only icu touchpoint in the whole text path. Under OS_EMSCRIPTEN,
+LoadFont now honors only the explicitly passed locale argument; an empty
+one falls through to the global fonts.* config keys (locale-specific
+fonts are a GUI-phase concern).
+---
+ source/graphics/FontManager.cpp | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/source/graphics/FontManager.cpp b/source/graphics/FontManager.cpp
+index 5424924a67..0333a80751 100644
+--- a/source/graphics/FontManager.cpp
++++ b/source/graphics/FontManager.cpp
+@@ -131,11 +131,18 @@ CFont* CFontManager::LoadFont(CStrIntern fontName, CStrIntern locale)
+ 			if (!locale.empty())
+ 				return locale.string();
+ 
++#if OS_EMSCRIPTEN
++			// g_L10n needs icu, which is deliberately not linked into the
++			// WASM build (header-only, unreached); only the explicitly
++			// passed locale is honored there.
++			return std::string{};
++#else
+ 			if (g_L10n.GetCurrentLocale() == icu::Locale::getUS())
+ 				return std::string{};
+ 
+ 			// Use the current locale, but not US English.
+ 			return g_L10n.GetCurrentLocaleString();
++#endif
+ 		} ()
+ 	};
+ 	// fmt::format_to_n is expensive for frequent LoadFont calls, parsing the

@@ -1,0 +1,530 @@
+--- a/data/mods/public/gui/gamesetup/Controllers/GameSettingsController.js
++++ b/data/mods/public/gui/gamesetup/Controllers/GameSettingsController.js
+@@ -10,7 +10,6 @@
+ 		this.mapCache = mapCache;
+ 		this.closePageCallback = closePageCallback;
+ 		this.isSavedGame = isSavedGame;
+-		this.persistentMatchSettings = new PersistentMatchSettings(g_IsNetworked);
+ 
+ 		this.guiData = new GameSettingsGuiData();
+ 
+@@ -30,8 +29,6 @@
+ 
+ 		setupWindow.registerLoadHandler(this.onLoad.bind(this));
+ 		setupWindow.registerGetHotloadDataHandler(this.onGetHotloadData.bind(this));
+-
+-		setupWindow.registerClosePageHandler(this.onClose.bind(this));
+ 
+ 		if (g_IsNetworked)
+ 		{
+@@ -80,34 +77,8 @@
+ 
+ 	onLoad(initData, hotloadData)
+ 	{
+-		if (!this.isSavedGame)
+-		{
+-			// This initial settings parsing in wrapped in a try-catch because it can fail unexpectedly,
+-			// and particularly could fail with mods that change persistent settings, so this is
+-			// difficult to fully fix from the gameSettings code.
+-			// Also include hotloaded data because that can also fail and having to restart isn't very useful.
+-			try
+-			{
+-				if (hotloadData)
+-					this.parseSettings(hotloadData.initAttributes, false);
+-				else if (g_IsController && (initData?.gameSettings || this.persistentMatchSettings.enabled))
+-				{
+-					// Allow opting-in to persistence when sending initial data (though default off)
+-					if (initData?.gameSettings)
+-						this.persistentMatchSettings.enabled = !!initData.gameSettings?.usePersistence;
+-					const settings = initData?.gameSettings || this.persistentMatchSettings.loadFile();
+-					if (settings)
+-						this.parseSettings(settings, true);
+-				}
+-			}
+-			catch(err)
+-			{
+-				error("There was an error loading game settings. You may need to disable persistent match settings.");
+-				warn(err?.toString() ?? uneval(err));
+-				if (err.stack)
+-					warn(err.stack);
+-			}
+-		}
++		const preset = Engine.ReadJSONFile("gui/gamesetup/alpha-matchsettings.json").attributes;
++		this.parseSettings(preset, true);
+ 
+ 		for (const guid in g_PlayerAssignments)
+ 		{
+@@ -291,9 +262,6 @@
+ 	 */
+ 	launchGame()
+ 	{
+-		// Save the file before random settings are resolved.
+-		this.savePersistentMatchSettings();
+-
+ 		// Mark the game as started so the readyController won't reset state.
+ 		this.gameStarted = true;
+ 
+@@ -317,17 +285,6 @@
+ 		} });
+ 	}
+ 
+-	onClose()
+-	{
+-		this.savePersistentMatchSettings();
+-	}
+-
+-	savePersistentMatchSettings()
+-	{
+-		if (g_IsController && !this.isSavedGame)
+-			// TODO: ought to only save a subset of settings.
+-			this.persistentMatchSettings.saveFile(this.getSettings());
+-	}
+ }
+ 
+ 
+--- a/data/mods/public/gui/gamesetup/Pages/GameSetupPage/GameSettings/GameSettingControl.js
++++ b/data/mods/public/gui/gamesetup/Pages/GameSetupPage/GameSettings/GameSettingControl.js
+@@ -109,13 +109,17 @@
+ 		if (hidden)
+ 			return;
+ 
+-		const enabled = g_IsController && this.enabled;
++		// The alpha exposes this preset as read-only. Keep the current
++		// values visible using the controls' disabled style.
++		const control = this.dropdown || this.checkbox || this.button || this.slider;
++		if (control)
++			control.enabled = false;
+ 
+ 		if (this.setControlHidden)
+-			this.setControlHidden(!enabled);
++			this.setControlHidden(false);
+ 
+ 		if (this.label)
+-			this.label.hidden = !!enabled;
++			this.label.hidden = true;
+ 	}
+ 
+ 	/**
+--- a/data/mods/public/gui/gamesetup/Pages/GameSetupPage/GameSettings/GameSettingControlSlider.js
++++ b/data/mods/public/gui/gamesetup/Pages/GameSetupPage/GameSettings/GameSettingControlSlider.js
+@@ -10,6 +10,7 @@
+ 		this.isInGuiUpdate = false;
+ 		this.isPressing = false;
+ 
++		this.slider.ghost = true;
+ 		this.slider.onValueChange = this.onValueChangeSuper.bind(this);
+ 		this.slider.onPress = this.onPress.bind(this);
+ 		this.slider.onRelease = this.onRelease.bind(this);
+--- a/data/mods/public/gui/gamesetup/Pages/GameSetupPage/GameSettings/PerPlayer/Dropdowns/PlayerColor.js
++++ b/data/mods/public/gui/gamesetup/Pages/GameSetupPage/GameSettings/PerPlayer/Dropdowns/PlayerColor.js
+@@ -22,6 +22,7 @@
+ 
+ 		const hidden = !g_IsController || !this.enabled || g_GameSettings.map.type == "scenario";
+ 		this.dropdown.hidden = hidden;
++		this.dropdown.enabled = false;
+ 		this.playerColorHeading.hidden = hidden;
+ 
+ 		const value = g_GameSettings.playerColor.get(this.playerIndex);
+--- a/data/mods/public/gui/gamesetup/Pages/GameSetupPage/GameSettings/PerPlayer/PlayersPanel.xml
++++ b/data/mods/public/gui/gamesetup/Pages/GameSetupPage/GameSettings/PerPlayer/PlayersPanel.xml
+@@ -19,13 +19,13 @@
+ 		</object>
+ 
+ 		<object name="civInfoButton" type="button" style="IconButton" sprite="iconInfoGold" sprite_over="iconInfoWhite" size="85%-37 0 85%-21 16"/>
+-		<object name="civResetButton" type="button" style="IconButton" sprite="iconResetGold" sprite_over="iconResetWhite" size="85%-16 0 85% 16"/>
++		<object name="civResetButton" type="button" enabled="false" sprite_disabled="iconResetWhite" style="IconButton" sprite="iconResetGold" sprite_over="iconResetWhite" size="85%-16 0 85% 16"/>
+ 
+ 		<object name="playerTeamHeading" type="text" style="ModernLabelText" size="85%+5 0 100%-21 100%">
+ 			<translatableAttribute id="caption">Team</translatableAttribute>
+ 		</object>
+ 
+-		<object name="teamResetButton" type="button" style="IconButton" sprite="iconResetGold" sprite_over="iconResetWhite" size="100%-21 0 100%-5 16" />
++		<object name="teamResetButton" type="button" enabled="false" sprite_disabled="iconResetWhite" style="IconButton" sprite="iconResetGold" sprite_over="iconResetWhite" size="100%-21 0 100%-5 16" />
+ 	</object>
+ 
+ 	<object size="1 36 100%-1 100%">
+@@ -41,7 +41,7 @@
+ 			<object name="playerAssignment[n]" type="dropdown" style="ModernDropDown" size="22%+37 2 50%+35 30" tooltip_style="onscreenToolTip"/>
+ 			<object name="playerAssignmentText[n]" type="text" style="ModernLabelText" size="22%+37 0 50%+35 30"/>
+ 
+-			<object name="aiConfigButton[n]" type="button" style="StoneButton" size="50%+40 4 50%+64 28" tooltip_style="onscreenToolTip" font="sans-bold-stroke-12" sprite="ModernGear" sprite_over="ModernGearHover" sprite_pressed="ModernGearPressed"/>
++			<object name="aiConfigButton[n]" type="button" enabled="false" style="StoneButton" size="50%+40 4 50%+64 28" tooltip_style="onscreenToolTip" font="sans-bold-stroke-12" sprite="ModernGear" sprite_over="ModernGearHover" sprite_pressed="ModernGearPressed"/>
+ 
+ 			<object name="playerCiv[n]" type="dropdown" style="ModernDropDown" size="50%+69 2 85% 30" tooltip_style="onscreenToolTip" dropdown_size="424"/>
+ 			<object name="playerCivText[n]" type="text" style="ModernLabelText" size="50%+65 0 85% 30"/>
+--- a/data/mods/public/gui/gamesetup/Pages/GameSetupPage/GameSettings/PlayerSettingControlManager.js
++++ b/data/mods/public/gui/gamesetup/Pages/GameSetupPage/GameSettings/PlayerSettingControlManager.js
+@@ -16,7 +16,11 @@
+ 		this.playerSettingControls = {};
+ 
+ 		for (const name in PlayerSettingControls)
+-			this.playerSettingControls[name] = new PlayerSettingControls[name](undefined, undefined, ...args);
++		{
++			const control = new PlayerSettingControls[name](undefined, undefined, ...args);
++			control.updateVisibility();
++			this.playerSettingControls[name] = control;
++		}
+ 	}
+ 
+ 	addAutocompleteEntries(autocomplete)
+--- a/data/mods/public/gui/gamesetup/Pages/GameSetupPage/GameSettings/Single/Buttons/MapBrowser.js
++++ b/data/mods/public/gui/gamesetup/Pages/GameSetupPage/GameSettings/Single/Buttons/MapBrowser.js
+@@ -11,7 +11,7 @@
+ 		}
+ 
+ 		this.button.tooltip = colorizeHotkey(this.HotkeyTooltip, this.HotkeyConfig);
+-		this.button.hotkey = this.HotkeyConfig;
++		
+ 	}
+ 
+ 	onSettingsLoaded()
+--- a/data/mods/public/gui/gamesetup/gamesetup.js
++++ b/data/mods/public/gui/gamesetup/gamesetup.js
+@@ -43,7 +43,7 @@
+ 
+ function init(initData, hotloadData)
+ {
+-	registerGlobalGuiPageHotkeys(["options", "hotkeys", "civinfo", "structree", "catafalque", "manual", "tips"]);
++	registerGlobalGuiPageHotkeys(["civinfo", "structree"]);
+ 	return Promise.race([new Promise(closePageCallback =>
+ 	{
+ 		g_SetupWindow = new SetupWindow(initData, hotloadData, closePageCallback);
+--- a/data/mods/public/gui/pregame/MainMenuItemHandler.js
++++ b/data/mods/public/gui/pregame/MainMenuItemHandler.js
+@@ -40,8 +40,9 @@
+ 				"rright": 100
+ 			};
+ 			button.caption = item.caption;
+-			button.tooltip = item.tooltip;
+-			button.enabled = item.enabled === undefined || item.enabled();
++			button.tooltip = item.alphaUnavailable ?
++				translate("Unavailable in this alpha.") : item.tooltip;
++			button.enabled = !item.alphaUnavailable && (item.enabled === undefined || item.enabled());
+ 			button.onPress = this.pressButton.bind(this, item, i);
+ 			button.hidden = false;
+ 		});
+@@ -55,6 +56,9 @@
+ 	 */
+ 	pressButton(item, i)
+ 	{
++		if (item.alphaUnavailable)
++			return;
++
+ 		if (this.submenu.hidden)
+ 		{
+ 			this.performButtonAction(item, i);
+@@ -87,6 +91,8 @@
+ 		for (const i in menuItems)
+ 		{
+ 			const item = menuItems[i];
++			if (item.alphaUnavailable)
++				continue;
+ 			if (item.onPress && item.hotkey)
+ 				Engine.SetGlobalHotkey(item.hotkey, "Press", () =>
+ 				{
+--- a/data/mods/public/gui/pregame/MainMenuItems.js
++++ b/data/mods/public/gui/pregame/MainMenuItems.js
+@@ -5,6 +5,7 @@
+ 		"submenu": [
+ 			{
+ 				"caption": translate("Manual"),
++				"alphaUnavailable": true,
+ 				"tooltip": colorizeHotkey(translate("%(hotkey)s: Open the 0 A.D. Game Manual."), "manual"),
+ 				"hotkey": "manual",
+ 				"onPress": () =>
+@@ -14,6 +15,7 @@
+ 			},
+ 			{
+ 				"caption": translate("Tutorial"),
++				"alphaUnavailable": true,
+ 				"tooltip": translate("Start the introductory tutorial."),
+ 				"onPress": closePageCallback =>
+ 				{
+@@ -42,6 +44,7 @@
+ 			},
+ 			{
+ 				"caption": translate("Tips and Tricks"),
++				"alphaUnavailable": true,
+ 				"tooltip": colorizeHotkey(translate("%(hotkey)s: Discover simple tips, tricks, and game mechanics."), "tips"),
+ 				"hotkey": "tips",
+ 				"onPress": Engine.OpenChildPage.bind(null, "page_tips.xml", {
+@@ -68,6 +71,7 @@
+ 			},
+ 			{
+ 				"caption": translate("Catafalque Overview"),
++				"alphaUnavailable": true,
+ 				"tooltip": colorizeHotkey(translate("%(hotkey)s: Compare the bonuses of catafalques featured in 0 A.D."), "catafalque"),
+ 				"hotkey": "catafalque",
+ 				"onPress": () =>
+@@ -77,6 +81,7 @@
+ 			},
+ 			{
+ 				"caption": translate("Map Overview"),
++				"alphaUnavailable": true,
+ 				"tooltip": colorizeHotkey(translate("%(hotkey)s: View the different maps featured in 0 A.D."), "mapbrowser"),
+ 				"hotkey": "mapbrowser",
+ 				"onPress": () =>
+@@ -88,6 +93,7 @@
+ 	},
+ 	{
+ 		"caption": translate("Continue Campaign"),
++		"alphaUnavailable": true,
+ 		"tooltip": translate("Relive history through historical military campaigns."),
+ 		"onPress": closePageCallback =>
+ 		{
+@@ -121,6 +127,7 @@
+ 			},
+ 			{
+ 				"caption": translate("Load Game"),
++				"alphaUnavailable": true,
+ 				"tooltip": translate("Load a saved game."),
+ 				"onPress": async(closePageCallback) =>
+ 				{
+@@ -155,6 +162,7 @@
+ 			},
+ 			{
+ 				"caption": translate("Continue Campaign"),
++				"alphaUnavailable": true,
+ 				"tooltip": translate("Relive history through historical military campaigns."),
+ 				"onPress": closePageCallback =>
+ 				{
+@@ -174,6 +182,7 @@
+ 			},
+ 			{
+ 				"caption": translate("New Campaign"),
++				"alphaUnavailable": true,
+ 				"tooltip": translate("Relive history through historical military campaigns."),
+ 				"onPress": closePageCallback =>
+ 				{
+@@ -184,6 +193,7 @@
+ 			},
+ 			{
+ 				"caption": translate("Load Campaign"),
++				"alphaUnavailable": true,
+ 				"tooltip": translate("Relive history through historical military campaigns."),
+ 				"onPress": closePageCallback =>
+ 				{
+@@ -198,6 +208,7 @@
+ 			},
+ 			{
+ 				"caption": translate("Replays"),
++				"alphaUnavailable": true,
+ 				"tooltip": translate("Playback previous games."),
+ 				"onPress": closePageCallback =>
+ 				{
+@@ -217,6 +228,7 @@
+ 	},
+ 	{
+ 		"caption": translate("Multiplayer"),
++		"alphaUnavailable": true,
+ 		"tooltip": translate("Fight against one or more human players in a multiplayer game."),
+ 		"submenu": [
+ 			{
+@@ -276,6 +288,7 @@
+ 			},
+ 			{
+ 				"caption": translate("Replays"),
++				"alphaUnavailable": true,
+ 				"tooltip": translate("Playback previous games."),
+ 				"onPress": closePageCallback =>
+ 				{
+@@ -299,6 +312,7 @@
+ 		"submenu": [
+ 			{
+ 				"caption": translate("Options"),
++				"alphaUnavailable": true,
+ 				"tooltip": colorizeHotkey(translate("%(hotkey)s: Adjust game settings."), "options"),
+ 				"hotkey": "options",
+ 				"onPress": async() =>
+@@ -308,6 +322,7 @@
+ 			},
+ 			{
+ 				"caption": translate("Hotkeys"),
++				"alphaUnavailable": true,
+ 				"tooltip": colorizeHotkey(translate("%(hotkey)s: Adjust hotkeys."), "hotkeys"),
+ 				"hotkey": "hotkeys",
+ 				"onPress": () =>
+@@ -317,6 +332,7 @@
+ 			},
+ 			{
+ 				"caption": translate("Language"),
++				"alphaUnavailable": true,
+ 				"tooltip": translate("Choose the language of the game."),
+ 				"onPress": async(closePageCallback) =>
+ 				{
+@@ -330,6 +346,7 @@
+ 			},
+ 			{
+ 				"caption": translate("Mod Selection"),
++				"alphaUnavailable": true,
+ 				"tooltip": translate("Select and download mods for the game."),
+ 				"onPress": closePageCallback =>
+ 				{
+@@ -352,6 +369,7 @@
+ 	},
+ 	{
+ 		"caption": translate("Scenario Editor"),
++		"alphaUnavailable": true,
+ 		"tooltip": translate('Open the Atlas Scenario Editor in a new window. You can run this more reliably by starting the game with the command-line argument "-editor".'),
+ 		"onPress": async(closePageCallback) =>
+ 		{
+--- a/data/mods/public/gui/pregame/MainMenuPage.js
++++ b/data/mods/public/gui/pregame/MainMenuPage.js
+@@ -23,8 +23,10 @@
+ 	{
+ 		const button = buttons[i];
+ 		button.hidden = false;
+-		for (const propertyName in buttonInfo)
+-			button[propertyName] = buttonInfo[propertyName];
++		button.caption = buttonInfo.caption;
++		button.size = buttonInfo.size;
++		button.enabled = false;
++		button.tooltip = translate("Unavailable in this alpha.");
+ 	});
+ 
+ 	if (buttons.length < communityButtons.length)
+--- a/data/mods/public/gui/pregame/mainmenu.js
++++ b/data/mods/public/gui/pregame/mainmenu.js
+@@ -1,4 +1,3 @@
+-import { initUserReport, updateUserReportStatus } from "gui/pregame/userreport/userreport.js";
+ import { MainMenuPage } from "gui/pregame/MainMenuPage.js";
+ import { mainMenuItems } from "gui/pregame/MainMenuItems.js";
+ import { projectInformation, communityButtons } from "gui/pregame/ProjectInformation.js";
+@@ -8,8 +7,13 @@
+ 
+ export function init(data, hotloadData)
+ {
+-	initUserReport();
+-	Engine.GetGUIObjectByName("userReport").onTick = updateUserReportStatus;
++	Engine.GetGUIObjectByName("userReportText").caption = translate("Automatic feedback is unavailable in this alpha.");
++	const feedback = Engine.GetGUIObjectByName("userReportEnableButton");
++	feedback.caption = translate("Enable Feedback");
++	feedback.enabled = false;
++	const terms = Engine.GetGUIObjectByName("userReportTermsButton");
++	terms.caption = translate("Terms");
++	terms.enabled = false;
+ 
+ 	return new Promise(closePageCallback =>
+ 	{
+--- a/data/mods/public/gui/reference/common/Dropdowns/CivSelectDropdown.js
++++ b/data/mods/public/gui/reference/common/Dropdowns/CivSelectDropdown.js
+@@ -4,7 +4,7 @@
+ 	{
+ 		this.handlers = new Set();
+ 
+-		const civList = Object.keys(civData).map(civ => ({
++		const civList = ["iber", "gaul"].filter(civ => civData[civ]).map(civ => ({
+ 			"name": civData[civ].Name,
+ 			"code": civ,
+ 		})).sort(sortNameIgnoreCase);
+--- a/data/mods/public/gui/session/Menu.js
++++ b/data/mods/public/gui/session/Menu.js
+@@ -26,6 +26,12 @@
+ 		this.buttons = handlerNames.map((handlerName, i) =>
+ 		{
+ 			const handler = new MenuButtons.prototype[handlerName](menuButtons[i], pauseControl, playerViewControl, chat);
++			if (["Manual", "Save", "Lobby", "Options", "Hotkeys"].includes(handlerName))
++			{
++				menuButtons[i].enabled = false;
++				menuButtons[i].hotkey = "";
++				menuButtons[i].tooltip = translate("Unavailable in this alpha.");
++			}
+ 			this.initButton(handler, menuButtons[i], i, closePageCallback);
+ 			return handler;
+ 		});
+@@ -66,6 +72,8 @@
+ 	{
+ 		button.onPress = () =>
+ 		{
++			if (!button.enabled)
++				return;
+ 			this.close();
+ 			handler.onPress(closePageCallback);
+ 		};
+--- a/data/mods/public/gui/session/MenuButtons.js
++++ b/data/mods/public/gui/session/MenuButtons.js
+@@ -15,7 +15,6 @@
+ 		this.button.caption = translate(translate("Manual"));
+ 		this.button.hotkey = "manual";
+ 		this.pauseControl = pauseControl;
+-		registerHotkeyChangeHandler(this.rebuild.bind(this));
+ 	}
+ 
+ 	rebuild()
+@@ -143,7 +142,6 @@
+ 		this.button.hotkey = "lobby";
+ 		this.button.enabled = Engine.HasXmppClient();
+ 
+-		registerHotkeyChangeHandler(this.rebuild.bind(this));
+ 	}
+ 
+ 	rebuild()
+@@ -170,7 +168,6 @@
+ 		this.button.caption = translate("Options");
+ 		this.button.hotkey = "options";
+ 		this.pauseControl = pauseControl;
+-		registerHotkeyChangeHandler(this.rebuild.bind(this));
+ 	}
+ 
+ 	rebuild()
+@@ -198,7 +195,6 @@
+ 		this.button.caption = translate("Hotkeys");
+ 		this.button.hotkey = "hotkeys";
+ 		this.pauseControl = pauseControl;
+-		registerHotkeyChangeHandler(this.rebuild.bind(this));
+ 	}
+ 
+ 	rebuild()
+--- a/data/mods/public/gui/session/hotkeys/misc.xml
++++ b/data/mods/public/gui/session/hotkeys/misc.xml
+@@ -14,14 +14,6 @@
+ 
+ 	<object hotkey="silhouettes">
+ 		<action on="Press">toggleConfigBool("silhouettes");</action>
+-	</object>
+-
+-	<object hotkey="quicksave">
+-		<action on="Press">if (!g_IsNetworked) Engine.QuickSave(getSavedGameData());</action>
+-	</object>
+-
+-	<object hotkey="quickload">
+-		<action on="Press">if (!g_IsNetworked) Engine.QuickLoad();</action>
+ 	</object>
+ 
+ 	<object hotkey="session.kill">
+--- a/data/mods/public/gui/session/session.js
++++ b/data/mods/public/gui/session/session.js
+@@ -316,20 +316,6 @@
+ 	updatePlayerData();
+ 	initializeMusic(); // before changing the perspective
+ 	Engine.SetBoundingBoxDebugOverlay(false);
+-	Engine.SetGlobalHotkey("catafalque", "Press", async() =>
+-	{
+-		closeOpenDialogs();
+-		g_PauseControl.implicitPause();
+-		await Engine.OpenChildPage("page_catafalque.xml");
+-		resumeGame();
+-	});
+-	Engine.SetGlobalHotkey("tips", "Press", async() =>
+-	{
+-		closeOpenDialogs();
+-		g_PauseControl.implicitPause();
+-		await Engine.OpenChildPage("page_tips.xml");
+-		resumeGame();
+-	});
+ 
+ 	g_DiplomacyColors.updateDisplayedPlayerColors();
+ 
+--- a/data/mods/public/gui/summary/summary.js
++++ b/data/mods/public/gui/summary/summary.js
+@@ -560,7 +560,9 @@
+ function initGUIButtons()
+ {
+ 	const replayButton = Engine.GetGUIObjectByName("replayButton");
+-	replayButton.hidden = g_GameData.gui.isInGame || !g_GameData.gui.replayDirectory;
++	replayButton.hidden = g_GameData.gui.isInGame;
++	replayButton.enabled = false;
++	replayButton.tooltip = translate("Unavailable in this alpha.");
+ 
+ 	const lobbyButton = Engine.GetGUIObjectByName("lobbyButton");
+ 	lobbyButton.tooltip = colorizeHotkey(translate("%(hotkey)s: Toggle the multiplayer lobby in a dialog window."), "lobby");

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<!--
+  0 A.D. WASM — spike visual (renderer/WebGL2).
+  Servir por HTTP, p. ej.:
+      cd wasm-libs/build-visual && python3 -m http.server 8080
+  y abrir http://localhost:8080/ (file:// no funciona: fetch de .wasm/.data).
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0 A.D. WASM</title>
+<style>
+  body { background: #111; color: #ccc; font-family: monospace; margin: 0; }
+  #game { position: fixed; inset: 0; background: #111; }
+  #fullscreen {
+    position: absolute; top: 8px; right: 8px;
+    padding: .3rem .65rem; border: 1px solid #ae8950; border-radius: 3px;
+    color: #f6ecd7; background: #292218; font: .875rem system-ui, sans-serif;
+    cursor: pointer;
+  }
+  #fullscreen:focus-visible { outline: 2px solid #f6ecd7; outline-offset: 2px; }
+  /* SDL reads the canvas's CSS size to map the pointer to the framebuffer.
+     Size the box directly, with no border or transform. */
+  #canvas {
+    position: absolute; inset: 0; display: block; background: black;
+    width: 100%; height: 100%;
+  }
+  #loading {
+    position: fixed; inset: 0; z-index: 1; display: grid; place-items: center;
+    overflow: auto; padding: 24px; box-sizing: border-box;
+    background: radial-gradient(ellipse at 50% 25%, #392e21, #171512 68%);
+    color: #f6ecd7; font: 1rem/1.5 system-ui, sans-serif;
+  }
+  #loading[hidden] { display: none; }
+  .loading-panel { width: min(100%, 29rem); border-top: 1px solid #ae8950; padding-top: 1.5rem; }
+  .loading-panel h1 { margin: 0 0 .75rem; font: 4rem/1 Georgia, serif; letter-spacing: -.04em; }
+  #loading-phase { margin: 0 0 .75rem; font-size: 1.25rem; }
+  #loading-progress {
+    display: block; width: 100%; height: .45rem; border: 0;
+    appearance: none; color: #e5b76e; background: #514332; overflow: hidden;
+  }
+  #loading-progress[hidden] { display: none; }
+  #loading-progress::-webkit-progress-bar { background: #514332; }
+  #loading-progress::-webkit-progress-value { background: #e5b76e; }
+  #loading-progress::-moz-progress-bar { background: #e5b76e; }
+  #loading-progress:indeterminate {
+    background: linear-gradient(90deg, transparent, #e5b76e, transparent) no-repeat, #514332;
+    background-size: 35% 100%;
+    animation: loading 1.6s ease-in-out infinite alternate;
+  }
+  #loading-progress:indeterminate::-webkit-progress-bar { background: transparent; }
+  @keyframes loading { from { background-position: left; } to { background-position: right; } }
+  @media (prefers-reduced-motion: reduce) {
+    #loading-progress:indeterminate { animation: none; background-position: center; }
+  }
+  #loading-detail { margin: .65rem 0 0; min-height: 1.5em; color: #d5c2a5; font-variant-numeric: tabular-nums; }
+  #loading-retry {
+    margin-top: 1rem; padding: .6rem 1rem; border: 1px solid #e5b76e;
+    background: #e5b76e; color: #20180f; font: inherit; font-weight: 700; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<main id="game">
+<canvas id="canvas" width="1024" height="768" oncontextmenu="event.preventDefault()"></canvas>
+<button id="fullscreen" type="button" hidden>Pantalla completa</button>
+<section id="loading" aria-labelledby="loading-title">
+  <div class="loading-panel">
+    <h1 id="loading-title">0 A.D.</h1>
+    <p id="loading-phase" role="status">Preparando el juego</p>
+    <progress id="loading-progress" aria-labelledby="loading-phase" aria-describedby="loading-detail"></progress>
+    <p id="loading-detail"></p>
+    <button id="loading-retry" type="button" hidden>Reintentar</button>
+  </div>
+</section>
+</main>
+<script>
+  const game = document.getElementById('game');
+  const fullscreen = document.getElementById('fullscreen');
+  const loading = document.getElementById('loading');
+  const phase = document.getElementById('loading-phase');
+  const progress = document.getElementById('loading-progress');
+  const detail = document.getElementById('loading-detail');
+  const retry = document.getElementById('loading-retry');
+  const canvas = document.getElementById('canvas');
+  const args = new URLSearchParams(location.search).getAll('arg');
+  const formatCount = new Intl.NumberFormat('es');
+  const phaseLabels = {
+    download: 'Descargando archivos',
+    prepare: 'Preparando el juego',
+    match: 'Cargando partida',
+  };
+  let stage = 'startup';
+  let mainMenu = false;
+  let assetProgress;
+  let progressFrame;
+
+  const fullscreenDisplay = matchMedia('(display-mode: fullscreen)');
+  function updateFullscreenButton() {
+    fullscreen.hidden = !mainMenu || stage !== 'ready' ||
+      !document.fullscreenEnabled || !!document.fullscreenElement || fullscreenDisplay.matches;
+  }
+  document.addEventListener('fullscreenchange', updateFullscreenButton);
+  fullscreenDisplay.addEventListener('change', updateFullscreenButton);
+  async function enterFullscreen() {
+    try {
+      await game.requestFullscreen();
+    } catch (error) {
+      console.error('0 A.D. WASM: fallo de pantalla completa', error);
+    }
+  }
+  fullscreen.addEventListener('click', enterFullscreen);
+  // Preserve browser navigation and button activation before SDL sees the keys.
+  function reserveBrowserKey(event) {
+    if (event.key === 'F11' ||
+        (event.key === 'Tab' && !fullscreen.hidden) ||
+        (event.target === fullscreen && (event.key === 'Enter' || event.key === ' ')))
+      event.stopImmediatePropagation();
+  }
+  for (const type of ['keydown', 'keyup', 'keypress'])
+    window.addEventListener(type, reserveBrowserKey, { capture: true });
+  window.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && document.fullscreenElement === game) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (!event.repeat)
+        document.exitFullscreen().catch(error => console.error('0 A.D. WASM: fallo de pantalla completa', error));
+    }
+  }, { capture: true });
+
+  function updatePointer(event) {
+    // SDL uses the last motion position for buttons and the wheel.
+    // Refresh it even if the canvas moved under a stationary pointer.
+    if (!document.pointerLockElement)
+      canvas.dispatchEvent(new MouseEvent('mousemove', {
+        clientX: event.clientX, clientY: event.clientY, buttons: event.buttons,
+      }));
+  }
+  canvas.addEventListener('mousedown', updatePointer, { capture: true });
+  canvas.addEventListener('mouseup', updatePointer, { capture: true });
+  canvas.addEventListener('wheel', updatePointer, { capture: true });
+
+  function show(phaseName, counts) {
+    loading.hidden = false;
+    canvas.inert = true;
+    updateFullscreenButton();
+    const label = phaseLabels[phaseName];
+    if (phase.textContent !== label)
+      phase.textContent = label;
+    if (counts?.total > 0) {
+      progress.max = counts.total;
+      progress.value = counts.files;
+      detail.textContent = `${formatCount.format(counts.files)} de ${formatCount.format(counts.total)} archivos preparados`;
+    } else {
+      progress.removeAttribute('value');
+      detail.textContent = '';
+    }
+  }
+
+  function ready() {
+    const previous = stage;
+    // The engine writes its readiness marker during the render loop.
+    // Give the game frame a chance to appear before removing the overlay.
+    requestAnimationFrame(() => {
+      if (stage !== previous)
+        return;
+      stage = 'ready';
+      canvas.inert = false;
+      loading.hidden = true;
+      updateFullscreenButton();
+    });
+  }
+
+  function fail(reason) {
+    if (stage !== 'startup' && stage !== 'match')
+      return;
+    console.error('0 A.D. WASM: fallo de carga', reason);
+    detail.textContent = stage === 'match' ?
+      'Reintenta para volver al menú y abrir la partida.' :
+      'Comprueba tu conexión y vuelve a intentarlo.';
+    stage = 'error';
+    phase.textContent = 'No se pudo cargar el juego';
+    progress.hidden = true;
+    retry.hidden = false;
+    retry.focus();
+  }
+
+  canvas.inert = true;
+  retry.addEventListener('click', () => location.reload());
+  window.addEventListener('error', event => fail(event.error ?? event.message));
+  window.addEventListener('unhandledrejection', event => fail(event.reason));
+
+  function trackLoading(text) {
+    if (stage === 'startup' && text.startsWith('FATAL:')) {
+      fail(text);
+    } else if (stage === 'startup' &&
+               (text === 'SPIKE: first native CRenderer frame presented' ||
+                (args.includes('-norender') && text.startsWith('Replay complete:')))) {
+      ready();
+    } else if (stage === 'ready' && args.includes('-gamesetup') &&
+               text.startsWith('FILES| Replay written to ')) {
+      stage = 'match';
+      show('match');
+    } else if (stage === 'match') {
+      if (text.startsWith('SPIKE: map loading failed:'))
+        fail(text);
+      else if (args.includes('-session-gui') ?
+               text.startsWith('SPIKE: session gesture observers installed on page_session.xml') :
+               text === "SPIKE: live match started from the mod's gamesetup page")
+        ready();
+    }
+  }
+  var Module = {
+    canvas,
+    arguments: args,
+    onWasmMainMenu(visible) {
+      mainMenu = visible;
+      updateFullscreenButton();
+    },
+    print(text) {
+      console.log(text);
+      trackLoading(text);
+    },
+    printErr(text) {
+      console.error(text);
+      trackLoading(text);
+    },
+    onWasmAssetProgress(update) {
+      assetProgress = update;
+      if (progressFrame !== undefined)
+        return;
+      progressFrame = requestAnimationFrame(() => {
+        progressFrame = undefined;
+        if (stage === 'startup')
+          show(assetProgress.phase, assetProgress);
+      });
+    },
+    onRuntimeInitialized() {
+      cancelAnimationFrame(progressFrame);
+      progressFrame = undefined;
+      if (stage === 'startup')
+        show('prepare');
+    },
+    onAbort: fail,
+    onExit(code) {
+      if (code !== 0)
+        fail(`El motor terminó con código ${code}`);
+    },
+  };
+</script>
+<script defer src="pyrogenesis.js" onerror="fail('No se pudo descargar pyrogenesis.js')"></script>
+</body>
+</html>

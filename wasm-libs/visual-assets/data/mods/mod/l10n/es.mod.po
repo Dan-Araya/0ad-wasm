@@ -1,0 +1,61 @@
+# Spanish translations for the 0 A.D. WASM port spike (ICU/L10n).
+#
+# Synthetic dictionary: upstream ships no .po files in the tree (they are
+# pulled from Transifex at release time), so the spike provides its own to
+# exercise the real translation path — L10n -> tinygettext -> Engine.Translate.
+# "OK" is the caption msgbox.js falls back to when initData carries no
+# buttonCaptions, which makes it the visible on-screen oracle.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: 0 A.D. WASM spike\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: es\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "OK"
+msgstr "Aceptar"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Yes"
+msgstr "Sí"
+
+msgid "No"
+msgstr "No"
+
+# Spike 19: oráculos visibles del cambio de idioma desde el menú real. Este
+# sigue siendo un catálogo sintético y deliberadamente mínimo; no pretende
+# sustituir los catálogos de publicación mantenidos en Transifex.
+msgid "Settings"
+msgstr "Configuración"
+
+msgid "Options"
+msgstr "Opciones"
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Language:"
+msgstr "Idioma:"
+
+msgid "Locale:"
+msgstr "Configuración regional:"
+
+msgid "Accept"
+msgstr "Aceptar"
+
+msgid "Game Options"
+msgstr "Opciones del juego"
+
+msgid "Save"
+msgstr "Guardar"
+
+msgid "Close"
+msgstr "Cerrar"
+
+msgid "Player name (single-player)"
+msgstr "Nombre del jugador (un jugador)"

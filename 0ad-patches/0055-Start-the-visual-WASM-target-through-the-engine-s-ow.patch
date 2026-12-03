@@ -1,0 +1,608 @@
+From f37adb01ab2c20cbf89b435d7a10e7e3e28943d1 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 8 Aug 2026 19:37:29 -0400
+Subject: [PATCH 55/92] Start the visual WASM target through the engine's own
+ startup
+
+Up to now this entry point open-coded what GameSetup.cpp does: it built
+the VFS mounts by hand, created the SDL window, the GL device and the
+swap chain itself, instantiated CRenderer and CGUIManager, and opened a
+page with SwitchPage. The main menu therefore existed only as a side
+effect of the replay: InitGuiPage was called from ReplayStartGame, so
+the browser needed a commands.txt to show a menu.
+
+Replace that with the real sequence, in the order main.cpp uses it:
+
+    InitVfs(args)          cache/, both config/ layers, screenshots/,
+                           saves/ and l10n/. No mount asks for
+                           VFS_MOUNT_MUST_EXIST, so VFS::Mount creates
+                           what the MEMFS image lacks and the
+                           hand-rolled CreateDirectories calls go away.
+    InitIcuData()          before Init, which constructs L10n
+    Init(args, INIT_MODS)  CONFIG_Init, the profilers, the ScriptContext,
+                           the enabled mods from mod.enabledmods, their
+                           MountMods, and L10n
+    InitGraphics(...)      SDL, CVideoMode (window, WebGL2 device and
+                           swap chain), CRenderer, InitInput and, with no
+                           -autostart or -replay-visual, InitPs opening
+                           page_pregame.xml
+
+So running the module with no arguments now reaches the real main menu
+the way the native engine reaches it, with no simulation at all. Because
+InitPs passes isStartup, the mod opens page_splashscreen.xml on the
+menu's first tick: the first child page of the startup is one the mod
+asks for, not one the harness stages.
+
+The replay moves behind -replay (-norender still implies it and keeps
+the Node determinism gate). What stays hand-written here is what the
+engine cannot do without a CGameView: stepping commands.txt, LiteScene,
+and a RenderFrame that mirrors CRenderer::RenderFrameImpl -- it now
+draws the GUI over a cleared backbuffer when there is no scene, and
+takes the swap chain from CVideoMode instead of owning one.
+
+The msgbox of the GUI/input/L10n spikes moves to an explicit -msgbox
+switch on top of a fully started engine, so those reproduction guides
+keep working. Browser-specific config (window size, windowed, the
+conservative WebGL2 options, the font families, and the system cursor
+backend, since the mod's cursor art is Git LFS pointers here) is applied
+before InitGraphics, where CVideoMode and CFontManager read it.
+
+Verified: menu, splash, hover, child page open/close via CDP; -replay
+draws its terrain with the simulation running; -norender exits 0 in
+Node; both regression gates green (200/200 and 501/501).
+---
+ source/main_wasm_visual.cpp | 361 ++++++++++++++----------------------
+ 1 file changed, 142 insertions(+), 219 deletions(-)
+
+diff --git a/source/main_wasm_visual.cpp b/source/main_wasm_visual.cpp
+index 4a233cf112..fd90d221ad 100644
+--- a/source/main_wasm_visual.cpp
++++ b/source/main_wasm_visual.cpp
+@@ -98,6 +98,7 @@
+ #include "ps/Pyrogenesis.h"
+ #include "ps/TaskManager.h"
+ #include "ps/Util.h"
++#include "ps/VideoMode.h"
+ #include "ps/World.h"
+ #include "ps/XML/Xeromyces.h"
+ #include "renderer/Renderer.h"
+@@ -196,9 +197,6 @@ struct VisualState
+ 	// Used to verify simulation determinism in Node, where no browser
+ 	// screen/canvas exists.
+ 	bool noRender = false;
+-	// -nogui: renderer without the GUI page — bisects "the GUI hangs or
+-	// breaks" from "the GL environment is broken" when debugging captures.
+-	bool noGui = false;
+ 	// -noguidraw: load and tick the GUI page but skip g_GUI->Draw().
+ 	// Bisects "hang in the first GUI draw (GL: texture upload/scissor)"
+ 	// from "hang in TickObjects (wasm: GC/promise jobs)".
+@@ -206,7 +204,6 @@ struct VisualState
+ 
+ 	// Renderer.
+ 	bool rendererReady = false;
+-	bool rendererFailed = false;
+ 	// GUI. The manager requires a caller-owned ScriptInterface that
+ 	// outlives it (mirrors guiScriptInterface in main.cpp).
+ 	std::unique_ptr<ScriptInterface> guiScriptInterface;
+@@ -220,9 +217,8 @@ struct VisualState
+ 	// Set by QuitEngine (Engine.Exit from JS); read by IsQuitRequested, as
+ 	// the quit flag of main.cpp does natively.
+ 	bool quitRequested = false;
+-	SDL_Window* window = nullptr;
+-	std::unique_ptr<Renderer::Backend::IDevice> device;
+-	std::unique_ptr<Renderer::Backend::ISwapChain> swapChain;
++	// The window, the backend device and the swap chain now belong to
++	// CVideoMode, created by InitGraphics.
+ 	std::unique_ptr<LiteScene> scene;
+ 	CCamera camera;
+ 	int framesRendered = 0;
+@@ -314,60 +310,6 @@ void LoadTerrainEntries()
+ 	debug_printf("SPIKE: %d terrain texture entries loaded\n", data.count);
+ }
+ 
+-// SDL window + WebGL2 backend device + swap chain, as verified by spike 07.
+-bool InitBackendDevice()
+-{
+-	using namespace Renderer::Backend;
+-
+-	if (SDL_Init(SDL_INIT_VIDEO) != 0)
+-	{
+-		debug_printf("SPIKE: SDL_Init failed: %s\n", SDL_GetError());
+-		return false;
+-	}
+-
+-	// Request a GLES 3.0 context: Emscripten maps it to WebGL2.
+-	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
+-	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+-	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+-	SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+-	SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
+-
+-	g_State->window = SDL_CreateWindow("0 A.D. WASM terrain spike",
+-		SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
+-		WINDOW_WIDTH, WINDOW_HEIGHT, SDL_WINDOW_OPENGL);
+-	if (!g_State->window)
+-	{
+-		debug_printf("SPIKE: SDL_CreateWindow failed: %s\n", SDL_GetError());
+-		return false;
+-	}
+-
+-	// The GL device needs the config database (framebuffer invalidation
+-	// option) and the shader XML validator (CShaderManager will register it
+-	// again later; the device compiles its caps probes before that).
+-	if (!CConfigDB::IsInitialised())
+-		CConfigDB::Initialise();
+-	if (!g_Xeromyces.AddValidator(g_VFS, "shader", "shaders/program.rng"))
+-		debug_printf("SPIKE: could not register shader RelaxNG schema\n");
+-
+-	g_State->device = GL::CDevice::Create(g_State->window);
+-	if (!g_State->device)
+-	{
+-		debug_printf("SPIKE: GL::CDevice::Create failed\n");
+-		return false;
+-	}
+-	debug_printf("SPIKE: GL device created: %s | %s\n",
+-		g_State->device->GetName().c_str(), g_State->device->GetVersion().c_str());
+-
+-	g_State->swapChain = g_State->device->CreateSwapChain(
+-		"SpikeSwapChain", g_State->window, WINDOW_WIDTH, WINDOW_HEIGHT, true, nullptr);
+-	if (!g_State->swapChain)
+-	{
+-		debug_printf("SPIKE: CreateSwapChain failed\n");
+-		return false;
+-	}
+-	return true;
+-}
+-
+ // ICU-data spike: the Emscripten port links ICU against stubdata, so the real
+ // common-data package is preloaded into MEMFS and registered before the first
+ // ICU service is used. ICU does not copy the package; VisualState owns the
+@@ -415,43 +357,32 @@ bool InitIcuData()
+ 	return true;
+ }
+ 
+-// L10n spike: the real localisation singleton, backed by the Emscripten icu
+-// port (-sUSE_ICU=1, CONFIG2_ICU=1 — see emscripten5.lua). Mirrors `new L10n`
+-// in GameSetup.cpp's Init(), and like it must run after the config database
+-// exists (it reads the "locale" key) and after MountMods (its constructor
+-// scans l10n/*.po through the VFS to build the available-locale list).
+-//
+-// Ordering matters beyond the constructor: with icu linked, LoadFont resolves
+-// the current locale through g_L10n, so L10n has to exist before the renderer
+-// creates CFontManager.
+-//
+-// -locale=<code> overrides the config key, which is how the spike selects a
+-// dictionary; without it the native behaviour applies (system locale, else
+-// en_US) and every translation is the untranslated original.
+-void InitL10n()
++// Config the browser target needs on top of config/default.cfg. Everything
++// here has to be in place before InitGraphics: CVideoMode::ReadConfig sizes
++// the window from it, g_RenderingOptions.ReadConfigAndSetupHooks reads the
++// rendering keys, and CFontManager resolves the font families through it.
++// CFG_SYSTEM and CFG_COMMAND both outrank the CFG_DEFAULT values loaded by
++// CONFIG_Init, so these win without editing the packaged file.
++void ApplyBrowserConfig()
+ {
+-	const CStr locale = g_CmdLineArgs.Get("locale");
+-	if (!locale.empty())
+-		g_ConfigDB.SetValueString(CFG_COMMAND, "locale", locale);
++	// The page's canvas is 1024x768; SDL resizes it to whatever the window
++	// asks for, so pin the size instead of inheriting default.cfg's.
++	g_ConfigDB.SetValueString(CFG_COMMAND, "xres", "1024");
++	g_ConfigDB.SetValueString(CFG_COMMAND, "yres", "768");
++	// There is no desktop to go fullscreen over.
++	g_ConfigDB.SetValueBool(CFG_COMMAND, "windowed", true);
++	// default.cfg asks for the "sdl" cursor backend, which uploads the mod's
++	// own cursor art through SDL_CreateColorCursor. Those .png are Git LFS
++	// pointers in this checkout, so every cursor change logged "Can't decode
++	// image for cursor" — and in a tab the browser's own cursor is the right
++	// one anyway.
++	g_ConfigDB.SetValueString(CFG_COMMAND, "cursorbackend", "system");
+ 
+-	new L10n;
+-	debug_printf("SPIKE: L10n initialized (locale '%s', %zu dictionar%s loaded)\n",
+-		g_L10n.GetCurrentLocaleString().c_str(),
+-		g_L10n.GetDictionariesForLocale(g_L10n.GetCurrentLocaleString()).size(),
+-		g_L10n.GetDictionariesForLocale(g_L10n.GetCurrentLocaleString()).size() == 1 ? "y" : "ies");
+-}
+-
+-// The real renderer. Called between MountMods (CTerrainTextureManager's
+-// constructor needs art/terrains/ mounted to register its validators) and
+-// `new CGame` (the map loader assigns terrain entries to tiles only if the
+-// manager exists and its entries are loaded).
+-bool InitEngineRenderer()
+-{
+ 	// Conservative options for WebGL2, set before anything reads them:
+ 	// - materialmgr.quality < 4 switches the terrain materials to the
+ 	//   terrain_base.xml alternative (baseTex only; no normal/spec maps,
+ 	//   which were not packaged).
+-	// - the rest keep optional passes out of the first CRenderer bring-up.
++	// - the rest keep optional passes out of the CRenderer bring-up.
+ 	g_ConfigDB.SetValueString(CFG_SYSTEM, "materialmgr.quality", "3");
+ 	g_ConfigDB.SetValueBool(CFG_SYSTEM, "shadows", false);
+ 	g_ConfigDB.SetValueBool(CFG_SYSTEM, "postproc", false);
+@@ -460,12 +391,12 @@ bool InitEngineRenderer()
+ 	g_ConfigDB.SetValueBool(CFG_SYSTEM, "waterrealdepth", false);
+ 	g_ConfigDB.SetValueBool(CFG_SYSTEM, "waterreflection", false);
+ 	g_ConfigDB.SetValueBool(CFG_SYSTEM, "waterrefraction", false);
+-	g_RenderingOptions.ReadConfigAndSetupHooks();
+ 
+ 	// The WASM asset bundle ships no data/config; the font pipeline reads
+ 	// these keys (display-only values, no simulation impact). "sans-XX"
+ 	// resolves via fonts.sans.regular; fonts.default is the mandatory
+-	// fallback probed by CFontManager::LoadFont.
++	// fallback probed by CFontManager::LoadFont. mono-10 is what
++	// CConsole::Init asks for, and DejaVuSansMono is in the font overlay.
+ 	g_ConfigDB.SetValueString(CFG_COMMAND, "fonts.default", "LinBiolinum_Rah.ttf");
+ 	g_ConfigDB.SetValueString(CFG_COMMAND, "fonts.sans.regular", "LinBiolinum_Rah.ttf");
+ 	// The msgbox styles use sans-bold-stroke-14 (label and button
+@@ -473,67 +404,32 @@ bool InitEngineRenderer()
+ 	// already in the font overlay); stroke is a rasterization parameter,
+ 	// not a separate file.
+ 	g_ConfigDB.SetValueString(CFG_COMMAND, "fonts.sans.bold", "LinBiolinum_RBah.ttf");
+-
+-	g_xres = WINDOW_WIDTH;
+-	g_yres = WINDOW_HEIGHT;
+-
+-	new CRenderer(g_State->device.get());
+-	debug_printf("SPIKE: CRenderer initialized (real FreeType)\n");
+-
+-	LoadTerrainEntries();
+-	return true;
++	g_ConfigDB.SetValueString(CFG_COMMAND, "fonts.mono.regular", "DejaVuSansMono.ttf");
+ }
+ 
+-// GUI spike: instantiate the real CGUIManager and open one real page.
+-// Mirrors main.cpp + InitGraphics: the manager gets a caller-owned "gui"
+-// ScriptInterface on the shared script context; each page then creates its
+-// own realm on top of it. page_msgbox.xml of the base mod `mod` is
+-// self-contained (no public-mod includes) and its init() receives everything
+-// through initData. Requires mods mounted (VFS pages + RelaxNG schemas) and
+-// the renderer alive (texture creation at first draw).
++// Compatibility path for the GUI, input and L10n spikes (12, 13 and 14),
++// whose reproduction guides drive page_msgbox.xml of the base mod `mod`.
++// InitGraphics opens page_pregame.xml the way the native engine does, so the
++// msgbox is now an explicit -msgbox switch on top of a fully started engine
++// rather than a fork in the startup path.
+ //
+ // initData deliberately omits buttonCaptions: msgbox.js then falls back to
+ // `translate("OK")`, which routes the button caption through Engine.Translate
+-// -> L10n -> the tinygettext dictionary. That makes the button the spike's
+-// visible translation oracle (untranslated "OK" without a matching .po).
+-//
+-// -pregame opens page_pregame.xml of the public mod instead: the real main
+-// menu, whose pages call Engine.* from JS. The msgbox stays the default so
+-// the reproduction guides of the GUI, input and L10n spikes keep working
+-// verbatim.
+-void InitGuiPage()
++// -> L10n -> the tinygettext dictionary. That makes the button the visible
++// translation oracle (untranslated "OK" without a matching .po).
++void SwitchToMsgboxPage()
+ {
+-	g_State->guiScriptInterface =
+-		std::make_unique<ScriptInterface>("Engine", "gui", *g_ScriptContext);
+-	g_GUI = new CGUIManager{*g_ScriptContext, *g_State->guiScriptInterface};
+-
+-	// The engine's own GUI scripting surface (ScriptFunctions.cpp), as
+-	// main.cpp registers it natively. The msgbox needed no Engine.* call at
+-	// all; the public mod's menu uses 46 of them.
+-	GuiScriptingInit(*g_State->guiScriptInterface);
+-
+ 	ScriptRequest rq(*g_State->guiScriptInterface);
+ 	JS::RootedValue initData(rq.cx);
+-	const bool pregame = g_CmdLineArgs.Has("pregame");
+-	// isStartup is deliberately absent: SplashScreenHandler only opens the
+-	// splash screen as a child page when it is set, so the menu comes up on
+-	// its own and the page stack stays at one until the spike asks for more.
+-	ENSURE(Script::ParseJSON(rq, pregame ? "{}" :
++	ENSURE(Script::ParseJSON(rq,
+ 		"{\"title\":\"0 A.D. WASM\","
+ 		"\"message\":\"Real GUI page: XML parsed and validated, JS init() on "
+ 		"SpiderMonkey, rendered by GUIRenderer/CCanvas2D on WebGL2.\","
+ 		"\"width\":420,\"height\":200}",
+ 		&initData));
+-	g_GUI->SwitchPage(pregame ? L"page_pregame.xml" : L"page_msgbox.xml",
+-		g_State->guiScriptInterface.get(), initData);
+-	debug_printf("SPIKE: GUI page loaded (%zu page(s) on the stack)\n",
++	g_GUI->SwitchPage(L"page_msgbox.xml", g_State->guiScriptInterface.get(), initData);
++	debug_printf("SPIKE: switched to page_msgbox.xml (%zu page(s) on the stack)\n",
+ 		g_GUI->GetPageCount());
+-
+-	// Input spike: register the GUI event handler. Of the native stack
+-	// (GameSetup.cpp InitInput) only gui_handler is connected — camera,
+-	// hotkeys, console and touch handlers are out of the spike's scope, so
+-	// events are dispatched to the GUI or dropped.
+-	in_add_handler(gui_handler);
+ }
+ 
+ // Input spike: one-shot JS probes on the OK button, installed after the
+@@ -621,26 +517,11 @@ void ReplayStartGame(const std::string& attribsStr)
+ 		MountMods(Paths(g_CmdLineArgs), g_Mods.GetEnabledMods());
+ 	}
+ 
+-	// The renderer stack must exist before CGame: the map loader assigns
+-	// CTerrainTextureEntry pointers to the terrain tiles only when
+-	// CTerrainTextureManager is initialised (MapReader guards).
+-	if (!g_State->noRender && !g_State->rendererFailed && !g_State->rendererReady)
+-	{
+-		// InitBackendDevice initialises the config database L10n reads, and
+-		// InitEngineRenderer loads fonts through it: L10n goes between them.
+-		const bool backendReady = InitBackendDevice();
+-		const bool icuReady = backendReady && InitIcuData();
+-		if (icuReady)
+-			InitL10n();
+-		if (icuReady && InitEngineRenderer())
+-			g_State->rendererReady = true;
+-		else
+-		{
+-			g_State->rendererFailed = true;
+-			debug_printf("SPIKE: renderer initialization FAILED; simulation continues headless\n");
+-		}
+-	}
+-
++	// The whole renderer stack (and the GUI on top of it) is already up:
++	// main() runs InitGraphics before the loop starts, so CTerrainTextureManager
++	// exists by the time the map loader needs it — it only assigns
++	// CTerrainTextureEntry pointers to terrain tiles when it does (MapReader
++	// guards).
+ 	g_Game = new CGame(false, SimulationDebugOptions{});
+ 	// LOS is rendered for the "currently displayed player"; watch the match
+ 	// from player 1's perspective (a display-only setting, not simulation
+@@ -663,7 +544,7 @@ void ReplayStartGame(const std::string& attribsStr)
+ 		if (!alphamapsUsable)
+ 			debug_printf("SPIKE: alphamaps missing/undecodable; terrain patch submission disabled\n");
+ 		g_State->scene = std::make_unique<LiteScene>(
+-			g_State->device.get(), *g_Game->GetSimulation2(), alphamapsUsable);
++			g_VideoMode.GetBackendDevice(), *g_Game->GetSimulation2(), alphamapsUsable);
+ 
+ 		// Fixed camera looking at the middle of the map from the south-west.
+ 		const CTerrain& terrain = g_Game->GetWorld()->GetTerrain();
+@@ -680,13 +561,10 @@ void ReplayStartGame(const std::string& attribsStr)
+ 			}
+ 		const CVector3D focus(worldSize * 0.5f, (minHeight + maxHeight) * 0.5f, worldSize * 0.5f);
+ 		const CVector3D eye(worldSize * 0.15f, maxHeight + worldSize * 0.3f, worldSize * 0.15f);
+-		const SViewPort viewPort = {0, 0, WINDOW_WIDTH, WINDOW_HEIGHT};
++		const SViewPort viewPort = {0, 0, g_xres, g_yres};
+ 		g_State->camera.SetViewPort(viewPort);
+ 		g_State->camera.LookAt(eye, focus, CVector3D(0.0f, 1.0f, 0.0f));
+ 		g_State->camera.SetPerspectiveProjection(2.0f, worldSize * 4.0f, DEGTORAD(45.0f));
+-
+-		if (!g_State->noGui)
+-			InitGuiPage();
+ 	}
+ }
+ 
+@@ -750,29 +628,40 @@ void RenderFrame()
+ {
+ 	using namespace Renderer::Backend;
+ 
+-	if (!g_State->swapChain->AcquireNextBackbuffer())
++	// The swap chain belongs to CVideoMode now, exactly as in
++	// CRenderer::RenderFrame.
++	ISwapChain* swapChain = g_VideoMode.GetOrCreateSwapChain();
++	if (!swapChain || !swapChain->IsValid() || !swapChain->AcquireNextBackbuffer())
+ 		return;
+ 
+ 	IDeviceCommandContext* dcc = g_Renderer.GetDeviceCommandContext();
+ 	CSceneRenderer& sceneRenderer = g_Renderer.GetSceneRenderer();
+ 
+-	sceneRenderer.SetSceneCamera(g_State->camera, g_State->camera);
+-	sceneRenderer.SetSimulation(g_Game->GetSimulation2());
++	// Without -replay there is no simulation and no scene: the frame is the
++	// GUI over a cleared backbuffer, which is what the main menu is natively.
++	const bool hasScene = g_State->scene && g_State->gameStarted;
++	if (hasScene)
++	{
++		sceneRenderer.SetSceneCamera(g_State->camera, g_State->camera);
++		sceneRenderer.SetSimulation(g_Game->GetSimulation2());
++	}
+ 
+ 	g_TexMan.UploadResourcesIfNeeded(dcc); // composite alphamap
+ 	g_Renderer.GetTextureManager().MakeProgress();
+ 	g_Renderer.GetTextureManager().MakeUploadProgress(dcc);
+ 
+ 	g_Renderer.BeginFrame(); // reloads shaders when dirty
+-	sceneRenderer.PrepareScene(dcc, *g_State->scene);
++	if (hasScene)
++		sceneRenderer.PrepareScene(dcc, *g_State->scene);
+ 
+-	IFramebuffer* backbuffer = g_State->swapChain->GetCurrentBackbuffer(
++	IFramebuffer* backbuffer = swapChain->GetCurrentBackbuffer(
+ 		AttachmentLoadOp::CLEAR, AttachmentStoreOp::STORE,
+ 		AttachmentLoadOp::CLEAR, AttachmentStoreOp::DONT_CARE);
+ 	dcc->BeginFramebufferPass(backbuffer);
+-	const IDeviceCommandContext::Rect viewport = {0, 0, WINDOW_WIDTH, WINDOW_HEIGHT};
++	const IDeviceCommandContext::Rect viewport = {0, 0, g_xres, g_yres};
+ 	dcc->SetViewports(1, &viewport);
+-	sceneRenderer.RenderScene(dcc);
++	if (hasScene)
++		sceneRenderer.RenderScene(dcc);
+ 
+ 	// Text spike: a real string through the real font pipeline (FreeType
+ 	// rasterizes glyphs into the runtime atlas -> canvas2d shader ->
+@@ -780,7 +669,7 @@ void RenderFrame()
+ 	// CRenderer::RenderFrame2D (canvas2d has depth test off, so text draws
+ 	// over the terrain).
+ 	{
+-		CCanvas2D canvas(WINDOW_WIDTH, WINDOW_HEIGHT, 1.0f, dcc);
++		CCanvas2D canvas(g_xres, g_yres, g_VideoMode.GetScale(), dcc);
+ 
+ 		// GUI spike: draw the page stack (fade, dialog sprites, captions)
+ 		// over the scene through the same canvas — the canvas2d path the
+@@ -793,8 +682,10 @@ void RenderFrame()
+ 		if (g_GUI && !g_State->noGuiDraw)
+ 			g_GUI->Draw(canvas);
+ 
+-		// Text spike overlay, scoped so its allocator is released before
+-		// anything else draws text.
++		// Replay progress overlay, scoped so its allocator is released
++		// before anything else draws text. Only under -replay: on the main
++		// menu it would just cover the engine's own UI with spike noise.
++		if (hasScene)
+ 		{
+ 			CTextRenderer textRenderer;
+ 			textRenderer.SetCurrentFont(CStrIntern("sans-24"), CStrIntern{});
+@@ -815,7 +706,7 @@ void RenderFrame()
+ 
+ 	g_Renderer.EndFrame();
+ 	dcc->Flush();
+-	g_State->swapChain->Present();
++	swapChain->Present();
+ 
+ 	if (++g_State->framesRendered == 1)
+ 		debug_printf("SPIKE: first CRenderer frame presented\n");
+@@ -823,7 +714,9 @@ void RenderFrame()
+ 
+ void MainLoopIteration()
+ {
+-	if (!g_State->replayDone)
++	// Only when a replay was requested: the default run is the main menu,
++	// which has no simulation to step at all.
++	if (g_State->stream.is_open() && !g_State->replayDone)
+ 	{
+ 		if (!StepReplay())
+ 		{
+@@ -874,17 +767,17 @@ void MainLoopIteration()
+ 		debug_printf("SPIKE: GUI page stack depth is now %zu\n", g_State->guiPageCount);
+ 	}
+ 
+-	// The probes target the msgbox's OK button; under -pregame that object
++	// The probes target the msgbox's OK button; on any other page that object
+ 	// does not exist and every tick would log a lookup error.
+ 	if (g_GUI && !g_State->inputProbesInstalled && g_GUI->GetPageCount() != 0 &&
+-		!g_CmdLineArgs.Has("pregame"))
++		g_CmdLineArgs.Has("msgbox"))
+ 	{
+ 		InstallInputProbes();
+ 		if (g_State->inputProbesInstalled && g_CmdLineArgs.Has("l10n-probe"))
+ 			RunL10nProbe();
+ 	}
+ 
+-	if (g_State->rendererReady && g_State->gameStarted && g_State->scene)
++	if (g_State->rendererReady)
+ 		RenderFrame();
+ }
+ 
+@@ -927,54 +820,84 @@ int main(int argc, char* argv[])
+ 
+ 	g_State = new VisualState();
+ 	g_State->noRender = args.Has("norender");
+-	g_State->noGui = args.Has("nogui");
+ 	g_State->noGuiDraw = args.Has("noguidraw");
+ 	g_State->scriptEngine = std::make_unique<ScriptEngine>();
+ 	g_State->xeromycesEngine = std::make_unique<CXeromycesEngine>();
+ 	g_State->taskManager = std::make_unique<Threading::TaskManager>();
+ 
+-	const OsPath replayFile(args.Has("replay") ? OsPath(args.Get("replay")) : OsPath("commands.txt"));
+-	debug_printf("Loading replay: %s\n", replayFile.string8().c_str());
++	// The VFS layout is now the engine's own. InitVfs sets the log directory,
++	// installs the app hooks and performs every mount main.cpp relies on:
++	// cache/, the two config/ layers, screenshots/, saves/ and l10n/. None of
++	// those mounts passes VFS_MOUNT_MUST_EXIST, so VFS::Mount creates whatever
++	// the MEMFS image lacks (lib/file/vfs/vfs.cpp) instead of failing — which
++	// is why the hand-rolled CreateDirectories calls are gone. saves/ mounts
++	// with VFS_MOUNT_WATCH, satisfied by the no-op backend in
++	// lib/sysdep/os/emscripten/edir_watch.cpp.
++	InitVfs(args);
++
++	// ICU's common data has to be registered before the first ICU service is
++	// used, and Init() below constructs L10n. Unlike everything else here this
++	// reads straight from MEMFS, so it needs nothing but the preloaded bundle.
++	if (!InitIcuData())
++		debug_printf("SPIKE: continuing without ICU data; L10n formatters will be inert\n");
++
++	// The engine's own startup. Init() replaces what this file used to do by
++	// hand: CONFIG_Init (config/default.cfg, which the public mod's GUI reads
++	// through Engine.ConfigDB_GetValue), the profilers, the 384 MB
++	// ScriptContext, the enabled-mod list from mod.enabledmods (or -mod) and
++	// its MountMods, and L10n. The values this file still sets by hand win
++	// over it: CFG_SYSTEM and CFG_COMMAND both outrank CFG_DEFAULT.
++	if (!Init(args, INIT_MODS))
++	{
++		debug_printf("FATAL: Init() aborted startup\n");
++		return 1;
++	}
++	debug_printf("SPIKE: Init() done (locale '%s', %zu dictionar%s loaded)\n",
++		g_L10n.GetCurrentLocaleString().c_str(),
++		g_L10n.GetDictionariesForLocale(g_L10n.GetCurrentLocaleString()).size(),
++		g_L10n.GetDictionariesForLocale(g_L10n.GetCurrentLocaleString()).size() == 1 ? "y" : "ies");
+ 
+-	Paths paths(args);
+-	CreateDirectories(paths.UserData()/"mods", 0700, false);
+-	CreateDirectories(paths.Cache(), 0700, false);
+-	CreateDirectories(paths.Config(), 0700, false);
+-	if (psLogDir().empty())
++	// The graphics half of the engine's startup: SDL, CVideoMode (window,
++	// WebGL2 device and swap chain), CRenderer, the input handler chain,
++	// CGUIManager and, with no -autostart or -replay-visual on the command
++	// line, InitPs opening page_pregame.xml — the real main menu, reached the
++	// way the native engine reaches it.
++	if (!g_State->noRender)
+ 	{
+-		CreateDirectories(paths.Logs(), 0700);
+-		psSetLogDir(paths.Logs());
++		ApplyBrowserConfig();
++		g_State->guiScriptInterface =
++			std::make_unique<ScriptInterface>("Engine", "gui", *g_ScriptContext);
++		InitGraphics(args, 0, {}, *g_ScriptContext, *g_State->guiScriptInterface);
++		g_State->rendererReady = true;
++		debug_printf("SPIKE: InitGraphics() done (%dx%d, %zu page(s) on the stack)\n",
++			g_xres, g_yres, g_GUI ? g_GUI->GetPageCount() : 0);
++
++		if (args.Has("msgbox"))
++			SwitchToMsgboxPage();
+ 	}
+ 
+-	g_VFS = CreateVfs();
+-	g_VFS->Mount(L"cache/", paths.Cache(), VFS_MOUNT_ARCHIVABLE, VFS_MAX_PRIORITY);
+-
+-	// The public mod's GUI reads the config database from JS
+-	// (Engine.ConfigDB_GetValue: splash screen, user report, hotkeys), so the
+-	// spike stops hand-building it: config/ is mounted and CONFIG_Init loads
+-	// config/default.cfg, mirroring InitVfs + Init in GameSetup.cpp. The
+-	// values this file sets by hand further down still win — CFG_SYSTEM and
+-	// CFG_COMMAND both outrank CFG_DEFAULT in EConfigNamespace.
+-	const OsPath readonlyConfig = paths.RData()/"config"/"";
+-	if (DirectoryExists(readonlyConfig))
+-		g_VFS->Mount(L"config/", readonlyConfig, 0, VFS_MAX_PRIORITY-1);
+-	g_VFS->Mount(L"config/", paths.Config(), 0, VFS_MAX_PRIORITY);
+-	CONFIG_Init(args);
+-
+-	new CProfileViewer;
+-	new CProfileManager;
+-	g_ScriptStatsTable = new CScriptStatsTable;
+-	g_ProfileViewer.AddRootTable(g_ScriptStatsTable);
+-
+-	const int contextSize = 384 * 1024 * 1024;
+-	const int heapGrowthBytesGCTrigger = 12 * 1024 * 1024;
+-	g_ScriptContext = std::make_shared<ScriptContext>(contextSize, heapGrowthBytesGCTrigger);
+-
+-	g_State->stream.open(OsString(replayFile).c_str());
+-	if (!g_State->stream.good())
++	// -replay replays a commands.txt through the simulation and draws its
++	// terrain, which is what this entry point did unconditionally up to
++	// spike 16. -norender keeps the pure Node determinism gate: the replay
++	// runs under the async loop without touching SDL, GL or CRenderer.
++	if (args.Has("replay") || g_State->noRender)
+ 	{
+-		debug_printf("FATAL: cannot open replay file\n");
+-		return 1;
++		const OsPath replayFile(args.Has("replay") && !args.Get("replay").empty() ?
++			OsPath(args.Get("replay")) : OsPath("commands.txt"));
++		debug_printf("Loading replay: %s\n", replayFile.string8().c_str());
++
++		g_State->stream.open(OsString(replayFile).c_str());
++		if (!g_State->stream.good())
++		{
++			debug_printf("FATAL: cannot open replay file\n");
++			return 1;
++		}
++
++		// CTerrainTextureManager only has entries to hand the map loader if
++		// they were walked in first; natively that is a PS::Loader task
++		// registered by CGameView, which this target does not create.
++		if (g_State->rendererReady)
++			LoadTerrainEntries();
+ 	}
+ 
+ 	// One iteration per browser frame (requestAnimationFrame); main()

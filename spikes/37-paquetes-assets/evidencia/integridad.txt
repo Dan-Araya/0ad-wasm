@@ -1,0 +1,6 @@
+bdb4ac126348c5b0a0361ba12fda8416d918823e
+fcc345963a09384496f6fce941cb73f47fdbf977721e68b62f3adbd5be67cadb  build-premake-wasm/alpha-mainland-arte-v2/asset-index.json
+7726969322dd356a53821ba88f6fa1ff44a059accaaf86ab587c433de26d626e  build-premake-wasm/alpha-mainland-arte-v2/pyrogenesis-corregido.wasm
+7726969322dd356a53821ba88f6fa1ff44a059accaaf86ab587c433de26d626e  /tmp/0ad-spike37.xbHBRd/candidato/pyrogenesis-corregido.wasm
+wasm-libs/hash-comparison/GOLDEN2_native.txt: OK
+wasm-libs/hash-comparison/GOLDEN_native.txt: OK

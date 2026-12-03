@@ -1,0 +1,48 @@
+From 12396341ae1bec598d0d009eb75e581fbac030e8 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Fri, 17 Jul 2026 02:45:05 -0400
+Subject: [PATCH 27/92] Document the visual CRenderer patches in BUILD_WASM.md
+
+---
+ BUILD_WASM.md | 21 ++++++++++++++++++---
+ 1 file changed, 18 insertions(+), 3 deletions(-)
+
+diff --git a/BUILD_WASM.md b/BUILD_WASM.md
+index 442568ff4d..3d8718e149 100644
+--- a/BUILD_WASM.md
++++ b/BUILD_WASM.md
+@@ -35,6 +35,19 @@ no `#ifdef __EMSCRIPTEN__` disperso. Detalle de los 12 commits: ver
+ - **Spike 01 (afectan también al binario nativo de referencia):** hash final
+   del replay comentado (replays truncados); JIT off; stub de XmppClient
+   para `--without-lobby`.
++- **Spike terreno real (CRenderer en el build visual, 2026-07-17):** stubs
++  no-op de FreeType (`lib/sysdep/os/emscripten/efreetype.cpp`; solo
++  `FT_Init_FreeType` se alcanza — sin texto) y premake visual re-incluye
++  `Renderer.cpp`/`Font*.cpp`; CGame exige device para crear CGameView
++  (`ps/Game.cpp` — el spike crea el device sin CVideoMode y la simulación
++  queda idéntica al headless); null-check del device en el hook
++  `gpuskinning` (`renderer/RenderingOptions.cpp`); fix de recursión
++  infinita en `LoadAlphaMap` con el set standard ausente
++  (`graphics/TerrainTextureManager.cpp`, bug latente upstream); subida de
++  buffers dinámicos sin `glMapBuffer` (WebGL no mapea;
++  `renderer/backend/gl/DeviceCommandContext.cpp`); entry point visual
++  renderiza el terreno vía CRenderer/CSceneRenderer con una Scene mínima
++  (`main_wasm_visual.cpp`). Ver `../spikes/SPIKE_TERRENO_REAL.md`.
+ 
+ ## Cómo construir
+ 
+@@ -100,9 +113,11 @@ Goldens congelados en `../wasm-libs/hash-comparison/GOLDEN*_native.txt`
+ - Renderer/main loop real (WebGL/WebGPU), SDL de verdad, GUI.
+ - ICU (`-sUSE_ICU=1` requiere emsdk > 2026-05-28; el headless no lo usa).
+ - Threads (`-pthread` + SharedArrayBuffer, incluye rebuild de SpiderMonkey).
+-- Estrategia FreeType (cross-compilar freetype2-wasm32, port de emcc o
+-  stub): hoy `--emscripten` excluye los 6 archivos que arrastran
+-  `<ft2build.h>` (HWDetect, Font*, TextRenderer, Renderer).
++- FreeType REAL para texto/GUI (cross-compilar freetype2-wasm32 o port de
++  emcc). El build visual ya enlaza CRenderer con stubs no-op
++  (`efreetype.cpp`, headers vía `../wasm-libs/ft-include` + sysroot
++  nativo); `FontMetrics.cpp`/`TextRenderer.cpp`/`HWDetect.cpp` siguen
++  excluidos y el headless no cambia.
+ - Reactivar `-sERROR_ON_UNDEFINED_SYMBOLS` (=1) cuando icu/curl/enet/sodium
+   dejen de ser header-only.
+ - `%hs` restantes en `ps/Pyrogenesis.cpp` (psBundleLogs, inalcanzable

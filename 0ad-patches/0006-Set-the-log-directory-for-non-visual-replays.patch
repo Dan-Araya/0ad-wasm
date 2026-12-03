@@ -1,0 +1,42 @@
+From ff96ae78719d8df5909d63bffa2c97a44299b9d7 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 11 Jul 2026 22:25:00 -0400
+Subject: [PATCH 06/92] Set the log directory for non-visual replays
+
+The -replay path never calls InitVfs, which is what normally calls
+psSetLogDir; with the log directory left empty, -ooslog recursed
+forever in CreateDirectories on the empty path and crashed with a stack
+overflow (verified natively with gdb). Mirror InitVfs: create
+paths.Logs() and set it, but only when no caller has set a log
+directory yet.
+
+Genuine upstream bug, no platform guard. Until now the native binary
+needed an LD_PRELOAD shim (wasm-libs/native-shim/fs_status_shim.so)
+to survive -replay -ooslog; binaries built from this branch no longer
+need it. The WASM entry point already set the log dir before Replay(),
+so WASM behaviour is unchanged.
+---
+ source/ps/Replay.cpp | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/source/ps/Replay.cpp b/source/ps/Replay.cpp
+index d889f3d89f..cd4dea7cd2 100644
+--- a/source/ps/Replay.cpp
++++ b/source/ps/Replay.cpp
+@@ -196,6 +196,16 @@ void CReplayPlayer::Replay(const int serializationtestturn, const int rejointest
+ {
+ 	ENSURE(m_Stream);
+ 
++	// Non-visual replays never run InitVfs, which is what normally sets the
++	// log directory; with it left empty, writing the -ooslog dumps recurses
++	// forever in CreateDirectories on the empty path.
++	if (psLogDir().empty())
++	{
++		const Paths paths(g_CmdLineArgs);
++		CreateDirectories(paths.Logs(), 0700);
++		psSetLogDir(paths.Logs());
++	}
++
+ 	new CProfileViewer;
+ 	new CProfileManager;
+ 	g_ScriptStatsTable = new CScriptStatsTable;

@@ -1,0 +1,4 @@
+await send("Emulation.setFocusEmulationEnabled",{enabled:true}); await until("CGameView scene and ObjectManager active",0,180000); await shot("replay-inicio"); return record("arranque en frío",await evaluate("Module.wasmAssetStats"))
+for (const target of [50, 200, 500, 725, 2700, 6000, 6900]) {const hit=await until("Turn "+target+" done",0,900000); await shot("replay-"+target); record("captura de replay",hit)}
+const hit=await until("Replay complete",0,900000); await shot("replay-final"); record("fin del replay",hit)
+const missing=await evaluate(`JSON.parse(Module.ccall("WasmDumpMissingAssets","string",[],[]))`); fs.writeFileSync(path.join(output,"sonda.json"),JSON.stringify(missing,null,2)); return missing.length

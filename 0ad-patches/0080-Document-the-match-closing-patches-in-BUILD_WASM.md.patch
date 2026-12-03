@@ -1,0 +1,40 @@
+From 2fda2277cdb87d8fb33f34719ca3a5ac20da83f3 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 5 Sep 2026 15:54:59 -0400
+Subject: [PATCH 80/92] Document the match-closing patches in BUILD_WASM.md
+
+---
+ BUILD_WASM.md | 20 ++++++++++++++++++++
+ 1 file changed, 20 insertions(+)
+
+diff --git a/BUILD_WASM.md b/BUILD_WASM.md
+index 213fc42c75..51653ae9e4 100644
+--- a/BUILD_WASM.md
++++ b/BUILD_WASM.md
+@@ -312,6 +312,26 @@ este doc): ver
+   fin de partida y con el arte de sesión aún en textura de reemplazo. Ver
+   `../spikes/SPIKE_PARTIDA_SINGLE_PLAYER.md`.
+ 
++- **Spike 26, cierre de partida (2026-09-05):** el camino de vuelta —«Exit» del
++  menú de sesión → confirmación → `Engine.EndGame` → `page_summary.xml` → menú
++  principal— es entero del mod, y lo único que le faltaba a este entry point era
++  mirar. `PollExitPath` publica, cuando cambia, la caja y el rótulo de los
++  botones del camino de salida que la página activa tiene puestos, con la misma
++  regla que las sondas del spike 25: el motor dice dónde están las cosas y el
++  gesto decide qué hacer con ellas. Publica cada 5 frames y no cada 30 porque
++  bajo SwiftShader el panel del menú tarda segundos en terminar su animación y
++  un arnés que lea una posición vieja pulsa fuera del lienzo.
++  `ObserveMatchLifetime` se entera de que `Engine.EndGame` destruyó `g_Game`
++  —nada más en este fichero lo notaría: los guards por frame sencillamente dejan
++  de dispararse— y limpia el estado de partida viva. Eso último es lo que hace
++  posible una segunda partida, y lo que destapó el fallo interesante del corte:
++  `sessionProbesInstalled` no volvía a `false`, así que la sesión siguiente
++  corría sin observadores; sus gestos funcionaban y nada lo decía, porque el
++  `globalThis` que la consulta busca vive en el ámbito de la página anterior.
++  Resultado: partida iniciada, jugada, cerrada, resumen, menú y una segunda
++  partida jugable en la misma sesión del navegador. Ver
++  `../spikes/SPIKE_CIERRE_PARTIDA.md`.
++
+ ## Cómo construir
+ 
+ La orquestación del build vive en el repo wrapper (`0ad-wasm/`), no en este

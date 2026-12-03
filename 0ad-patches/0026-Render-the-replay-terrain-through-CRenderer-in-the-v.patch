@@ -1,0 +1,673 @@
+From 9caab772737b7f4563d4205af9578bbc52b9977f Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Fri, 17 Jul 2026 02:45:00 -0400
+Subject: [PATCH 26/92] Render the replay terrain through CRenderer in the
+ visual entry point
+
+Two levels above spike 07: instead of driving IDevice by hand with a
+procedural texture, main_wasm_visual.cpp now instantiates the real
+CRenderer (FreeType stubbed) before CGame -- so CTerrainTextureManager
+exists and MapReader assigns real terrain entries to the tiles -- loads
+the art/terrains entries eagerly (the PS::Loader task is only registered
+by CGameView, which this build doesn't create), and renders each frame
+through CSceneRenderer with a minimal Scene that submits terrain patches
+only (LOS/territory/minimap are the real classes reading the real
+simulation; no models, decals or overlays). Patch submission is gated on
+the alphamaps being present and decodable: an entry whose alphamap
+failed keeps an invalid iterator the blend pass would dereference.
+Conservative config for the WebGL2 bring-up: materialmgr.quality=3
+(terrain_base alternative, no normal/spec maps), shadows/postproc/water
+effects off. -norender keeps the pure Node determinism gate.
+
+Verified: visual -norender 200/200 in Node; verify.sh 200/200 and
+501/501 (headless untouched).
+---
+ source/main_wasm_visual.cpp | 524 ++++++++++++++++++++----------------
+ 1 file changed, 293 insertions(+), 231 deletions(-)
+
+diff --git a/source/main_wasm_visual.cpp b/source/main_wasm_visual.cpp
+index 9cb9c9c829..ed56115c30 100644
+--- a/source/main_wasm_visual.cpp
++++ b/source/main_wasm_visual.cpp
+@@ -15,47 +15,59 @@
+  * along with 0 A.D.  If not, see <http://www.gnu.org/licenses/>.
+  */
+ 
+-// WebAssembly VISUAL spike entry point (renderer feasibility, spike 07).
++// WebAssembly VISUAL spike entry point.
+ //
+-// Mirrors the headless replay of main_wasm.cpp but:
+-//  - runs the replay one turn per browser frame via emscripten_set_main_loop
+-//    instead of a blocking loop that exits;
+-//  - after the game starts, creates a WebGL2 context through SDL2 and the
+-//    renderer/backend/gl device (compiled with CONFIG2_GLES=1) and renders
+-//    the generated terrain with the stock `debug_overlay' shader
+-//    (DEBUG_TEXTURED) and a procedural checkerboard texture.
++// Spike 07 proved the GL backend on WebGL2 by hand (IDevice + custom shader
++// + procedural texture). This iteration (terrain spike) goes two levels up:
++// it instantiates the real CRenderer (with CFontManager satisfied by the
++// no-op FreeType stubs in lib/sysdep/os/emscripten/efreetype.cpp) and renders
++// the replay's terrain through the real pipeline: CTerrainTextureManager
++// entries -> CTextureManager (pre-generated .cached.dds) -> CSceneRenderer /
++// TerrainRenderer / CPatchRData.
+ //
+-// It deliberately does NOT use CRenderer: instantiating CRenderer drags in
+-// CFontManager and therefore FreeType, which is out of scope for this spike.
+-// Only the backend (context + shaders + buffers + draw) is exercised.
++// The simulation stays byte-identical to the headless golden runs: CGame
++// never gets a CGameView here (see the OS_EMSCRIPTEN guard in ps/Game.cpp),
++// so the UnitManager has no ObjectManager and no actors/models are loaded.
++// Rendering is driven by a minimal Scene implementation that submits the
++// terrain patches only.
+ //
+-// Not compiled by the headless build (wasm-libs/build_engine.sh); only by
+-// the spike's wasm-libs/build_visual.sh.
++// -norender keeps the pure Node determinism gate of spike 07: replay under
++// the async loop without touching SDL/GL/CRenderer.
++//
++// Not compiled by the headless build; only by --emscripten=visual.
+ 
+ #include "lib/precompiled.h"
+ 
+ #if OS_EMSCRIPTEN
+ 
+ #include "graphics/Camera.h"
+-#include "graphics/ShaderDefines.h"
++#include "graphics/LOSTexture.h"
++#include "graphics/MiniMapTexture.h"
+ #include "graphics/Terrain.h"
++#include "graphics/TerrainProperties.h"
++#include "graphics/TerrainTextureManager.h"
++#include "graphics/TerritoryTexture.h"
++#include "graphics/TextureManager.h"
+ #include "lib/debug.h"
+ #include "lib/external_libraries/libsdl.h"
+ #include "lib/file/file_system.h"
+ #include "lib/file/vfs/vfs.h"
++#include "lib/file/vfs/vfs_util.h"
++#include "lib/tex/tex.h"
+ #include "maths/MathUtil.h"
+ #include "maths/Matrix3D.h"
+ #include "maths/Vector3D.h"
+ #include "ps/CStr.h"
+ #include "ps/CStrIntern.h"
++#include "ps/ConfigDB.h"
+ #include "ps/Filesystem.h"
+ #include "ps/Game.h"
+ #include "ps/GameSetup/CmdLineArgs.h"
++#include "ps/GameSetup/Config.h"
+ #include "ps/GameSetup/GameSetup.h"
+ #include "ps/GameSetup/Paths.h"
+ #include "ps/Loader.h"
+ #include "ps/Mod.h"
+-#include "ps/ConfigDB.h"
+ #include "ps/Profile.h"
+ #include "ps/ProfileViewer.h"
+ #include "ps/Profiler2.h"
+@@ -64,15 +76,15 @@
+ #include "ps/Util.h"
+ #include "ps/World.h"
+ #include "ps/XML/Xeromyces.h"
++#include "renderer/Renderer.h"
++#include "renderer/RenderingOptions.h"
++#include "renderer/Scene.h"
++#include "renderer/SceneRenderer.h"
+ #include "renderer/backend/gl/Device.h"
+ #include "renderer/backend/IDevice.h"
+ #include "renderer/backend/IDeviceCommandContext.h"
+ #include "renderer/backend/IFramebuffer.h"
+-#include "renderer/backend/IShaderProgram.h"
+ #include "renderer/backend/ISwapChain.h"
+-#include "renderer/backend/ITexture.h"
+-#include "renderer/backend/PipelineState.h"
+-#include "renderer/backend/Sampler.h"
+ #include "scriptinterface/JSON.h"
+ #include "scriptinterface/Object.h"
+ #include "scriptinterface/ScriptContext.h"
+@@ -98,6 +110,41 @@ namespace
+ constexpr int WINDOW_WIDTH = 1024;
+ constexpr int WINDOW_HEIGHT = 768;
+ 
++// Minimal Scene: terrain patches only. LOS/territory/minimap textures are
++// the real classes reading the real simulation; models, decals, particles
++// and overlays are simply never submitted (out of the spike's scope).
++class LiteScene final : public Scene
++{
++public:
++	LiteScene(Renderer::Backend::IDevice* device, CSimulation2& simulation, bool submitPatches)
++		: m_LOSTexture(simulation), m_TerritoryTexture(simulation),
++		m_MiniMapTexture(device, simulation), m_SubmitPatches(submitPatches)
++	{
++	}
++
++	void EnumerateObjects(const CFrustum&, SceneCollector* c) override
++	{
++		if (!m_SubmitPatches)
++			return;
++		// 64 patches on a size-128 map: no need to frustum-cull for a spike.
++		const CTerrain& terrain = g_Game->GetWorld()->GetTerrain();
++		const ssize_t patchesPerSide = terrain.GetPatchesPerSide();
++		for (ssize_t j = 0; j < patchesPerSide; ++j)
++			for (ssize_t i = 0; i < patchesPerSide; ++i)
++				c->Submit(terrain.GetPatch(i, j));
++	}
++
++	CLOSTexture& GetLOSTexture() override { return m_LOSTexture; }
++	CTerritoryTexture& GetTerritoryTexture() override { return m_TerritoryTexture; }
++	CMiniMapTexture& GetMiniMapTexture() override { return m_MiniMapTexture; }
++
++private:
++	CLOSTexture m_LOSTexture;
++	CTerritoryTexture m_TerritoryTexture;
++	CMiniMapTexture m_MiniMapTexture;
++	bool m_SubmitPatches;
++};
++
+ struct VisualState
+ {
+ 	// Engine singletons that must outlive main() (the browser main loop
+@@ -127,15 +174,8 @@ struct VisualState
+ 	SDL_Window* window = nullptr;
+ 	std::unique_ptr<Renderer::Backend::IDevice> device;
+ 	std::unique_ptr<Renderer::Backend::ISwapChain> swapChain;
+-	std::unique_ptr<Renderer::Backend::IDeviceCommandContext> commandContext;
+-	std::unique_ptr<Renderer::Backend::IShaderProgram> shader;
+-	std::unique_ptr<Renderer::Backend::IGraphicsPipelineState> pipelineState;
+-	std::unique_ptr<Renderer::Backend::IVertexInputLayout> vertexInputLayout;
+-	std::unique_ptr<Renderer::Backend::IBuffer> vertexBuffer;
+-	std::unique_ptr<Renderer::Backend::IBuffer> indexBuffer;
+-	std::unique_ptr<Renderer::Backend::ITexture> checkerTexture;
+-	uint32_t indexCount = 0;
+-	CMatrix3D viewProjection;
++	std::unique_ptr<LiteScene> scene;
++	CCamera camera;
+ 	int framesRendered = 0;
+ };
+ 
+@@ -156,6 +196,160 @@ void TestReplayHash(const std::string& replayHash)
+ 	}
+ }
+ 
++// The alphamaps are decoded directly (no cache/convert path), and a terrain
++// entry whose alphamap failed to load keeps an invalid iterator that the
++// blend pass would dereference. Only submit patches when the first alphamap
++// is present AND decodable (129-byte Git LFS pointers exist but don't decode).
++bool AlphamapsUsable()
++{
++	std::shared_ptr<u8> fileData;
++	size_t fileSize;
++	if (g_VFS->LoadFile("art/textures/terrain/alphamaps/standard/blendcircle.png",
++			fileData, fileSize) != INFO::OK)
++		return false;
++	Tex tex;
++	const bool ok = tex.decode(fileData, fileSize) == INFO::OK;
++	if (ok)
++		tex.free();
++	return ok;
++}
++
++// Eager equivalent of CTerrainTextureManager::LoadTerrainTextures (that one
++// is a PS::Loader task registered only by CGameView, which this spike does
++// not create). Walks art/terrains/ accumulating terrains.xml properties per
++// directory and creates one CTerrainTextureEntry per terrain XML, so the
++// entries exist before the map loader assigns them to tiles.
++struct AddTerrainCallbackData
++{
++	CTerrainPropertiesPtr props;
++	int count = 0;
++};
++
++Status TerrainDirCallback(const VfsPath& pathname, const uintptr_t cbData)
++{
++	AddTerrainCallbackData& data = *reinterpret_cast<AddTerrainCallbackData*>(cbData);
++	const VfsPath path = pathname / L"terrains.xml";
++	if (VfsFileExists(path))
++		data.props = CTerrainProperties::FromXML(data.props, path);
++	return INFO::OK;
++}
++
++Status TerrainFileCallback(const VfsPath& pathname, const CFileInfo&, const uintptr_t cbData)
++{
++	AddTerrainCallbackData& data = *reinterpret_cast<AddTerrainCallbackData*>(cbData);
++	if (pathname.Basename() != L"terrains")
++	{
++		g_TexMan.AddTexture(data.props, pathname);
++		++data.count;
++	}
++	return INFO::OK;
++}
++
++void LoadTerrainEntries()
++{
++	if (!VfsDirectoryExists(L"art/terrains/"))
++	{
++		debug_printf("SPIKE: art/terrains/ not mounted; terrain will use fallback entries\n");
++		return;
++	}
++	vfs::ForEachFileContext context{VfsPath{L"art/terrains/"}};
++	AddTerrainCallbackData data{std::make_shared<CTerrainProperties>(CTerrainPropertiesPtr()), 0};
++	while (true)
++	{
++		vfs::ForEachFileNext(context, g_VFS, TerrainFileCallback,
++			reinterpret_cast<uintptr_t>(&data), L"*.xml", vfs::DIR_RECURSIVE,
++			TerrainDirCallback, reinterpret_cast<uintptr_t>(&data));
++		if (context.empty())
++			break;
++	}
++	debug_printf("SPIKE: %d terrain texture entries loaded\n", data.count);
++}
++
++// SDL window + WebGL2 backend device + swap chain, as verified by spike 07.
++bool InitBackendDevice()
++{
++	using namespace Renderer::Backend;
++
++	if (SDL_Init(SDL_INIT_VIDEO) != 0)
++	{
++		debug_printf("SPIKE: SDL_Init failed: %s\n", SDL_GetError());
++		return false;
++	}
++
++	// Request a GLES 3.0 context: Emscripten maps it to WebGL2.
++	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
++	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
++	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
++	SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
++	SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
++
++	g_State->window = SDL_CreateWindow("0 A.D. WASM terrain spike",
++		SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
++		WINDOW_WIDTH, WINDOW_HEIGHT, SDL_WINDOW_OPENGL);
++	if (!g_State->window)
++	{
++		debug_printf("SPIKE: SDL_CreateWindow failed: %s\n", SDL_GetError());
++		return false;
++	}
++
++	// The GL device needs the config database (framebuffer invalidation
++	// option) and the shader XML validator (CShaderManager will register it
++	// again later; the device compiles its caps probes before that).
++	if (!CConfigDB::IsInitialised())
++		CConfigDB::Initialise();
++	if (!g_Xeromyces.AddValidator(g_VFS, "shader", "shaders/program.rng"))
++		debug_printf("SPIKE: could not register shader RelaxNG schema\n");
++
++	g_State->device = GL::CDevice::Create(g_State->window);
++	if (!g_State->device)
++	{
++		debug_printf("SPIKE: GL::CDevice::Create failed\n");
++		return false;
++	}
++	debug_printf("SPIKE: GL device created: %s | %s\n",
++		g_State->device->GetName().c_str(), g_State->device->GetVersion().c_str());
++
++	g_State->swapChain = g_State->device->CreateSwapChain(
++		"SpikeSwapChain", g_State->window, WINDOW_WIDTH, WINDOW_HEIGHT, true, nullptr);
++	if (!g_State->swapChain)
++	{
++		debug_printf("SPIKE: CreateSwapChain failed\n");
++		return false;
++	}
++	return true;
++}
++
++// The real renderer. Called between MountMods (CTerrainTextureManager's
++// constructor needs art/terrains/ mounted to register its validators) and
++// `new CGame` (the map loader assigns terrain entries to tiles only if the
++// manager exists and its entries are loaded).
++bool InitEngineRenderer()
++{
++	// Conservative options for WebGL2, set before anything reads them:
++	// - materialmgr.quality < 4 switches the terrain materials to the
++	//   terrain_base.xml alternative (baseTex only; no normal/spec maps,
++	//   which were not packaged).
++	// - the rest keep optional passes out of the first CRenderer bring-up.
++	g_ConfigDB.SetValueString(CFG_SYSTEM, "materialmgr.quality", "3");
++	g_ConfigDB.SetValueBool(CFG_SYSTEM, "shadows", false);
++	g_ConfigDB.SetValueBool(CFG_SYSTEM, "postproc", false);
++	g_ConfigDB.SetValueBool(CFG_SYSTEM, "watereffects", false);
++	g_ConfigDB.SetValueBool(CFG_SYSTEM, "waterfancyeffects", false);
++	g_ConfigDB.SetValueBool(CFG_SYSTEM, "waterrealdepth", false);
++	g_ConfigDB.SetValueBool(CFG_SYSTEM, "waterreflection", false);
++	g_ConfigDB.SetValueBool(CFG_SYSTEM, "waterrefraction", false);
++	g_RenderingOptions.ReadConfigAndSetupHooks();
++
++	g_xres = WINDOW_WIDTH;
++	g_yres = WINDOW_HEIGHT;
++
++	new CRenderer(g_State->device.get());
++	debug_printf("SPIKE: CRenderer initialized (FreeType stubbed)\n");
++
++	LoadTerrainEntries();
++	return true;
++}
++
+ void ReplayStartGame(const std::string& attribsStr)
+ {
+ 	{
+@@ -175,7 +369,25 @@ void ReplayStartGame(const std::string& attribsStr)
+ 		MountMods(Paths(g_CmdLineArgs), g_Mods.GetEnabledMods());
+ 	}
+ 
++	// The renderer stack must exist before CGame: the map loader assigns
++	// CTerrainTextureEntry pointers to the terrain tiles only when
++	// CTerrainTextureManager is initialised (MapReader guards).
++	if (!g_State->noRender && !g_State->rendererFailed && !g_State->rendererReady)
++	{
++		if (InitBackendDevice() && InitEngineRenderer())
++			g_State->rendererReady = true;
++		else
++		{
++			g_State->rendererFailed = true;
++			debug_printf("SPIKE: renderer initialization FAILED; simulation continues headless\n");
++		}
++	}
++
+ 	g_Game = new CGame(false, SimulationDebugOptions{});
++	// LOS is rendered for the "currently displayed player"; watch the match
++	// from player 1's perspective (a display-only setting, not simulation
++	// state).
++	g_Game->SetViewedPlayerID(1);
+ 
+ 	ScriptRequest rq(g_Game->GetSimulation2()->GetScriptInterface());
+ 	JS::RootedValue attribs(rq.cx);
+@@ -186,6 +398,35 @@ void ReplayStartGame(const std::string& attribsStr)
+ 
+ 	g_State->gameStarted = true;
+ 	debug_printf("Game started; terrain is available\n");
++
++	if (g_State->rendererReady)
++	{
++		const bool alphamapsUsable = AlphamapsUsable();
++		if (!alphamapsUsable)
++			debug_printf("SPIKE: alphamaps missing/undecodable; terrain patch submission disabled\n");
++		g_State->scene = std::make_unique<LiteScene>(
++			g_State->device.get(), *g_Game->GetSimulation2(), alphamapsUsable);
++
++		// Fixed camera looking at the middle of the map from the south-west.
++		const CTerrain& terrain = g_Game->GetWorld()->GetTerrain();
++		const ssize_t verticesPerSide = terrain.GetVerticesPerSide();
++		const float worldSize = (verticesPerSide - 1) * TERRAIN_TILE_SIZE;
++		float minHeight = 1e9f, maxHeight = -1e9f;
++		for (ssize_t j = 0; j < verticesPerSide; j += 8)
++			for (ssize_t i = 0; i < verticesPerSide; i += 8)
++			{
++				CVector3D position;
++				terrain.CalcPosition(i, j, position);
++				minHeight = std::min(minHeight, position.Y);
++				maxHeight = std::max(maxHeight, position.Y);
++			}
++		const CVector3D focus(worldSize * 0.5f, (minHeight + maxHeight) * 0.5f, worldSize * 0.5f);
++		const CVector3D eye(worldSize * 0.15f, maxHeight + worldSize * 0.3f, worldSize * 0.15f);
++		const SViewPort viewPort = {0, 0, WINDOW_WIDTH, WINDOW_HEIGHT};
++		g_State->camera.SetViewPort(viewPort);
++		g_State->camera.LookAt(eye, focus, CVector3D(0.0f, 1.0f, 0.0f));
++		g_State->camera.SetPerspectiveProjection(2.0f, worldSize * 4.0f, DEGTORAD(45.0f));
++	}
+ }
+ 
+ // Consumes replay tokens until one simulation-relevant step ("start" or
+@@ -240,218 +481,50 @@ bool StepReplay()
+ 	return false;
+ }
+ 
+-bool InitRenderer()
++// One frame through the real pipeline. Mirrors the scene part of
++// CRenderer::RenderFrameImpl; the 2D part (GUI/console/logger) is skipped
++// deliberately -- those globals don't exist in this build.
++void RenderFrame()
+ {
+ 	using namespace Renderer::Backend;
+ 
+-	if (SDL_Init(SDL_INIT_VIDEO) != 0)
+-	{
+-		debug_printf("SPIKE: SDL_Init failed: %s\n", SDL_GetError());
+-		return false;
+-	}
+-
+-	// Request a GLES 3.0 context: Emscripten maps it to WebGL2.
+-	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
+-	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+-	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+-	SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+-	SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
+-
+-	g_State->window = SDL_CreateWindow("0 A.D. WASM renderer spike",
+-		SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
+-		WINDOW_WIDTH, WINDOW_HEIGHT, SDL_WINDOW_OPENGL);
+-	if (!g_State->window)
+-	{
+-		debug_printf("SPIKE: SDL_CreateWindow failed: %s\n", SDL_GetError());
+-		return false;
+-	}
+-
+-	// The GL device needs the config database (framebuffer invalidation
+-	// option) and the shader XML validator that ShaderManager would
+-	// normally have registered.
+-	if (!CConfigDB::IsInitialised())
+-		CConfigDB::Initialise();
+-	if (!g_Xeromyces.AddValidator(g_VFS, "shader", "shaders/program.rng"))
+-		debug_printf("SPIKE: could not register shader RelaxNG schema\n");
+-
+-	g_State->device = GL::CDevice::Create(g_State->window);
+-	if (!g_State->device)
+-	{
+-		debug_printf("SPIKE: GL::CDevice::Create failed\n");
+-		return false;
+-	}
+-	debug_printf("SPIKE: GL device created: %s | %s\n",
+-		g_State->device->GetName().c_str(), g_State->device->GetVersion().c_str());
+-
+-	g_State->swapChain = g_State->device->CreateSwapChain(
+-		"SpikeSwapChain", g_State->window, WINDOW_WIDTH, WINDOW_HEIGHT, true, nullptr);
+-	if (!g_State->swapChain)
+-	{
+-		debug_printf("SPIKE: CreateSwapChain failed\n");
+-		return false;
+-	}
+-
+-	g_State->commandContext = g_State->device->CreateCommandContext();
+-
+-	// Stock minimal textured shader (mods/mod), GLSL 1.10 rewritten to
+-	// GLSL ES 1.00 by the backend's CONFIG2_GLES path.
+-	CShaderDefines defines;
+-	defines.Add(CStrIntern("DEBUG_TEXTURED"), CStrIntern("1"));
+-	g_State->shader = g_State->device->CreateShaderProgram("glsl/debug_overlay", defines);
+-	if (!g_State->shader)
+-	{
+-		debug_printf("SPIKE: shader compilation/link FAILED (glsl/debug_overlay)\n");
+-		return false;
+-	}
+-	debug_printf("SPIKE: shader compiled and linked OK\n");
+-
+-	SGraphicsPipelineStateDesc pipelineStateDesc = MakeDefaultGraphicsPipelineStateDesc();
+-	pipelineStateDesc.shaderProgram = g_State->shader.get();
+-	pipelineStateDesc.depthStencilState.depthTestEnabled = true;
+-	pipelineStateDesc.rasterizationState.cullMode = CullMode::NONE;
+-	g_State->pipelineState = g_State->device->CreateGraphicsPipelineState(pipelineStateDesc);
+-
+-	// One interleaved stream of positions; the uv0 stream aliases the
+-	// positions (debug_overlay samples with a_uv0.xz, i.e. world XZ).
+-	const SVertexAttributeFormat attributes[] = {
+-		{VertexAttributeStream::POSITION, Format::R32G32B32_SFLOAT,
+-			0, sizeof(float) * 3, VertexAttributeRate::PER_VERTEX, 0},
+-		{VertexAttributeStream::UV0, Format::R32G32B32_SFLOAT,
+-			0, sizeof(float) * 3, VertexAttributeRate::PER_VERTEX, 0},
+-	};
+-	g_State->vertexInputLayout = g_State->device->CreateVertexInputLayout(attributes);
+-
+-	// Terrain mesh from the generated random map. Indices are 16-bit
+-	// (the GL backend draws with GL_UNSIGNED_SHORT), so decimate the
+-	// grid until it fits.
+-	const CTerrain& terrain = g_Game->GetWorld()->GetTerrain();
+-	const ssize_t verticesPerSide = terrain.GetVerticesPerSide();
+-	ssize_t step = 1;
+-	while (((verticesPerSide - 1) / step + 1) * ((verticesPerSide - 1) / step + 1) > 65535)
+-		++step;
+-	const ssize_t gridSize = (verticesPerSide - 1) / step + 1;
+-	debug_printf("SPIKE: terrain %zdx%zd vertices, mesh grid %zdx%zd (step %zd)\n",
+-		verticesPerSide, verticesPerSide, gridSize, gridSize, step);
+-
+-	std::vector<float> vertices;
+-	vertices.reserve(gridSize * gridSize * 3);
+-	float minHeight = 1e9f, maxHeight = -1e9f;
+-	for (ssize_t j = 0; j < gridSize; ++j)
+-		for (ssize_t i = 0; i < gridSize; ++i)
+-		{
+-			CVector3D position;
+-			terrain.CalcPosition(i * step, j * step, position);
+-			vertices.push_back(position.X);
+-			vertices.push_back(position.Y);
+-			vertices.push_back(position.Z);
+-			minHeight = std::min(minHeight, position.Y);
+-			maxHeight = std::max(maxHeight, position.Y);
+-		}
++	if (!g_State->swapChain->AcquireNextBackbuffer())
++		return;
+ 
+-	std::vector<u16> indices;
+-	indices.reserve((gridSize - 1) * (gridSize - 1) * 6);
+-	for (ssize_t j = 0; j + 1 < gridSize; ++j)
+-		for (ssize_t i = 0; i + 1 < gridSize; ++i)
+-		{
+-			const u16 i00 = j * gridSize + i;
+-			const u16 i10 = i00 + 1;
+-			const u16 i01 = i00 + gridSize;
+-			const u16 i11 = i01 + 1;
+-			indices.push_back(i00); indices.push_back(i01); indices.push_back(i10);
+-			indices.push_back(i10); indices.push_back(i01); indices.push_back(i11);
+-		}
+-	g_State->indexCount = indices.size();
+-
+-	g_State->vertexBuffer = g_State->device->CreateBuffer("SpikeTerrainVB",
+-		IBuffer::Type::VERTEX, vertices.size() * sizeof(float), 0);
+-	g_State->indexBuffer = g_State->device->CreateBuffer("SpikeTerrainIB",
+-		IBuffer::Type::INDEX, indices.size() * sizeof(u16), 0);
+-	g_State->commandContext->UploadBuffer(g_State->vertexBuffer.get(),
+-		vertices.data(), vertices.size() * sizeof(float));
+-	g_State->commandContext->UploadBuffer(g_State->indexBuffer.get(),
+-		indices.data(), indices.size() * sizeof(u16));
+-
+-	// Procedural 8x8 checkerboard, repeated across the map.
+-	constexpr uint32_t texSize = 8;
+-	std::vector<u8> pixels(texSize * texSize * 4);
+-	for (uint32_t y = 0; y < texSize; ++y)
+-		for (uint32_t x = 0; x < texSize; ++x)
+-		{
+-			u8* p = &pixels[(y * texSize + x) * 4];
+-			const bool dark = ((x ^ y) & 1) != 0;
+-			p[0] = dark ? 32 : 96;
+-			p[1] = dark ? 96 : 192;
+-			p[2] = dark ? 32 : 96;
+-			p[3] = 255;
+-		}
+-	g_State->checkerTexture = g_State->device->CreateTexture2D("SpikeChecker",
+-		Renderer::Backend::ITexture::Usage::TRANSFER_DST | Renderer::Backend::ITexture::Usage::SAMPLED,
+-		Format::R8G8B8A8_UNORM, texSize, texSize,
+-		Sampler::MakeDefaultSampler(Sampler::Filter::NEAREST, Sampler::AddressMode::REPEAT));
+-	g_State->commandContext->UploadTexture(g_State->checkerTexture.get(),
+-		Format::R8G8B8A8_UNORM, pixels.data(), pixels.size());
+-
+-	g_State->commandContext->Flush();
+-
+-	// Fixed camera looking at the middle of the map from the south-west.
+-	const float worldSize = (verticesPerSide - 1) * TERRAIN_TILE_SIZE;
+-	const float midHeight = (minHeight + maxHeight) * 0.5f;
+-	const CVector3D focus(worldSize * 0.5f, midHeight, worldSize * 0.5f);
+-	const CVector3D eye(worldSize * 0.1f, maxHeight + worldSize * 0.35f, worldSize * 0.1f);
+-	CCamera camera;
+-	const SViewPort viewPort = {0, 0, WINDOW_WIDTH, WINDOW_HEIGHT};
+-	camera.SetViewPort(viewPort);
+-	camera.LookAt(eye, focus, CVector3D(0.0f, 1.0f, 0.0f));
+-	camera.SetPerspectiveProjection(2.0f, worldSize * 4.0f, DEGTORAD(45.0f));
+-	g_State->viewProjection = camera.GetViewProjection();
++	IDeviceCommandContext* dcc = g_Renderer.GetDeviceCommandContext();
++	CSceneRenderer& sceneRenderer = g_Renderer.GetSceneRenderer();
+ 
+-	debug_printf("SPIKE: renderer initialized (%u indices)\n", g_State->indexCount);
+-	return true;
+-}
++	sceneRenderer.SetSceneCamera(g_State->camera, g_State->camera);
++	sceneRenderer.SetSimulation(g_Game->GetSimulation2());
+ 
+-void RenderFrame()
+-{
+-	using namespace Renderer::Backend;
++	g_TexMan.UploadResourcesIfNeeded(dcc); // composite alphamap
++	g_Renderer.GetTextureManager().MakeProgress();
++	g_Renderer.GetTextureManager().MakeUploadProgress(dcc);
+ 
+-	if (!g_State->swapChain->AcquireNextBackbuffer())
+-		return;
++	g_Renderer.BeginFrame(); // reloads shaders when dirty
++	sceneRenderer.PrepareScene(dcc, *g_State->scene);
+ 
+ 	IFramebuffer* backbuffer = g_State->swapChain->GetCurrentBackbuffer(
+ 		AttachmentLoadOp::CLEAR, AttachmentStoreOp::STORE,
+ 		AttachmentLoadOp::CLEAR, AttachmentStoreOp::DONT_CARE);
+-
+-	IDeviceCommandContext* context = g_State->commandContext.get();
+-	context->BeginFramebufferPass(backbuffer);
++	dcc->BeginFramebufferPass(backbuffer);
+ 	const IDeviceCommandContext::Rect viewport = {0, 0, WINDOW_WIDTH, WINDOW_HEIGHT};
+-	context->SetViewports(1, &viewport);
+-	context->SetGraphicsPipelineState(g_State->pipelineState.get());
+-	context->BeginPass();
+-	context->SetVertexInputLayout(g_State->vertexInputLayout.get());
+-	context->SetVertexBuffer(0, g_State->vertexBuffer.get(), 0);
+-	context->SetIndexBuffer(g_State->indexBuffer.get());
+-	context->SetTexture(
+-		g_State->shader->GetBindingSlot(CStrIntern("baseTex")), g_State->checkerTexture.get());
+-	context->SetUniform(
+-		g_State->shader->GetBindingSlot(CStrIntern("transform")),
+-		g_State->viewProjection.AsFloatArray());
+-	context->SetUniform(
+-		g_State->shader->GetBindingSlot(CStrIntern("textureTransform")),
+-		1.0f / 32.0f, 1.0f / 32.0f);
+-	context->DrawIndexed(0, g_State->indexCount, 0);
+-	context->EndPass();
+-	context->EndFramebufferPass();
+-	context->Flush();
++	dcc->SetViewports(1, &viewport);
++	sceneRenderer.RenderScene(dcc);
++	dcc->EndFramebufferPass();
++
++	g_Renderer.EndFrame();
++	dcc->Flush();
+ 	g_State->swapChain->Present();
+ 
+ 	if (++g_State->framesRendered == 1)
+-		debug_printf("SPIKE: first frame presented\n");
++		debug_printf("SPIKE: first CRenderer frame presented\n");
+ }
+ 
+ void MainLoopIteration()
+ {
+ 	if (!g_State->replayDone)
+ 	{
+-		const bool justStarted = !g_State->gameStarted;
+ 		if (!StepReplay())
+ 		{
+ 			g_State->replayDone = true;
+@@ -468,20 +541,9 @@ void MainLoopIteration()
+ 				emscripten_force_exit(exitCode);
+ 			}
+ 		}
+-		if (justStarted && g_State->gameStarted && !g_State->noRender &&
+-			!g_State->rendererReady && !g_State->rendererFailed)
+-		{
+-			if (InitRenderer())
+-				g_State->rendererReady = true;
+-			else
+-			{
+-				g_State->rendererFailed = true;
+-				debug_printf("SPIKE: renderer initialization FAILED; simulation continues headless\n");
+-			}
+-		}
+ 	}
+ 
+-	if (g_State->rendererReady)
++	if (g_State->rendererReady && g_State->gameStarted && g_State->scene)
+ 		RenderFrame();
+ }
+ 

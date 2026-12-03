@@ -1,0 +1,64 @@
+From ae3cb42b0ad3c455c741d108d5e90d1fbe531a1f Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 5 Sep 2026 17:10:10 -0400
+Subject: [PATCH 82/92] Name the CCacheLoader dead ends for the observed
+ closure
+
+CCacheLoader returning an error means it found neither an archive cache nor a
+source file, so the caller gives up: TextureManager hands out the error texture
+-- the magenta one -- and Xeromyces fails to open the page. Those two lines are
+the exact point where a browser build stops showing the game and starts showing
+a placeholder.
+
+Both already log the path. Filing it with the observed-closure probe as well is
+what turns "one error line among hundreds" into an entry in an inventory that
+can be counted, classified and, eventually, required to be empty.
+---
+ source/graphics/TextureManager.cpp | 8 ++++++++
+ source/ps/XML/Xeromyces.cpp        | 7 +++++++
+ 2 files changed, 15 insertions(+)
+
+diff --git a/source/graphics/TextureManager.cpp b/source/graphics/TextureManager.cpp
+index f3afdd1ae1..956421f7e3 100644
+--- a/source/graphics/TextureManager.cpp
++++ b/source/graphics/TextureManager.cpp
+@@ -24,6 +24,7 @@
+ #include "graphics/TextureConverter.h"
+ #include "lib/bits.h"
+ #include "lib/debug.h"
++#include "lib/file/vfs/vfs.h"
+ #include "lib/hash.h"
+ #include "lib/path.h"
+ #include "lib/status.h"
+@@ -639,6 +640,13 @@ public:
+ 			// No source file or archive cache was found, so we can't load the
+ 			// real texture at all - return the error texture instead
+ 			LOGERROR("CCacheLoader failed to find archived or source file for: \"%s\"", texture->m_Properties.m_Path.string8());
++#if OS_EMSCRIPTEN
++			// This is the exact line where a panel, a portrait or an emblem
++			// turns magenta in the browser. Name it for the observed-closure
++			// inventory: the subset served over HTTP is measured, and what it
++			// missed should be measured too.
++			vfs_ReportMissing("cache", texture->m_Properties.m_Path);
++#endif
+ 			texture->ResetBackendTexture(
+ 				nullptr, m_ErrorTexture.GetTexture()->GetBackendTexture());
+ 			return true;
+diff --git a/source/ps/XML/Xeromyces.cpp b/source/ps/XML/Xeromyces.cpp
+index e298106f42..154ea3f458 100644
+--- a/source/ps/XML/Xeromyces.cpp
++++ b/source/ps/XML/Xeromyces.cpp
+@@ -141,6 +141,13 @@ PSRETURN CXeromyces::Load(const PIVFS& vfs, const VfsPath& filename, const std::
+ 		// No source file or archive cache was found, so we can't load the
+ 		// XML file at all
+ 		LOGERROR("CCacheLoader failed to find archived or source file for: \"%s\"", filename.string8());
++#if OS_EMSCRIPTEN
++		// The browser build serves a measured subset of the game data, so this
++		// is where a hole in that subset stops being a guess: name it for the
++		// observed-closure inventory instead of leaving one more error line to
++		// be found by eye.
++		vfs_ReportMissing("cache", filename);
++#endif
+ 		return PSRETURN_Xeromyces_XMLOpenFailed;
+ 	}
+ 

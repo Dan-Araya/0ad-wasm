@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<!--
+  0 A.D. WASM — Spike 20, fase A: manifiesto de accesos a archivos.
+
+  Copia de `index.html` con un hook sobre el FS de Emscripten instalado en
+  `preRun`. No toca el motor: envuelve `FS.open` / `FS.read` / `FS.readdir` /
+  `FS.stat` y deja el resultado en `window.__fsTrace`, que el driver CDP lee.
+
+  El VFS del motor (`lib/file/vfs/`) tiene su propio trace (`ITrace`), pero
+  `VFS()` se construye siempre con `CreateDummyTrace` (`vfs.cpp:59`) y `IVFS`
+  no expone ningún setter, así que activarlo exigiría un parche en la serie.
+  Este hook mide lo mismo un nivel más abajo — y además ve las rutas *reales*,
+  que son las que tendría que servir un servidor de assets.
+
+  Servir por HTTP, p. ej.:
+      cd build-premake-wasm/visual/bin && python3 -m http.server 8095
+  y abrir http://127.0.0.1:8095/index-trace.html
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>0 A.D. WASM — spike 20: trace de assets</title>
+<style>
+  body { background: #111; color: #ccc; font-family: monospace; margin: 0; }
+  /* outline, no border: el port SDL de Emscripten resuelve SDL_GetWindowSize
+     por offsetWidth/offsetHeight, que incluyen el borde. Con border:1px el
+     motor arrancaba a 1026x770 (CVideoMode fija g_xres/g_yres desde ahí). */
+  #canvas { display: block; margin: 8px auto; outline: 1px solid #444;
+            background: black; width: 1024px; height: 768px; }
+  #status { padding: 4px 12px; color: #8c8; }
+  #log { height: 220px; overflow-y: scroll; white-space: pre; padding: 4px 12px;
+         font-size: 11px; color: #999; border-top: 1px solid #333; }
+</style>
+</head>
+<body>
+<div id="status">cargando…</div>
+<canvas id="canvas" width="1024" height="768" oncontextmenu="event.preventDefault()"></canvas>
+<div id="log"></div>
+<script>
+  const logDiv = document.getElementById('log');
+  const statusDiv = document.getElementById('status');
+
+  // ---- Recolector -------------------------------------------------------
+  // Se define antes que Module para que el hook de preRun y el print del
+  // motor escriban en la misma secuencia y las marcas queden ordenadas.
+  const T0 = performance.now();
+  const trace = {
+    events: [],        // secuencia de opens y de marcas de log
+    files: new Map(),  // ruta -> { size, opens, bytesRead }
+    dirs: new Map(),   // ruta -> nº de readdir
+    stats: 0,          // nº total de FS.stat (agregado: son decenas de miles)
+    seq: 0,
+    truncatedLog: false,
+    mark(text) {
+      // El log del motor segmenta las fases mejor que cualquier reloj: la
+      // línea que anuncia el menú o el turno N deja una marca en la misma
+      // secuencia que los opens.
+      if (this.events.length > 400000) return;
+      if (this.marks++ > 4000) { this.truncatedLog = true; return; }
+      this.events.push({ seq: this.seq++, t: +(performance.now() - T0).toFixed(1),
+                         op: 'mark', path: text });
+    },
+    marks: 0,
+    dump() {
+      return {
+        t0: T0,
+        events: this.events,
+        // El tamaño se resuelve siempre aquí, nunca en el open: el nodo del
+        // --preload-file ya existe cuando se abre para escribirlo, pero
+        // todavía mide 0 bytes, así que el stat del open miente.
+        files: [...this.files.entries()].map(([path, v]) => {
+          let size = -1;
+          try { size = FS.stat(path).size; } catch (e) { size = v.size; }
+          return { path, ...v, size };
+        }),
+        dirs: [...this.dirs.entries()].map(([path, n]) => ({ path, readdirs: n })),
+        stats: this.stats,
+        truncatedLog: this.truncatedLog,
+      };
+    },
+  };
+  window.__fsTrace = trace;
+
+  function append(text) {
+    // Mirror to the browser console: headless captures (--enable-logging=stderr)
+    // keep receiving engine prints even if the main thread later blocks
+    // inside a GL call and the DOM becomes unreadable (GUI spike, problema 2).
+    console.log(text);
+    trace.mark(text);
+    logDiv.textContent += text + '\n';
+    logDiv.scrollTop = logDiv.scrollHeight;
+    if (/^(Turn|Replay complete|SPIKE:|Game started)/.test(text))
+      statusDiv.textContent = text;
+  }
+
+  var Module = {
+    canvas: document.getElementById('canvas'),
+    arguments: [],
+    print: append,
+    printErr: append,
+    onRuntimeInitialized: () => { statusDiv.textContent = 'runtime inicializado; trazando…'; },
+    // Corre antes que el preRun de persistent_storage.js (que hace
+    // `Module["preRun"] ??= []` y luego push), así que el hook ya está
+    // puesto cuando IDBFS restaura y cuando arranca main().
+    preRun: [function installFsTrace() {
+      const origOpen = FS.open;
+      FS.open = function(path, flags, mode) {
+        const stream = origOpen.apply(FS, arguments);
+        try {
+          const p = (stream && stream.path) || String(path);
+          // Distinguir lectura de escritura es esencial: el --preload-file
+          // crea sus ~3700 archivos con FS.open en modo 'w', y contarlos
+          // como accesos falsearía el manifiesto entero.
+          let f = flags;
+          if (typeof f === 'string') f = FS.modeStringToFlags(f);
+          const escritura = ((f | 0) & 3) !== 0;
+          let rec = trace.files.get(p);
+          if (!rec) {
+            let size = -1;
+            try { size = FS.stat(p).size; } catch (e) { /* recién creado */ }
+            rec = { size, opens: 0, writes: 0, bytesRead: 0 };
+            trace.files.set(p, rec);
+          }
+          escritura ? rec.writes++ : rec.opens++;
+          if (trace.events.length <= 400000)
+            trace.events.push({ seq: trace.seq++,
+                                t: +(performance.now() - T0).toFixed(1),
+                                op: escritura ? 'openw' : 'open', path: p });
+        } catch (e) { /* nunca romper el arranque por el instrumento */ }
+        return stream;
+      };
+
+      const origRead = FS.read;
+      FS.read = function(stream, buffer, offset, length, position) {
+        const n = origRead.apply(FS, arguments);
+        try {
+          // bytesRead frente a size responde la pregunta de los Range
+          // requests: si el motor lee el archivo entero o solo su cabecera.
+          const rec = trace.files.get(stream && stream.path);
+          if (rec) rec.bytesRead += n;
+        } catch (e) { /* idem */ }
+        return n;
+      };
+
+      const origReaddir = FS.readdir;
+      FS.readdir = function(path) {
+        try { trace.dirs.set(String(path), (trace.dirs.get(String(path)) || 0) + 1); }
+        catch (e) { /* idem */ }
+        return origReaddir.apply(FS, arguments);
+      };
+
+      // stat solo agregado: el poblado del VFS hace decenas de miles y
+      // guardarlos uno a uno no aporta nada al manifiesto.
+      const origStat = FS.stat;
+      FS.stat = function(path, dontFollow) { trace.stats++; return origStat.apply(FS, arguments); };
+
+      trace.mark('SPIKE20: hook FS instalado');
+    }],
+  };
+  // Permite fijar argumentos desde drivers de navegador sin generar una copia
+  // distinta del arnés: index-trace.html?arg=-locale%3Den_US&arg=-l10n-probe.
+  Module.arguments.push(...new URLSearchParams(location.search).getAll('arg'));
+</script>
+<script src="pyrogenesis.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+From ba9c0d3d0a7e83b2877497acc7a53323927f2186 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sun, 6 Sep 2026 23:10:23 -0300
+Subject: [PATCH 90/92] Document the spike 29 patches in BUILD_WASM.md
+
+---
+ BUILD_WASM.md | 22 ++++++++++++++++++++++
+ 1 file changed, 22 insertions(+)
+
+diff --git a/BUILD_WASM.md b/BUILD_WASM.md
+index f234169809..f33c5b6103 100644
+--- a/BUILD_WASM.md
++++ b/BUILD_WASM.md
+@@ -356,6 +356,28 @@ este doc): ver
+   el replay headless conserva su salida byte a byte. Ver
+   `../spikes/27-arte-de-escena/GUIA_REPRODUCIBILIDAD.md`.
+ 
++- **Spike 29, retirar las excepciones del target (2026-09-06):** el build
++  Emscripten arrastraba tres excepciones deliberadas frente a cualquier otro
++  build de release, cada una con su comentario explicando por qué, y las tres se
++  retiran aquí con el mismo argumento: **el binario nativo que produce los
++  goldens nunca las tuvo**. (1) `ogl_WarnIfError()` se vacía bajo
++  `OS_EMSCRIPTEN` además de bajo `NDEBUG` (`lib/ogl.h`): en WebGL cada
++  `glGetError` sincroniza con el proceso GPU y cuesta 70-85 µs, y el motor emite
++  uno tras casi cada operación GL —el 45 % de las llamadas del frame—. No toca
++  ningún `assert`, así que no puede mover un hash, y por eso va primero. (2)
++  `premake5.lua` deja de excluir a Emscripten de `NDEBUG`/`CONFIG_FINAL`: que el
++  WASM sin `NDEBUG` reprodujera byte a byte hashes generados por un nativo *con*
++  `NDEBUG` ya era la prueba de que no llegan al camino determinista. (3)
++  `--minimal-flags` se llevaba por delante `optimize "Speed"`, de modo que todo
++  el motor se compilaba sin `-O`; el build Emscripten vuelve a `-O3`, que es lo
++  que usa el nativo de referencia. Y (4), de propina, el buffer de staging de
++  `gl/DeviceCommandContext.cpp` se reutiliza entre subidas en vez de pedir
++  memoria en cada una. Los cuatro replays golden siguen verdes tras cada paso
++  —incluido `-O3`, que es el resultado informativo: no hay comportamiento
++  indefinido en el camino determinista—. En el navegador: menú 14,2 → 60,0 fps,
++  configuración 5,3 → 60,0 y sesión 2,7 → 55,8. Ver
++  `../spikes/SPIKE_PALANCA_FRAME.md`.
++
+ ## Cómo construir
+ 
+ La orquestación del build vive en el repo wrapper (`0ad-wasm/`), no en este

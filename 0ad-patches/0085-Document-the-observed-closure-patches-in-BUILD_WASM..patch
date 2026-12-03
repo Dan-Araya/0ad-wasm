@@ -1,0 +1,44 @@
+From 800020a012fb3d55a575953581c46596d49fd82c Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 5 Sep 2026 17:11:47 -0400
+Subject: [PATCH 85/92] Document the observed-closure patches in BUILD_WASM.md
+
+---
+ BUILD_WASM.md | 24 ++++++++++++++++++++++++
+ 1 file changed, 24 insertions(+)
+
+diff --git a/BUILD_WASM.md b/BUILD_WASM.md
+index 51653ae9e4..f234169809 100644
+--- a/BUILD_WASM.md
++++ b/BUILD_WASM.md
+@@ -332,6 +332,30 @@ este doc): ver
+   partida jugable en la misma sesión del navegador. Ver
+   `../spikes/SPIKE_CIERRE_PARTIDA.md`.
+ 
++- **Spike 27, el cierre observado (2026-09-05):** hasta aquí, cada subconjunto
++  de assets servido por HTTP se calculaba recorriendo declaraciones —`<include>`
++  de XML, referencias de actores, imports de scripts—, y un cierre declarado
++  sólo ve lo que se declara: no ve un directorio que el JS lee por nombre
++  (spike 25) ni una página que `Engine.OpenChildPage` abre con una cadena
++  (spike 26). Las dos veces el único síntoma fue una línea de `CCacheLoader`
++  perdida entre cientos. El VFS, en cambio, sabe exactamente qué no encontró.
++  La sonda lo registra: cada fallo se apunta una vez, etiquetado con la escena
++  que había en pantalla, distinguiendo un `LoadFile` fallido (siempre un agujero
++  real) de un `GetFileInfo` fallido (casi siempre nada: toda textura pregunta si
++  tiene caché suelta). `TextureManager` y `Xeromyces` apuntan además el punto
++  exacto en que `CCacheLoader` se queda sin fuente y sin caché, que es donde la
++  textura de reemplazo sustituye a la real. La escena la nombra la GUI por
++  partida doble: el cargador de páginas la fija antes de cargar nada —una página
++  pide su arte dentro de esa llamada, así que un sondeo por frame archivaría un
++  panel entero bajo la página anterior— y un sondeo por frame se entera de que
++  una página hija se cerró, que es lo que el cargador no puede ver.
++  `-asset-probe` enciende todo eso antes de `InitVfs` y `WasmDumpMissingAssets`
++  devuelve el inventario en JSON, con las rutas que **siguen** ausentes: los
++  grupos llegan por HTTP con el juego ya corriendo, así que un primer intento
++  fallido dice «todavía no» tan a menudo como «no servido». Apagada por defecto:
++  el replay headless conserva su salida byte a byte. Ver
++  `../spikes/27-arte-de-escena/GUIA_REPRODUCIBILIDAD.md`.
++
+ ## Cómo construir
+ 
+ La orquestación del build vive en el repo wrapper (`0ad-wasm/`), no en este

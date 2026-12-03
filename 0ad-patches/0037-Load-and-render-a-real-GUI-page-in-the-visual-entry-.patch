@@ -1,0 +1,207 @@
+From 9d5c39e5d348adc22070b79212cfc5b838f8abbc Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Tue, 21 Jul 2026 01:02:31 -0400
+Subject: [PATCH 37/92] Load and render a real GUI page in the visual entry
+ point
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+After renderer init the entry point now hosts the GUI the way main.cpp
+does: a caller-owned "gui" ScriptInterface on the shared
+ScriptContext, g_GUI = new CGUIManager, and
+SwitchPage(page_msgbox.xml) of the base mod with initData built via
+Script::ParseJSON (passing buttonCaptions keeps msgbox.js off the
+translate path). Per frame: TickObjects() (promise jobs; the page never
+closes without input) and g_GUI->Draw(canvas) inside the backbuffer
+pass. fonts.sans.bold is set for the dialog's bold text.
+
+The GUI draw comes before the spike's own overlay text, each
+CTextRenderer in its own scope: every CTextRenderer opens a
+ScopedLinearAllocator over CRenderer's single frame allocator, which
+asserts the allocator is empty — only one may live at a time (GUI text
+creates its own internally).
+
+Two bisection flags mirror -norender: -nogui (no page at all) and
+-noguidraw (load and tick but skip the draw), which split "hang in the
+first GUI draw" from "hang in tick" and from "broken GL environment"
+when debugging headless captures.
+---
+ source/main_wasm_visual.cpp | 97 +++++++++++++++++++++++++++++++++----
+ 1 file changed, 87 insertions(+), 10 deletions(-)
+
+diff --git a/source/main_wasm_visual.cpp b/source/main_wasm_visual.cpp
+index bc3396facb..2f83bd225e 100644
+--- a/source/main_wasm_visual.cpp
++++ b/source/main_wasm_visual.cpp
+@@ -26,7 +26,11 @@
+ // FreeType stubs (lib/sysdep/os/emscripten/efreetype.cpp) with the real
+ // Emscripten FreeType port (-sUSE_FREETYPE=1) and draws a string through
+ // the real font pipeline (CFontManager/CFont atlas -> CTextRenderer ->
+-// CCanvas2D canvas2d shader) over the terrain.
++// CCanvas2D canvas2d shader) over the terrain. The GUI iteration finally
++// instantiates CGUIManager (stubbed out since the start of the port) and
++// opens a real page: page_msgbox.xml of the base mod, XML parsed and
++// RelaxNG-validated, JS init() run on SpiderMonkey in the page's own realm,
++// drawn through GUIRenderer/CCanvas2D on top of the scene.
+ //
+ // The simulation stays byte-identical to the headless golden runs: CGame
+ // never gets a CGameView here (see the OS_EMSCRIPTEN guard in ps/Game.cpp),
+@@ -55,6 +59,7 @@
+ #include "graphics/TerritoryTexture.h"
+ #include "graphics/TextRenderer.h"
+ #include "graphics/TextureManager.h"
++#include "gui/GUIManager.h"
+ #include "lib/debug.h"
+ #include "lib/external_libraries/libsdl.h"
+ #include "lib/file/file_system.h"
+@@ -174,10 +179,20 @@ struct VisualState
+ 	// Used to verify simulation determinism in Node, where no browser
+ 	// screen/canvas exists.
+ 	bool noRender = false;
++	// -nogui: renderer without the GUI page — bisects "the GUI hangs or
++	// breaks" from "the GL environment is broken" when debugging captures.
++	bool noGui = false;
++	// -noguidraw: load and tick the GUI page but skip g_GUI->Draw().
++	// Bisects "hang in the first GUI draw (GL: texture upload/scissor)"
++	// from "hang in TickObjects (wasm: GC/promise jobs)".
++	bool noGuiDraw = false;
+ 
+ 	// Renderer.
+ 	bool rendererReady = false;
+ 	bool rendererFailed = false;
++	// GUI. The manager requires a caller-owned ScriptInterface that
++	// outlives it (mirrors guiScriptInterface in main.cpp).
++	std::unique_ptr<ScriptInterface> guiScriptInterface;
+ 	SDL_Window* window = nullptr;
+ 	std::unique_ptr<Renderer::Backend::IDevice> device;
+ 	std::unique_ptr<Renderer::Backend::ISwapChain> swapChain;
+@@ -353,6 +368,11 @@ bool InitEngineRenderer()
+ 	// fallback probed by CFontManager::LoadFont.
+ 	g_ConfigDB.SetValueString(CFG_COMMAND, "fonts.default", "LinBiolinum_Rah.ttf");
+ 	g_ConfigDB.SetValueString(CFG_COMMAND, "fonts.sans.regular", "LinBiolinum_Rah.ttf");
++	// The msgbox styles use sans-bold-stroke-14 (label and button
++	// captions): bold resolves through fonts.sans.bold (native primary,
++	// already in the font overlay); stroke is a rasterization parameter,
++	// not a separate file.
++	g_ConfigDB.SetValueString(CFG_COMMAND, "fonts.sans.bold", "LinBiolinum_RBah.ttf");
+ 
+ 	g_xres = WINDOW_WIDTH;
+ 	g_yres = WINDOW_HEIGHT;
+@@ -364,6 +384,34 @@ bool InitEngineRenderer()
+ 	return true;
+ }
+ 
++// GUI spike: instantiate the real CGUIManager and open one real page.
++// Mirrors main.cpp + InitGraphics: the manager gets a caller-owned "gui"
++// ScriptInterface on the shared script context; each page then creates its
++// own realm on top of it. page_msgbox.xml of the base mod `mod` is
++// self-contained (no public-mod includes) and its init() receives
++// everything through initData; passing buttonCaptions avoids the
++// translate("OK") fallback, so L10n stays uninstantiated (icu calls would
++// be undefined imports). Requires mods mounted (VFS pages + RelaxNG
++// schemas) and the renderer alive (texture creation at first draw).
++void InitGuiPage()
++{
++	g_State->guiScriptInterface =
++		std::make_unique<ScriptInterface>("Engine", "gui", *g_ScriptContext);
++	g_GUI = new CGUIManager{*g_ScriptContext, *g_State->guiScriptInterface};
++
++	ScriptRequest rq(*g_State->guiScriptInterface);
++	JS::RootedValue initData(rq.cx);
++	ENSURE(Script::ParseJSON(rq,
++		"{\"title\":\"0 A.D. WASM\","
++		"\"message\":\"Real GUI page: XML parsed and validated, JS init() on "
++		"SpiderMonkey, rendered by GUIRenderer/CCanvas2D on WebGL2.\","
++		"\"width\":420,\"height\":200,\"buttonCaptions\":[\"OK\"]}",
++		&initData));
++	g_GUI->SwitchPage(L"page_msgbox.xml", g_State->guiScriptInterface.get(), initData);
++	debug_printf("SPIKE: GUI page loaded (%zu page(s) on the stack)\n",
++		g_GUI->GetPageCount());
++}
++
+ void ReplayStartGame(const std::string& attribsStr)
+ {
+ 	{
+@@ -440,6 +488,9 @@ void ReplayStartGame(const std::string& attribsStr)
+ 		g_State->camera.SetViewPort(viewPort);
+ 		g_State->camera.LookAt(eye, focus, CVector3D(0.0f, 1.0f, 0.0f));
+ 		g_State->camera.SetPerspectiveProjection(2.0f, worldSize * 4.0f, DEGTORAD(45.0f));
++
++		if (!g_State->noGui)
++			InitGuiPage();
+ 	}
+ }
+ 
+@@ -496,8 +547,9 @@ bool StepReplay()
+ }
+ 
+ // One frame through the real pipeline. Mirrors the scene part of
+-// CRenderer::RenderFrameImpl; the 2D part (GUI/console/logger) is skipped
+-// deliberately -- those globals don't exist in this build.
++// CRenderer::RenderFrameImpl plus the GUI draw of RenderFrame2D; console
++// and logger overlays are skipped deliberately -- those globals don't
++// exist in this build (RenderFrame2D itself would also read g_VideoMode).
+ void RenderFrame()
+ {
+ 	using namespace Renderer::Backend;
+@@ -533,13 +585,30 @@ void RenderFrame()
+ 	// over the terrain).
+ 	{
+ 		CCanvas2D canvas(WINDOW_WIDTH, WINDOW_HEIGHT, 1.0f, dcc);
+-		CTextRenderer textRenderer;
+-		textRenderer.SetCurrentFont(CStrIntern("sans-24"), CStrIntern{});
+-		textRenderer.SetCurrentColor(CColor(1.0f, 1.0f, 1.0f, 1.0f));
+-		textRenderer.Put(20.0f, 30.0f, "0 A.D. WASM - real text via FreeType");
+-		textRenderer.PrintfAt(20.0f, 60.0f, L"turn %u - hashes ok %d",
+-			g_State->turn, g_State->hashesOk);
+-		canvas.DrawText(textRenderer);
++
++		// GUI spike: draw the page stack (fade, dialog sprites, captions)
++		// over the scene through the same canvas — the canvas2d path the
++		// text spike proved, plus GUIRenderer sprite batches (DXT5 UI
++		// textures) and ScopedScissor clipping. Drawn before the spike's
++		// own overlay text and NOT alongside a live CTextRenderer: each
++		// CTextRenderer opens a ScopedLinearAllocator over CRenderer's
++		// frame allocator, which asserts the allocator is empty — only one
++		// may exist at a time (GUI text creates its own internally).
++		if (g_GUI && !g_State->noGuiDraw)
++			g_GUI->Draw(canvas);
++
++		// Text spike overlay, scoped so its allocator is released before
++		// anything else draws text.
++		{
++			CTextRenderer textRenderer;
++			textRenderer.SetCurrentFont(CStrIntern("sans-24"), CStrIntern{});
++			textRenderer.SetCurrentColor(CColor(1.0f, 1.0f, 1.0f, 1.0f));
++			textRenderer.Put(20.0f, 30.0f, "0 A.D. WASM - real text via FreeType");
++			textRenderer.PrintfAt(20.0f, 60.0f, L"turn %u - hashes ok %d",
++				g_State->turn, g_State->hashesOk);
++			canvas.DrawText(textRenderer);
++		}
++
+ 		// Native order (CRenderer::RenderFrame2D): upload the dirty glyph
+ 		// atlases after the draws; glyphs rasterized this frame become
+ 		// visible on the next one.
+@@ -578,6 +647,12 @@ void MainLoopIteration()
+ 		}
+ 	}
+ 
++	// Per-frame GUI upkeep (incremental GC, object ticks, promise jobs) —
++	// without input the msgbox close promise never settles, so the page
++	// simply stays open.
++	if (g_GUI)
++		g_GUI->TickObjects();
++
+ 	if (g_State->rendererReady && g_State->gameStarted && g_State->scene)
+ 		RenderFrame();
+ }
+@@ -595,6 +670,8 @@ int main(int argc, char* argv[])
+ 
+ 	g_State = new VisualState();
+ 	g_State->noRender = args.Has("norender");
++	g_State->noGui = args.Has("nogui");
++	g_State->noGuiDraw = args.Has("noguidraw");
+ 	g_State->scriptEngine = std::make_unique<ScriptEngine>();
+ 	g_State->xeromycesEngine = std::make_unique<CXeromycesEngine>();
+ 	g_State->taskManager = std::make_unique<Threading::TaskManager>();

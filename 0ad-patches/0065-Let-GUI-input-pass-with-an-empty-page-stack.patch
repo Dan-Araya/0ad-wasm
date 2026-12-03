@@ -1,0 +1,22 @@
+From 15fe707d436ca67fe784dadbe07da9a81484a83d Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Wed, 19 Aug 2026 18:58:23 -0400
+Subject: [PATCH 65/92] Let GUI input pass with an empty page stack
+
+---
+ source/gui/GUIManager.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/source/gui/GUIManager.cpp b/source/gui/GUIManager.cpp
+index e4daa4b20a..494460715b 100644
+--- a/source/gui/GUIManager.cpp
++++ b/source/gui/GUIManager.cpp
+@@ -84,7 +84,7 @@ CGUIManager* g_GUI = nullptr;
+ // trampoline: we don't want to make the HandleEvent implementation static
+ InReaction gui_handler(const SDL_Event& ev)
+ {
+-	if (!g_GUI)
++	if (!g_GUI || g_GUI->GetPageCount() == 0)
+ 		return IN_PASS;
+ 
+ 	PROFILE("GUI event handler");

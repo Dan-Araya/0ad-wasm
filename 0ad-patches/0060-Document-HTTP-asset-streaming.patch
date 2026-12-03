@@ -1,0 +1,84 @@
+From 43a1e6e191cce3028c0b8ded9a58bbe3f5443861 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Tue, 18 Aug 2026 19:32:22 -0400
+Subject: [PATCH 60/92] Document HTTP asset streaming
+
+---
+ BUILD_WASM.md | 44 +++++++++++++++++++++++++++++++-------------
+ 1 file changed, 31 insertions(+), 13 deletions(-)
+
+diff --git a/BUILD_WASM.md b/BUILD_WASM.md
+index f709a8c411..185f79267e 100644
+--- a/BUILD_WASM.md
++++ b/BUILD_WASM.md
+@@ -1,6 +1,6 @@
+ # Build WebAssembly headless (rama `wasm-port`)
+ 
+-**Estado (2026-08-12):** el replay headless corre COMPLETO en WASM con
++**Estado (2026-08-18):** el replay headless corre COMPLETO en WASM con
+ determinismo bit-exacto verificado contra el binario nativo x86_64 en dos
+ escenarios independientes:
+ 
+@@ -17,7 +17,7 @@ copias sombra de archivos del motor fuera del árbol.
+ 
+ Convención de guards: **`OS_EMSCRIPTEN`** (`lib/sysdep/os.h`) y
+ **`ARCH_WASM32`** (`lib/sysdep/arch.h`), al estilo del resto de plataformas —
+-no `#ifdef __EMSCRIPTEN__` disperso. Detalle de la serie (58 commits con
++no `#ifdef __EMSCRIPTEN__` disperso. Detalle de la serie (60 commits con
+ este doc): ver
+ `../0ad-patches/README.md` (repo wrapper). Resumen:
+ 
+@@ -193,6 +193,21 @@ este doc): ver
+   repetir el splash y fail-open forzado; el visual en Node conserva 200
+   hashes, la generación nativa es byte-idéntica y los goldens siguen 200/200
+   y 501/501. Ver `../spikes/SPIKE_PERSISTENCIA.md`.
++- **Spike arquitectura de assets (HTTP + carga tardía, 2026-08-18):** el
++  visual elimina sus dos `--preload-file` y enlaza
++  `lib/sysdep/os/emscripten/http_asset_loader.js` como `--pre-js`. Un índice
++  reproducible generado desde trazas reales separa los 223 archivos del
++  arranque (5,28 MiB), grupos tardíos y el delta del replay. Antes de
++  `main()` el loader trae solo el perfil solicitado a MEMFS; después de
++  `main()`, `Module.loadAssetGroup()` descarga un grupo, llama a los bridges
++  `WasmRepopulateVfsDirectory`/`WasmVfsFileExists` y vuelve visibles los
++  archivos en el VFS ya montado. Cache Storage evita transferencias en la
++  segunda visita y una revisión derivada de SHA-256 invalida caches viejas.
++  El mismo índice conserva la puerta visual de Node mediante lectura local
++  de `assets/`. Chrome verificó un grupo tardío real, segunda visita sin red
++  de assets y el replay visual 200/200; la generación nativa quedó
++  byte-idéntica y los goldens headless siguen 200/200 y 501/501. Ver
++  `../spikes/SPIKE_ARQUITECTURA_ASSETS.md`.
+ 
+ ## Cómo construir
+ 
+@@ -234,17 +249,20 @@ cd ../../../build-premake-wasm/headless && emmake make -j"$(nproc)" config=relea
+ node bin/pyrogenesis.js -replay=verify_commands.txt    # → 200× hash ok
+ ```
+ 
+-Modo visual: `--emscripten=visual --gles` (y otro `--outpath`). Los
+-scripts manuales siguen siendo el build canónico hasta que un humano
+-decida retirarlos. El modo visual además necesita las fuentes reales en
+-`../wasm-libs/visual-assets/data/mods/mod/fonts/` (no se versionan; se
+-regeneran con `git lfs pull --include="binaries/data/mods/mod/fonts/*.ttf"`
+-en este árbol y `cp binaries/data/mods/mod/fonts/*.ttf
+-../wasm-libs/visual-assets/data/mods/mod/fonts/`); el overlay entra en el
+-`.data` antes que el bundle base y gana la deduplicación de rutas.
+-Antes de enlazarlo, ejecutar `bash wasm-libs/gen_icu_data.sh` desde el
+-wrapper: genera el paquete filtrado en `visual-assets/icu/`; el archivo
+-grande resultante y el build nativo auxiliar quedan ignorados por git.
++Modo visual: `--emscripten=visual --gles` (y otro `--outpath`). Premake es
++el build visual canónico; el script manual conserva el headless. El visual
++ya no produce `.data`: antes de servirlo hay que generar el árbol HTTP y su
++índice desde el wrapper:
++
++```sh
++python3 spikes/20-arquitectura-assets/gen_assets_http.py
++```
++
++El generador combina `../wasm-libs/visual-assets/` sobre el bundle base,
++calcula hashes y escribe `build-premake-wasm/visual/bin/{assets/,
++asset-index.json}`. Las fuentes, DDS e ICU reales del overlay siguen siendo
++artefactos regenerables no versionados; `bash wasm-libs/gen_icu_data.sh`
++genera el paquete ICU filtrado antes de construir el índice.
+ 
+ Flags de build que NO son parches de código y viven en el script:
+ `-fexceptions` (el default de emcc aborta en cualquier throw del motor),

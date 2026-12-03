@@ -1,0 +1,29 @@
+From 4a53ff2213a1200bd930f1cac98e21443327d5b3 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 28 Nov 2026 15:41:46 -0300
+Subject: [PATCH 91/92] Skip WebGL uniforms without locations
+
+ANGLE/OpenGL can report an active cameraPos uniform for the silhouette occluder shader while returning no location for it. The span setter treats such a slot as a uniform-block binding and tries to upload through a null uniform buffer during the framebuffer pass.
+
+Discard these slots when linking on Emscripten, where the GLES backend has no uniform blocks. The lookup then follows the existing path for an absent uniform and the framebuffer pass assertion stays in place.
+---
+ source/renderer/backend/gl/ShaderProgram.cpp | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/source/renderer/backend/gl/ShaderProgram.cpp b/source/renderer/backend/gl/ShaderProgram.cpp
+index 6b9baf98ae..b28af15ee3 100644
+--- a/source/renderer/backend/gl/ShaderProgram.cpp
++++ b/source/renderer/backend/gl/ShaderProgram.cpp
+@@ -499,6 +499,12 @@ bool CShaderProgram::Link(const VfsPath& path)
+ 		ogl_WarnIfError();
+ 
+ 		const GLint location = glGetUniformLocation(m_Program, name);
++#if OS_EMSCRIPTEN
++		// WebGL can enumerate a uniform without exposing a location for it.
++		// This backend has no uniform blocks on WASM, so omit these slots.
++		if (location == -1)
++			continue;
++#endif
+ 
+ 		// OpenGL specification is a bit vague about a name returned by glGetActiveUniform.
+ 		// NVIDIA drivers return uniform name with "[0]", Intel Windows drivers without;

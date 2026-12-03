@@ -1,0 +1,39 @@
+From faeb1f1eae6dc9bf3232f11b81c853471a1fdaaa Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Fri, 17 Jul 2026 02:44:48 -0400
+Subject: [PATCH 24/92] Fix infinite recursion in LoadAlphaMap when the
+ standard set is missing
+
+On a load/decode failure the fallback check compares `path` (the full
+art/textures/terrain/alphamaps/... path) against "standard", which is
+never equal, so LoadAlphaMap(standard) recursed forever when the
+standard alphamaps themselves are missing or undecodable -- reachable in
+the WASM asset bundle (129-byte Git LFS pointers), never on a normal
+install. Compare the alphaMapType instead. Guarded with OS_EMSCRIPTEN to
+keep main byte-identical; candidate for an upstream report.
+
+Verified: verify.sh 200/200 and 501/501.
+---
+ source/graphics/TerrainTextureManager.cpp | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/source/graphics/TerrainTextureManager.cpp b/source/graphics/TerrainTextureManager.cpp
+index 2c3f532b09..fbe16d380a 100644
+--- a/source/graphics/TerrainTextureManager.cpp
++++ b/source/graphics/TerrainTextureManager.cpp
+@@ -207,7 +207,15 @@ CTerrainTextureManager::LoadAlphaMap(const VfsPath& alphaMapType)
+ 			LOGERROR("Failed to load alphamap: %s", alphaMapType.string8());
+ 
+ 			const VfsPath standard("standard");
++#if OS_EMSCRIPTEN
++			// `path` is the full art/textures/... path, never equal to
++			// "standard", so when the standard set itself is missing this
++			// recursed forever (upstream latent bug: only reachable when
++			// alphamaps are absent, as in the WASM asset bundle).
++			if (alphaMapType != standard)
++#else
+ 			if (path != standard)
++#endif
+ 				return LoadAlphaMap(standard);
+ 			return m_TerrainAlphas.end();
+ 		}

@@ -1,0 +1,27 @@
+From 7b4b3a1e270fc56ef39d2f8ae82bfd0104674d14 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 15:33:21 -0300
+Subject: [PATCH] Keep the browser SDL window at the configured resolution
+
+---
+ source/ps/VideoMode.cpp | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/source/ps/VideoMode.cpp b/source/ps/VideoMode.cpp
+index d676e4adb0..d1352c5976 100644
+--- a/source/ps/VideoMode.cpp
++++ b/source/ps/VideoMode.cpp
+@@ -384,7 +384,12 @@ bool CVideoMode::SetVideoMode(int w, int h, int bpp, bool fullscreen)
+ 		}
+ 
+ 		// Note: these flags only take affect in SDL_CreateWindow
+-		flags |= SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE;
++		flags |= SDL_WINDOW_SHOWN;
++#if !OS_EMSCRIPTEN
++		flags |= SDL_WINDOW_RESIZABLE;
++#endif
++		// In Emscripten the page scales the canvas with CSS. Keep SDL's
++		// window size fixed so browser resizes only affect pointer scaling.
+ 		if (m_ConfigEnableHiDPI)
+ 			flags |= SDL_WINDOW_ALLOW_HIGHDPI;
+ 		if (isGLBackend)

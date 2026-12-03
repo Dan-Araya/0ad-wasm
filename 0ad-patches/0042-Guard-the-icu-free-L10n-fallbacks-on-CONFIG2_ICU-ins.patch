@@ -1,0 +1,117 @@
+From 40a71b1561dc324a18bdc145970f8d57d5a6de72 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Wed, 5 Aug 2026 02:28:41 -0400
+Subject: [PATCH 42/92] Guard the icu-free L10n fallbacks on CONFIG2_ICU
+ instead of OS_EMSCRIPTEN
+
+These three fallbacks exist because a build may have no icu library for
+its target, not because it targets Emscripten: the visual WASM build links
+the Emscripten icu port and wants the real code paths, while the headless
+one still needs the fallbacks. Switching the guards to !CONFIG2_ICU makes
+each build get what it asks for and leaves the headless replay byte-for-
+byte unchanged (it compiles with CONFIG2_ICU=0).
+
+No behaviour change for any existing configuration.
+---
+ source/graphics/FontManager.cpp            |  9 +++++----
+ source/i18n/scripting/JSInterface_L10n.cpp | 20 ++++++++++----------
+ source/ps/scripting/JSInterface_Debug.cpp  |  9 +++++----
+ 3 files changed, 20 insertions(+), 18 deletions(-)
+
+diff --git a/source/graphics/FontManager.cpp b/source/graphics/FontManager.cpp
+index 0333a80751..85d89cb990 100644
+--- a/source/graphics/FontManager.cpp
++++ b/source/graphics/FontManager.cpp
+@@ -21,6 +21,7 @@
+ 
+ #include "graphics/Font.h"
+ #include "i18n/L10n.h"
++#include "lib/config2.h"
+ #include "lib/file/vfs/vfs_path.h"
+ #include "lib/posix/posix.h"
+ #include "ps/CLogger.h"
+@@ -131,10 +132,10 @@ CFont* CFontManager::LoadFont(CStrIntern fontName, CStrIntern locale)
+ 			if (!locale.empty())
+ 				return locale.string();
+ 
+-#if OS_EMSCRIPTEN
+-			// g_L10n needs icu, which is deliberately not linked into the
+-			// WASM build (header-only, unreached); only the explicitly
+-			// passed locale is honored there.
++#if !CONFIG2_ICU
++			// g_L10n needs icu, which such a build deliberately does not
++			// link (header-only, unreached); only the explicitly passed
++			// locale is honored there.
+ 			return std::string{};
+ #else
+ 			if (g_L10n.GetCurrentLocale() == icu::Locale::getUS())
+diff --git a/source/i18n/scripting/JSInterface_L10n.cpp b/source/i18n/scripting/JSInterface_L10n.cpp
+index 429cf22022..8f06731d36 100644
+--- a/source/i18n/scripting/JSInterface_L10n.cpp
++++ b/source/i18n/scripting/JSInterface_L10n.cpp
+@@ -20,6 +20,7 @@
+ #include "JSInterface_L10n.h"
+ 
+ #include "i18n/L10n.h"
++#include "lib/config2.h"
+ #include "ps/CLogger.h"
+ #include "scriptinterface/FunctionWrapper.h"
+ 
+@@ -31,15 +32,14 @@ namespace JS { class CallArgs; }
+ 
+ namespace JSI_L10n
+ {
+-#if OS_EMSCRIPTEN
+-// There is no icu build for wasm32 yet, so L10n's icu-touching members can
+-// never become live code: wasm-ld only tolerates the undefined icu data
+-// symbols (vtables) while every referencing section is garbage-collected,
+-// and registering any L10n member function here would mark it live. The
+-// translate family is registered as plain identity functions instead — GUI
+-// scripts keep running, untranslated — and the locale-management API stays
+-// unregistered until a wasm icu exists (calls become catchable JS
+-// TypeErrors instead of wasm aborts).
++#if !CONFIG2_ICU
++// Without an icu library for the target, L10n's icu-touching members can never
++// become live code: the linker only tolerates the undefined icu data symbols
++// (vtables) while every referencing section is garbage-collected, and
++// registering any L10n member function here would mark it live. The translate
++// family is registered as plain identity functions instead — GUI scripts keep
++// running, untranslated — and the locale-management API stays unregistered
++// (calls become catchable JS TypeErrors instead of aborts).
+ std::string Translate(const std::string& sourceString)
+ {
+ 	return sourceString;
+@@ -155,5 +155,5 @@ void RegisterScriptFunctions(const ScriptRequest& rq)
+ #undef REGISTER_L10N
+ #undef REGISTER_L10N_FUNC
+ }
+-#endif // OS_EMSCRIPTEN
++#endif // !CONFIG2_ICU
+ }
+diff --git a/source/ps/scripting/JSInterface_Debug.cpp b/source/ps/scripting/JSInterface_Debug.cpp
+index 637a916151..a309328d1e 100644
+--- a/source/ps/scripting/JSInterface_Debug.cpp
++++ b/source/ps/scripting/JSInterface_Debug.cpp
+@@ -21,6 +21,7 @@
+ 
+ #include "i18n/L10n.h"
+ #include "lib/build_version.h"
++#include "lib/config2.h"
+ #include "lib/debug.h"
+ #include "lib/utf8.h"
+ #include "scriptinterface/FunctionWrapper.h"
+@@ -65,10 +66,10 @@ void DisplayErrorDialog(const std::wstring& msg)
+ // - Displayed on main menu screen; tells non-programmers which auto-build
+ //   they are running. Could also be determined via .EXE file properties,
+ //   but that's a bit more trouble.
+-#if OS_EMSCRIPTEN
+-// No icu under wasm: parsing/localizing __DATE__ through L10n would mark
+-// its icu-touching members live, and their undefined icu data symbols
+-// (vtables) are hard wasm-ld errors. Return the raw compiler date.
++#if !CONFIG2_ICU
++// Without icu, parsing/localizing __DATE__ through L10n would mark its
++// icu-touching members live, and their undefined icu data symbols (vtables)
++// are hard link errors. Return the raw compiler date.
+ std::wstring GetBuildDate()
+ {
+ 	return wstring_from_utf8(__DATE__);

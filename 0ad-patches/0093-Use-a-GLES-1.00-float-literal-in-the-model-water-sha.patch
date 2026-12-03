@@ -1,0 +1,27 @@
+From bdb4ac126348c5b0a0361ba12fda8416d918823e Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 15:55:59 -0300
+Subject: [PATCH 93/93] Use a GLES 1.00 float literal in the model water shader
+
+---
+ binaries/data/mods/public/shaders/glsl/model_water.fs | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/binaries/data/mods/public/shaders/glsl/model_water.fs b/binaries/data/mods/public/shaders/glsl/model_water.fs
+index 14f08ff7c4..eed1e7778e 100644
+--- a/binaries/data/mods/public/shaders/glsl/model_water.fs
++++ b/binaries/data/mods/public/shaders/glsl/model_water.fs
+@@ -52,7 +52,12 @@ void main()
+ 	refrColor = (0.5 + 0.5*ndotl) * mix(vec3(0.3), sunColor * waterTint,
+ 					murkiness * clamp(waterDepth / fullDepth, 0.0, 1.0)); // Murkiness and tint at this pixel (tweaked based on lighting and depth)
+ 
+-	specular = pow(max(0.0, ndoth), 150.0f) * sunColor * specularStrength;
++#if defined(GL_ES)
++	const float specularExponent = 150.0;
++#else
++	const float specularExponent = 150.0f;
++#endif
++	specular = pow(max(0.0, ndoth), specularExponent) * sunColor * specularStrength;
+ 
+ #if USE_SHADOW
+ 	float shadow = getShadowOnLandscape();

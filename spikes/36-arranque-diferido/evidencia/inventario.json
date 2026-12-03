@@ -1,0 +1,118 @@
+{
+  "menu": {
+    "archivos": 238,
+    "bytes": 44689975,
+    "inventario_arte_spike34": 9,
+    "estado_inventario_spike34": {
+      "referencia": 9
+    }
+  },
+  "configuracion": {
+    "archivos": 829,
+    "bytes": 1333125,
+    "inventario_arte_spike34": 166,
+    "estado_inventario_spike34": {
+      "referencia": 164,
+      "nuevo": 1,
+      "actualizado": 1
+    }
+  },
+  "partida": {
+    "archivos": 5895,
+    "bytes": 419499339,
+    "inventario_arte_spike34": 3428,
+    "estado_inventario_spike34": {
+      "nuevo": 2167,
+      "referencia": 1261
+    }
+  },
+  "sonda_spike34": {
+    "boot": {
+      "faltantes": 5
+    },
+    "pregame": {
+      "faltantes": 22,
+      "alternativa_en_menu": 21
+    },
+    "splashscreen": {
+      "faltantes": 48,
+      "alternativa_en_menu": 36
+    },
+    "gamesetup": {
+      "faltantes": 71,
+      "alternativa_en_menu": 17,
+      "alternativa_en_configuracion": 9
+    },
+    "loading": {
+      "faltantes": 3706,
+      "alternativa_en_menu": 10,
+      "alternativa_en_configuracion": 1,
+      "alternativa_en_partida": 11
+    },
+    "session": {
+      "faltantes": 439,
+      "alternativa_en_partida": 67,
+      "alternativa_en_menu": 9,
+      "alternativa_en_configuracion": 12
+    },
+    "msgbox": {
+      "faltantes": 16,
+      "alternativa_en_menu": 16
+    },
+    "summary": {
+      "faltantes": 18,
+      "alternativa_en_menu": 13,
+      "alternativa_en_configuracion": 3,
+      "alternativa_en_partida": 2
+    }
+  },
+  "fondos": [
+    "pregame/backgrounds/carthage1_1.png",
+    "pregame/backgrounds/carthage1_2.png",
+    "pregame/backgrounds/carthage1_3.png",
+    "pregame/backgrounds/carthage1_4.png",
+    "pregame/backgrounds/hellenes1-1.png",
+    "pregame/backgrounds/hellenes1-2.png",
+    "pregame/backgrounds/hellenes1-3.png",
+    "pregame/backgrounds/kush1_1.png",
+    "pregame/backgrounds/kush1_2.png",
+    "pregame/backgrounds/kush1_3.png",
+    "pregame/backgrounds/kush1_4.png",
+    "pregame/backgrounds/seleucid1_1.png",
+    "pregame/backgrounds/seleucid1_2.png",
+    "pregame/backgrounds/seleucid1_3.png"
+  ],
+  "consejos": [
+    {
+      "categoria": "Beginner",
+      "peso_SP": 0.33,
+      "entradas": 23,
+      "imagenes": 33
+    },
+    {
+      "categoria": "Intermediate",
+      "peso_SP": 0.33,
+      "entradas": 31,
+      "imagenes": 35
+    },
+    {
+      "categoria": "Advanced",
+      "peso_SP": 0.33,
+      "entradas": 29,
+      "imagenes": 29
+    },
+    {
+      "categoria": "Multiplayer",
+      "peso_SP": 0.0,
+      "entradas": 6,
+      "imagenes": 6
+    }
+  ],
+  "imagenes_multijugador_ausentes": [
+    "go_climb_a_mountain.png",
+    "give_them_a_volley.png",
+    "meeting.png",
+    "on_the_line.png",
+    "denial.png"
+  ]
+}

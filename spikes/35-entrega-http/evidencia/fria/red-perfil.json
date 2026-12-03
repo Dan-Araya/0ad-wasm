@@ -1,0 +1,7 @@
+{
+  "offline": false,
+  "latency": 20,
+  "downloadThroughput": 12500000,
+  "uploadThroughput": 2500000,
+  "connectionType": "ethernet"
+}

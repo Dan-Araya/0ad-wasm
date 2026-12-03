@@ -1,0 +1,22 @@
+[
+  {
+    "marker": "WASM assets: startup ready in 76464 ms (6962 files; profiles: session,gamesetup)",
+    "chrome_ms": 1796090400903.885,
+    "cdp_ms": 77632
+  },
+  {
+    "marker": "SPIKE: first native CRenderer frame presented",
+    "chrome_ms": 1796090402769.353,
+    "cdp_ms": 79498
+  },
+  {
+    "marker": "SPIKE: live match started from the mod's gamesetup page",
+    "chrome_ms": 1796090421518.641,
+    "cdp_ms": 98247
+  },
+  {
+    "marker": "SPIKE: session command accepted current turn 12 execution turn 13 entity 151 from 50.544 247.515 action {\"action\":\"gather\",\"position\":{\"x\":116.98060607910156,\"y\":23.000015258789062,\"z\":295.8736572265625},\"selection\":[151],\"queued\":false,\"pushFront\":false}",
+    "chrome_ms": 1796090435592.779,
+    "cdp_ms": 112322
+  }
+]

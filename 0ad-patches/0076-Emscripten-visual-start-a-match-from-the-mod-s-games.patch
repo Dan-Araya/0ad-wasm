@@ -1,0 +1,317 @@
+From 94c1b14cc3b7615ffe8201634239a9ebb09599b8 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 5 Sep 2026 11:54:56 -0400
+Subject: [PATCH 76/92] Emscripten visual: start a match from the mod's
+ gamesetup page
+
+-gamesetup opens no replay. The run starts on the real main menu and the match
+is born where a player would start it: Single-player -> Matches ->
+page_gamesetup.xml -> Engine.StartGame.
+
+That needs the two halves of the native Frame() this entry point never had.
+MainLoopIteration had grown around two ways of advancing the world that are not
+the game's own -- StepReplay, which consumes a commands.txt, and
+AdvanceCommandProbe, which steps turns by hand up to a barrier -- but neither
+ProgressiveLoad() nor g_Game->Update(). Without the first, the loader queue
+Engine.StartGame fills is never drained and the loading page waits forever;
+its ALL_COMPLETE branch is what calls ReallyStartGame(), which in turn calls
+loading.js's reallyStartGame and hands over to page_session.xml. The second is
+guarded by liveGameStarted: left ungated it would double-step every replay.
+
+Two probes report where the mod drew what the harness has to click -- the
+setup page's own Start button, and the projection of the local player's first
+movable unit. The second is republished every 30 frames on purpose: unlike the
+command probe's frozen session, this match runs on wall-clock time, so a
+citizen the AI sent to gather walks away from any pixel measured a second
+earlier.
+
+-gamesetup is rejected together with -replay and -norender: the whole point is
+that nothing here creates the game.
+---
+ source/main_wasm_visual.cpp | 202 ++++++++++++++++++++++++++++++++++--
+ 1 file changed, 195 insertions(+), 7 deletions(-)
+
+diff --git a/source/main_wasm_visual.cpp b/source/main_wasm_visual.cpp
+index 5c5dcacb0a..009dbd3d07 100644
+--- a/source/main_wasm_visual.cpp
++++ b/source/main_wasm_visual.cpp
+@@ -229,6 +229,14 @@ struct VisualState
+ 	entity_id_t sessionSelectedEntity = INVALID_ENTITY;
+ 	std::string sessionSelection;
+ 	std::string sessionPostedCommand;
++	// Spike 25: no replay at all.  The match is started by the mod's own
++	// gamesetup page through Engine.StartGame, so this file neither creates
++	// CGame nor advances the simulation by hand: the loader queue and the
++	// turn manager do, the way the native Frame() drives them.
++	bool liveGame = false;
++	bool liveGameStarted = false;
++	bool gamesetupReported = false;
++	int liveUnitReportCooldown = 0;
+ };
+ 
+ VisualState* g_State = nullptr;
+@@ -857,8 +865,11 @@ void InstallSessionProbes()
+ // at the capture barrier is still queued while CurrentTurn is exactly 50.
+ void PollSessionGesture()
+ {
+-	if (!g_State->sessionGui || !g_State->gameStarted || !g_Game || !g_GUI ||
+-		g_GUI->GetPageCount() == 0)
++	// The live match of -gamesetup reaches the same page through the mod's own
++	// loading screen, so it gets the same observers.
++	if (!g_State->sessionGui ||
++		!(g_State->gameStarted || g_State->liveGameStarted) ||
++		!g_Game || !g_GUI || g_GUI->GetPageCount() == 0)
+ 		return;
+ 
+ 	if (!g_State->sessionProbesInstalled)
+@@ -885,11 +896,14 @@ void PollSessionGesture()
+ 			g_State->commandProbeEntity);
+ 	}
+ 
+-	if (g_State->commandProbePosted)
++	// The command probe freezes on the first order (it is the one the replay
++	// records); the live match keeps reporting every new one.
++	if (g_State->commandProbePosted && !g_State->liveGame)
+ 		return;
+ 
+ 	std::string command;
+-	if (!pageScript->Eval(SESSION_COMMAND_QUERY, command) || command.empty())
++	if (!pageScript->Eval(SESSION_COMMAND_QUERY, command) || command.empty() ||
++		command == g_State->sessionPostedCommand)
+ 		return;
+ 
+ 	g_State->sessionPostedCommand = command;
+@@ -1190,6 +1204,144 @@ bool StepReplay()
+ 	return false;
+ }
+ 
++// With page_gamesetup.xml open, report where the mod drew its own «Start
++// Game!» button. The harness then clicks the object the page laid out instead
++// of a frozen pixel that a layout change could silently contradict — the same
++// reason the spike 24B driver measured the canvas offset instead of assuming
++// it. Reported once: this file never presses anything.
++void PollGamesetupPage()
++{
++	if (!g_State->liveGame || g_State->liveGameStarted ||
++		g_State->gamesetupReported || !g_GUI || g_GUI->GetPageCount() == 0)
++		return;
++
++	std::string report;
++	if (!g_GUI->GetActiveGUI()->GetScriptInterface()->Eval(
++		"(function() {"
++		" try {"
++		// TryGetGUIObjectByName and not GetGUIObjectByName: this runs every
++		// frame from the menu onwards, and the strict one logs an error for
++		// every page that does not have the button.
++		"  const button = Engine.TryGetGUIObjectByName('startGameButton');"
++		"  if (!button || button.hidden || !button.enabled) return '';"
++		"  const size = button.getComputedSize();"
++		"  return JSON.stringify({"
++		"   left: size.left, top: size.top, right: size.right, bottom: size.bottom,"
++		"   map: g_GameSettings.map.map, mapType: g_GameSettings.map.type,"
++		"   players: g_GameSettings.playerCount.nbPlayers,"
++		"   civs: g_GameSettings.playerCiv.values.join(',')"
++		"  });"
++		" } catch (e) { return ''; }"
++		"})()", report) || report.empty())
++		return;
++
++	g_State->gamesetupReported = true;
++	debug_printf("SPIKE: gamesetup page ready; startGameButton %s\n", report.c_str());
++}
++
++// Once the match is running, report where the local player's first movable
++// unit projects on screen. Same contract as the gamesetup probe: the engine
++// says where things are, the gesture decides what to do with them — a pixel
++// frozen from a screenshot would be a guess about a camera this file no longer
++// places (CGameView does, from the map's own starting position).
++//
++// Reported repeatedly, not once, and that is the whole point: unlike the
++// command probe of spike 23, this match runs on wall-clock time from the
++// moment it starts, so a citizen the AI sent to gather has already walked away
++// from any pixel measured a second earlier. The harness clicks the latest
++// report, never a stale one.
++void ReportLiveMatchUnit()
++{
++	if (!g_State->liveGame || !g_State->liveGameStarted || !g_Game ||
++		!g_Game->GetView() || !g_Game->GetView()->GetCamera())
++		return;
++
++	// Nothing left to aim at once the gesture picked something.
++	if (g_State->sessionSelectedEntity != INVALID_ENTITY)
++		return;
++
++	if (--g_State->liveUnitReportCooldown > 0)
++		return;
++	g_State->liveUnitReportCooldown = 30;
++
++	entity_id_t entity = INVALID_ENTITY;
++	CVector3D position;
++	if (!FindCommandProbeUnit(*g_Game->GetSimulation2(), entity, position))
++		return;
++
++	const CVector2D pixel =
++		g_Game->GetView()->GetCamera()->GetScreenCoordinates(position);
++	// The camera is still settling for the first frames after the handover;
++	// only a projection inside the viewport is worth clicking at.
++	if (pixel.X < 0.0f || pixel.Y < 0.0f ||
++		pixel.X >= static_cast<float>(g_xres) || pixel.Y >= static_cast<float>(g_yres))
++		return;
++
++	CmpPtr<ICmpTemplateManager> templateManager(*g_Game->GetSimulation2(), SYSTEM_ENTITY);
++	debug_printf(
++		"SPIKE: live match unit %u of player %d template %s projects to %.0f %.0f\n",
++		entity, g_Game->GetPlayerID(),
++		templateManager ? templateManager->GetCurrentTemplateName(entity).c_str() :
++			"(unknown)",
++		pixel.X, pixel.Y);
++}
++
++// The loading half of the native Frame() (main.cpp), for the one path that
++// needs it: a match started from the mod's own gamesetup page. Engine.StartGame
++// only queues the map load; the queue drains from the main loop, and the last
++// task completing is what calls CGame::ReallyStartGame — which in turn calls
++// the loading page's reallyStartGame and hands over to page_session.xml.
++//
++// Replays do not go through here: ReplayStartGame loads non-progressively and
++// starts the game itself, so the queue is always empty for them.
++void ProgressiveLoad()
++{
++	const double budget = 1.0 / std::clamp(
++		g_VideoMode.IsVSyncEnabled() ?
++			static_cast<double>(g_VideoMode.GetDesktopFreq()) :
++			g_ConfigDB.Get("adaptivefps.menu", 60.0),
++		10.0, 360.0);
++
++	std::wstring description;
++	int progressPercent = 0;
++	try
++	{
++		const PS::Loader::ProgressiveLoadResult result{PS::Loader::ProgressiveLoad(budget)};
++		description = result.nextDescription;
++		progressPercent = result.progressPercent;
++		switch (result.status)
++		{
++		// Nothing queued: the menu and the setup page live here.
++		case INFO::OK:
++			return;
++		// The current task did not finish within the budget.
++		case ERR::TIMED_OUT:
++			break;
++		case INFO::ALL_COMPLETE:
++			g_Game->ReallyStartGame();
++			// PS::Loader::ProgressiveLoad returns L""; converting that to a
++			// JSString below needs valid text.
++			description = L"Game is starting..";
++			g_State->liveGameStarted = true;
++			debug_printf("SPIKE: live match started from the mod's gamesetup page\n");
++			break;
++		default:
++			WARN_IF_ERR(result.status);
++			break;
++		}
++	}
++	catch (std::exception& e)
++	{
++		// Map loading failed. The mod's own cancelOnLoadGameError deletes the
++		// game data, shows the error and returns to the main menu.
++		debug_printf("SPIKE: map loading failed: %s\n", e.what());
++		CancelLoad(CStr(e.what()).FromUTF8());
++		return;
++	}
++
++	g_GUI->DisplayLoadProgress(progressPercent, description.c_str());
++}
++
+ // One frame through the engine's real renderer, including its native scene,
+ // GUI, console and logger ordering.
+ void RenderFrame()
+@@ -1226,6 +1378,13 @@ void MainLoopIteration()
+ 		}
+ 	}
+ 
++	// -gamesetup: the mod queued a map load through Engine.StartGame and the
++	// loading page is waiting for it to drain.
++	PollGamesetupPage();
++	if (g_State->liveGame && g_Game && !g_State->liveGameStarted)
++		ProgressiveLoad();
++	ReportLiveMatchUnit();
++
+ 	// Input: drain the SDL queue the Emscripten SDL2 port fills from browser
+ 	// canvas events and dispatch every event through the native chain. Both the
+ 	// GUI and game-view handlers now degrade cleanly when their capability is
+@@ -1271,13 +1430,20 @@ void MainLoopIteration()
+ 			RunL10nProbe();
+ 	}
+ 
+-	if (g_State->rendererReady && g_State->gameStarted && g_Game && g_Game->GetView())
++	if (g_State->rendererReady && (g_State->gameStarted || g_State->liveGameStarted) &&
++		g_Game && g_Game->GetView())
+ 	{
+ 		const double now = timer_Time();
+ 		const float deltaRealTime = g_State->lastFrameTime == 0.0 ?
+ 			1.0f / 60.0f : std::clamp(static_cast<float>(now - g_State->lastFrameTime),
+ 				1.0f / 240.0f, 0.1f);
+ 		g_State->lastFrameTime = now;
++		// Only the live match runs on wall-clock time. A replay owns its own
++		// turn schedule (StepReplay/AdvanceCommandProbe): letting the local
++		// turn manager advance it here would double-step the simulation and
++		// break every frozen hash.
++		if (g_State->liveGameStarted && g_Game->IsGameStarted())
++			g_Game->Update(deltaRealTime);
+ 		g_Game->GetView()->Update(deltaRealTime);
+ 		MaybeLogCameraChange();
+ 	}
+@@ -1358,14 +1524,22 @@ int main(int argc, char* argv[])
+ 	g_State->noRender = args.Has("norender");
+ 	g_State->commandProbe = args.Has("command-probe");
+ 	g_State->sessionGui = args.Has("session-gui");
++	g_State->liveGame = args.Has("gamesetup");
+ 	if (g_State->commandProbe && g_State->noRender)
+ 	{
+ 		debug_printf("FATAL: -command-probe requires the browser renderer and input\n");
+ 		return 1;
+ 	}
+-	if (g_State->sessionGui && !g_State->commandProbe)
++	if (g_State->sessionGui && !g_State->commandProbe && !g_State->liveGame)
+ 	{
+-		debug_printf("FATAL: -session-gui needs the live session of -command-probe\n");
++		debug_printf("FATAL: -session-gui needs a live session (-command-probe or -gamesetup)\n");
++		return 1;
++	}
++	if (g_State->liveGame && (args.Has("replay") || g_State->noRender))
++	{
++		// The whole point of -gamesetup is that nothing here creates the game:
++		// the mod's own page does, through Engine.StartGame.
++		debug_printf("FATAL: -gamesetup is exclusive with -replay and -norender\n");
+ 		return 1;
+ 	}
+ 	g_State->scriptEngine = std::make_unique<ScriptEngine>();
+@@ -1417,6 +1591,11 @@ int main(int argc, char* argv[])
+ 		const int graphicsFlags = args.Has("replay") ? INIT_NO_GUI : 0;
+ 		InitGraphics(args, graphicsFlags, {}, *g_ScriptContext, *g_State->guiScriptInterface);
+ 		g_State->rendererReady = true;
++		// From here on a CGame created by someone who cannot name a device —
++		// Engine.StartGame, called by the mod's gamesetup page — still gets a
++		// CGameView. Without this the Emscripten default stays nullptr and the
++		// match would run with no scene at all (ps/Game.cpp).
++		CGame::SetDefaultGameViewDevice(g_VideoMode.GetBackendDevice());
+ 		debug_printf("SPIKE: InitGraphics() done (%dx%d, %zu page(s) on the stack)\n",
+ 			g_xres, g_yres, g_GUI ? g_GUI->GetPageCount() : 0);
+ 
+@@ -1459,6 +1638,15 @@ int main(int argc, char* argv[])
+ 			LoadTerrainEntries();
+ 	}
+ 
++	// -gamesetup opens no replay: the run starts on the real main menu and the
++	// match is born in the mod's own gamesetup page. The terrain entries still
++	// have to be walked in first, for the same reason as above.
++	if (g_State->liveGame)
++	{
++		LoadTerrainEntries();
++		debug_printf("SPIKE: gamesetup mode; the match will be started from the menu\n");
++	}
++
+ 	// One iteration per browser frame (requestAnimationFrame); main()
+ 	// returns but the Emscripten runtime stays alive (EXIT_RUNTIME=0).
+ 	emscripten_set_main_loop(MainLoopIteration, 0, 0);

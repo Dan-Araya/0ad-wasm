@@ -1,0 +1,387 @@
+From 9a4dc2d1ec389f64ae8112891424298f9f387724 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Wed, 19 Aug 2026 20:45:29 -0400
+Subject: [PATCH 66/92] Drive camera input through the native visual frame
+
+---
+ source/main_wasm_visual.cpp | 247 ++++++++++++++++++------------------
+ 1 file changed, 125 insertions(+), 122 deletions(-)
+
+diff --git a/source/main_wasm_visual.cpp b/source/main_wasm_visual.cpp
+index d7dfc22c2f..5861bf075c 100644
+--- a/source/main_wasm_visual.cpp
++++ b/source/main_wasm_visual.cpp
+@@ -53,17 +53,10 @@
+ #if OS_EMSCRIPTEN
+ 
+ #include "graphics/Camera.h"
+-#include "graphics/Canvas2D.h"
+-#include "graphics/Color.h"
+-#include "graphics/FontManager.h"
+ #include "graphics/GameView.h"
+-#include "graphics/LOSTexture.h"
+-#include "graphics/MiniMapTexture.h"
+ #include "graphics/Terrain.h"
+ #include "graphics/TerrainProperties.h"
+ #include "graphics/TerrainTextureManager.h"
+-#include "graphics/TerritoryTexture.h"
+-#include "graphics/TextRenderer.h"
+ #include "graphics/TextureManager.h"
+ #include "gui/CGUI.h"
+ #include "gui/GUIManager.h"
+@@ -75,6 +68,7 @@
+ #include "lib/file/vfs/vfs.h"
+ #include "lib/file/vfs/vfs_util.h"
+ #include "lib/input.h"
++#include "lib/timer.h"
+ #include "lib/tex/tex.h"
+ #include "lib/utf8.h"
+ #include "maths/MathUtil.h"
+@@ -89,6 +83,8 @@
+ #include "ps/GameSetup/Config.h"
+ #include "ps/GameSetup/GameSetup.h"
+ #include "ps/GameSetup/Paths.h"
++#include "ps/Globals.h"
++#include "ps/Hotkey.h"
+ #include "ps/Loader.h"
+ #include "ps/Mod.h"
+ #include "ps/Profile.h"
+@@ -102,12 +98,6 @@
+ #include "ps/XML/Xeromyces.h"
+ #include "renderer/Renderer.h"
+ #include "renderer/RenderingOptions.h"
+-#include "renderer/SceneRenderer.h"
+-#include "renderer/backend/gl/Device.h"
+-#include "renderer/backend/IDevice.h"
+-#include "renderer/backend/IDeviceCommandContext.h"
+-#include "renderer/backend/IFramebuffer.h"
+-#include "renderer/backend/ISwapChain.h"
+ #include "scriptinterface/JSON.h"
+ #include "scriptinterface/Object.h"
+ #include "scriptinterface/ScriptContext.h"
+@@ -124,8 +114,10 @@
+ #include <emscripten.h>
+ #include <unicode/udata.h>
+ 
++#include <algorithm>
+ #include <cstddef>
+ #include <cstdint>
++#include <cmath>
+ #include <fstream>
+ #include <memory>
+ #include <string>
+@@ -163,11 +155,6 @@ struct VisualState
+ 	// Used to verify simulation determinism in Node, where no browser
+ 	// screen/canvas exists.
+ 	bool noRender = false;
+-	// -noguidraw: load and tick the GUI page but skip g_GUI->Draw().
+-	// Bisects "hang in the first GUI draw (GL: texture upload/scissor)"
+-	// from "hang in TickObjects (wasm: GC/promise jobs)".
+-	bool noGuiDraw = false;
+-
+ 	// Renderer.
+ 	bool rendererReady = false;
+ 	// GUI. The manager requires a caller-owned ScriptInterface that
+@@ -186,6 +173,12 @@ struct VisualState
+ 	// The window, the backend device and the swap chain now belong to
+ 	// CVideoMode, created by InitGraphics.
+ 	int framesRendered = 0;
++	double lastFrameTime = 0.0;
++	CVector3D lastCameraPosition;
++	CVector3D lastCameraPivot;
++	float lastCameraZoom = 0.0f;
++	int cameraProbeCooldown = 0;
++	bool cameraProbeInitialized = false;
+ };
+ 
+ VisualState* g_State = nullptr;
+@@ -226,6 +219,85 @@ bool FindGrassActor(CSimulation2& simulation, CVector3D& position, entity_id_t&
+ 	return false;
+ }
+ 
++void LogCameraState(const char* label)
++{
++	if (!g_Game || !g_Game->GetView())
++		return;
++
++	CGameView* gameView = g_Game->GetView();
++	const CVector3D position = gameView->GetCameraPosition();
++	const CVector3D pivot = gameView->GetCameraPivot();
++	const float zoom = gameView->GetCameraZoom();
++	debug_printf(
++		"SPIKE: camera %s position %.3f %.3f %.3f pivot %.3f %.3f %.3f zoom %.3f\n",
++		label, position.X, position.Y, position.Z, pivot.X, pivot.Y, pivot.Z, zoom);
++	g_State->lastCameraPosition = position;
++	g_State->lastCameraPivot = pivot;
++	g_State->lastCameraZoom = zoom;
++	g_State->cameraProbeInitialized = true;
++}
++
++void MaybeLogCameraChange()
++{
++	if (!g_CmdLineArgs.Has("camera-probe") || !g_Game || !g_Game->GetView())
++		return;
++	if (!g_State->cameraProbeInitialized)
++	{
++		LogCameraState("initial");
++		return;
++	}
++	if (g_State->cameraProbeCooldown > 0)
++	{
++		--g_State->cameraProbeCooldown;
++		return;
++	}
++
++	CGameView* gameView = g_Game->GetView();
++	const CVector3D position = gameView->GetCameraPosition();
++	const CVector3D pivot = gameView->GetCameraPivot();
++	const float zoom = gameView->GetCameraZoom();
++	if ((position - g_State->lastCameraPosition).LengthSquared() < 0.0025f &&
++		(pivot - g_State->lastCameraPivot).LengthSquared() < 0.0025f &&
++		std::abs(zoom - g_State->lastCameraZoom) < 0.05f)
++		return;
++
++	LogCameraState("changed");
++	g_State->cameraProbeCooldown = 6;
++}
++
++void LogCameraInputEvent(const SDL_Event& ev)
++{
++	if (!g_CmdLineArgs.Has("camera-probe"))
++		return;
++
++	switch (ev.type)
++	{
++	case SDL_MOUSEWHEEL:
++		debug_printf("SPIKE: input SDL_MOUSEWHEEL x %d y %d focus %d\n",
++			ev.wheel.x, ev.wheel.y, g_app_has_focus);
++		break;
++	case SDL_MOUSEBUTTONDOWN:
++	case SDL_MOUSEBUTTONUP:
++		debug_printf("SPIKE: input SDL_MOUSEBUTTON%s button %u at %d %d focus %d\n",
++			ev.type == SDL_MOUSEBUTTONDOWN ? "DOWN" : "UP",
++			ev.button.button, ev.button.x, ev.button.y, g_app_has_focus);
++		break;
++	case SDL_MOUSEMOTION:
++		if (ev.motion.state & SDL_BUTTON_MMASK)
++			debug_printf("SPIKE: input SDL_MOUSEMOTION middle at %d %d rel %d %d focus %d\n",
++				ev.motion.x, ev.motion.y, ev.motion.xrel, ev.motion.yrel, g_app_has_focus);
++		break;
++	case SDL_HOTKEYPRESS:
++	case SDL_HOTKEYDOWN:
++	case SDL_HOTKEYUP:
++		debug_printf("SPIKE: input hotkey type %u name %s focus %d\n", ev.type,
++			static_cast<const char*>(ev.user.data1), g_app_has_focus);
++		break;
++	default:
++		break;
++	}
++}
++
+ // Load terrain entries before CGame::StartGame so the map loader can resolve
+ // every tile. CGameView also registers the engine's regular terrain task;
+ // this eager pass is still required because this entry point drives the
+@@ -523,14 +595,12 @@ void ReplayStartGame(const std::string& attribsStr)
+ 				maxHeight = std::max(maxHeight, position.Y);
+ 			}
+ 		CVector3D focus(worldSize * 0.5f, (minHeight + maxHeight) * 0.5f, worldSize * 0.5f);
+-		CVector3D eye(worldSize * 0.15f, maxHeight + worldSize * 0.3f, worldSize * 0.15f);
+ 		entity_id_t grassEntity = INVALID_ENTITY;
+ 		if (FindGrassActor(*g_Game->GetSimulation2(), focus, grassEntity))
+ 		{
+ 			debug_printf("SPIKE: focusing grass actor entity %u at %.2f %.2f %.2f\n",
+ 				grassEntity, focus.X, focus.Y, focus.Z);
+ 			focus.Y += 1.0f;
+-			eye = focus + CVector3D(-6.0f, 4.0f, -6.0f);
+ 		}
+ 		else
+ 			debug_printf("SPIKE: grass actor entity not found; using wide camera\n");
+@@ -538,11 +608,18 @@ void ReplayStartGame(const std::string& attribsStr)
+ 		CGameView* gameView = g_Game->GetView();
+ 		ENSURE(gameView);
+ 		gameView->SetViewport(viewPort);
+-		CCamera* camera = gameView->GetCamera();
+-		camera->LookAt(eye, focus, CVector3D(0.0f, 1.0f, 0.0f));
+-		camera->SetPerspectiveProjection(0.5f, worldSize * 4.0f, DEGTORAD(45.0f));
+-		camera->UpdateFrustum();
++		const float rotationX = DEGTORAD(35.0f);
++		const float rotationY = DEGTORAD(45.0f);
++		const float zoom = 60.0f;
++		CMatrix3D orientation;
++		orientation.SetIdentity();
++		orientation.RotateX(rotationX);
++		orientation.RotateY(rotationY);
++		const CVector3D cameraPosition = focus - orientation.GetIn() * zoom;
++		gameView->SetCamera(cameraPosition, rotationX, rotationY, zoom);
+ 		debug_printf("SPIKE: CGameView scene and ObjectManager active\n");
++		if (g_CmdLineArgs.Has("camera-probe"))
++			LogCameraState("initial");
+ 	}
+ }
+ 
+@@ -598,96 +675,15 @@ bool StepReplay()
+ 	return false;
+ }
+ 
+-// One frame through the real pipeline. Mirrors the scene part of
+-// CRenderer::RenderFrameImpl plus the GUI draw of RenderFrame2D; console
+-// and logger overlays are skipped deliberately -- those globals don't
+-// exist in this build (RenderFrame2D itself would also read g_VideoMode).
++// One frame through the engine's real renderer, including its native scene,
++// GUI, console and logger ordering.
+ void RenderFrame()
+ {
+-	using namespace Renderer::Backend;
+-
+-	// The swap chain belongs to CVideoMode now, exactly as in
+-	// CRenderer::RenderFrame.
+-	ISwapChain* swapChain = g_VideoMode.GetOrCreateSwapChain();
+-	if (!swapChain || !swapChain->IsValid() || !swapChain->AcquireNextBackbuffer())
+-		return;
+-
+-	IDeviceCommandContext* dcc = g_Renderer.GetDeviceCommandContext();
+-	CSceneRenderer& sceneRenderer = g_Renderer.GetSceneRenderer();
+-
+-	// Without -replay there is no simulation and no scene: the frame is the
+-	// GUI over a cleared backbuffer, which is what the main menu is natively.
+-	const bool hasScene = g_State->gameStarted && g_Game && g_Game->GetView();
+-	if (hasScene)
+-	{
+-		g_Game->GetView()->BeginFrame();
+-		sceneRenderer.SetSimulation(g_Game->GetSimulation2());
+-	}
+-
+-	g_TexMan.UploadResourcesIfNeeded(dcc); // composite alphamap
+ 	g_Renderer.GetTextureManager().MakeProgress();
+-	g_Renderer.GetTextureManager().MakeUploadProgress(dcc);
+-
+-	g_Renderer.BeginFrame(); // reloads shaders when dirty
+-	if (hasScene)
+-		g_Game->GetView()->Prepare(dcc);
+-
+-	IFramebuffer* backbuffer = swapChain->GetCurrentBackbuffer(
+-		AttachmentLoadOp::CLEAR, AttachmentStoreOp::STORE,
+-		AttachmentLoadOp::CLEAR, AttachmentStoreOp::DONT_CARE);
+-	dcc->BeginFramebufferPass(backbuffer);
+-	const IDeviceCommandContext::Rect viewport = {0, 0, g_xres, g_yres};
+-	dcc->SetViewports(1, &viewport);
+-	if (hasScene)
+-		g_Game->GetView()->Render(dcc);
+-
+-	// Text spike: a real string through the real font pipeline (FreeType
+-	// rasterizes glyphs into the runtime atlas -> canvas2d shader ->
+-	// WebGL2), inside the same backbuffer pass, mirroring
+-	// CRenderer::RenderFrame2D (canvas2d has depth test off, so text draws
+-	// over the terrain).
+-	{
+-		CCanvas2D canvas(g_xres, g_yres, g_VideoMode.GetScale(), dcc);
+-
+-		// GUI spike: draw the page stack (fade, dialog sprites, captions)
+-		// over the scene through the same canvas — the canvas2d path the
+-		// text spike proved, plus GUIRenderer sprite batches (DXT5 UI
+-		// textures) and ScopedScissor clipping. Drawn before the spike's
+-		// own overlay text and NOT alongside a live CTextRenderer: each
+-		// CTextRenderer opens a ScopedLinearAllocator over CRenderer's
+-		// frame allocator, which asserts the allocator is empty — only one
+-		// may exist at a time (GUI text creates its own internally).
+-		if (g_GUI && !g_State->noGuiDraw)
+-			g_GUI->Draw(canvas);
+-
+-		// Replay progress overlay, scoped so its allocator is released
+-		// before anything else draws text. Only under -replay: on the main
+-		// menu it would just cover the engine's own UI with spike noise.
+-		if (hasScene)
+-		{
+-			CTextRenderer textRenderer;
+-			textRenderer.SetCurrentFont(CStrIntern("sans-24"), CStrIntern{});
+-			textRenderer.SetCurrentColor(CColor(1.0f, 1.0f, 1.0f, 1.0f));
+-			textRenderer.Put(20.0f, 30.0f, "0 A.D. WASM - real text via FreeType");
+-			textRenderer.PrintfAt(20.0f, 60.0f, L"turn %u - hashes ok %d",
+-				g_State->turn, g_State->hashesOk);
+-			canvas.DrawText(textRenderer);
+-		}
+-
+-		// Native order (CRenderer::RenderFrame2D): upload the dirty glyph
+-		// atlases after the draws; glyphs rasterized this frame become
+-		// visible on the next one.
+-		g_Renderer.GetFontManager().UploadAtlasTexturesToGPU(dcc);
+-	}
+-
+-	dcc->EndFramebufferPass();
+-
+-	g_Renderer.EndFrame();
+-	dcc->Flush();
+-	swapChain->Present();
++	g_Renderer.RenderFrame(true);
+ 
+ 	if (++g_State->framesRendered == 1)
+-		debug_printf("SPIKE: first CRenderer frame presented\n");
++		debug_printf("SPIKE: first native CRenderer frame presented\n");
+ }
+ 
+ void MainLoopIteration()
+@@ -714,21 +710,17 @@ void MainLoopIteration()
+ 		}
+ 	}
+ 
+-	// Input: drain the SDL queue the Emscripten SDL2 port fills from
+-	// browser canvas events and dispatch through the native chain
+-	// (in_dispatch_event -> gui_handler -> CGUIManager -> CGUI). Guarded on
+-	// GetPageCount(): CGUIManager::top() has ENSURE(m_PageStack.size()),
+-	// and after the OK click closes the page the mouse-up of that same
+-	// click would hit it. Native never reaches that state because main.cpp
+-	// shuts the engine down when TickObjects returns a value; this spike
+-	// keeps running, so late events are drained and dropped instead.
+-	if (g_State->rendererReady && g_GUI)
++	// Input: drain the SDL queue the Emscripten SDL2 port fills from browser
++	// canvas events and dispatch every event through the native chain. Both the
++	// GUI and game-view handlers now degrade cleanly when their capability is
++	// absent, so an empty page stack no longer blocks camera input.
++	if (g_State->rendererReady)
+ 	{
+ 		SDL_Event ev{};
+ 		while (in_poll_event(ev))
+ 		{
+-			if (g_GUI->GetPageCount() != 0)
+-				in_dispatch_event(ev);
++			LogCameraInputEvent(ev);
++			in_dispatch_event(ev);
+ 		}
+ 	}
+ 
+@@ -755,6 +747,17 @@ void MainLoopIteration()
+ 			RunL10nProbe();
+ 	}
+ 
++	if (g_State->rendererReady && g_State->gameStarted && g_Game && g_Game->GetView())
++	{
++		const double now = timer_Time();
++		const float deltaRealTime = g_State->lastFrameTime == 0.0 ?
++			1.0f / 60.0f : std::clamp(static_cast<float>(now - g_State->lastFrameTime),
++				1.0f / 240.0f, 0.1f);
++		g_State->lastFrameTime = now;
++		g_Game->GetView()->Update(deltaRealTime);
++		MaybeLogCameraChange();
++	}
++
+ 	if (g_State->rendererReady)
+ 		RenderFrame();
+ }
+@@ -824,7 +827,6 @@ int main(int argc, char* argv[])
+ 
+ 	g_State = new VisualState();
+ 	g_State->noRender = args.Has("norender");
+-	g_State->noGuiDraw = args.Has("noguidraw");
+ 	g_State->scriptEngine = std::make_unique<ScriptEngine>();
+ 	g_State->xeromycesEngine = std::make_unique<CXeromycesEngine>();
+ 	g_State->taskManager = std::make_unique<Threading::TaskManager>();
+@@ -871,7 +873,8 @@ int main(int argc, char* argv[])
+ 		ApplyBrowserConfig();
+ 		g_State->guiScriptInterface =
+ 			std::make_unique<ScriptInterface>("Engine", "gui", *g_ScriptContext);
+-		InitGraphics(args, 0, {}, *g_ScriptContext, *g_State->guiScriptInterface);
++		const int graphicsFlags = args.Has("replay") ? INIT_NO_GUI : 0;
++		InitGraphics(args, graphicsFlags, {}, *g_ScriptContext, *g_State->guiScriptInterface);
+ 		g_State->rendererReady = true;
+ 		debug_printf("SPIKE: InitGraphics() done (%dx%d, %zu page(s) on the stack)\n",
+ 			g_xres, g_yres, g_GUI ? g_GUI->GetPageCount() : 0);

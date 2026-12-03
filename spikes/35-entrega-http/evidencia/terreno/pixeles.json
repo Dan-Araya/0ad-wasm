@@ -1,0 +1,594 @@
+{
+  "evidencia": {
+    "03-etxe-en-obra": {
+      "dimensiones": [
+        1024,
+        768
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "09-etxe-completa": {
+      "dimensiones": [
+        1024,
+        768
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "13-velocidad-2x": {
+      "dimensiones": [
+        1024,
+        768
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "16-base-tras-baja": {
+      "dimensiones": [
+        1024,
+        768
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "17-velocidad-1x": {
+      "dimensiones": [
+        1024,
+        768
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "19-fin-ventana-avanzada": {
+      "dimensiones": [
+        1024,
+        768
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "20-resultado-conquista": {
+      "dimensiones": [
+        1024,
+        768
+      ],
+      "limites": [
+        82,
+        649,
+        194,
+        760
+      ],
+      "total": 2678,
+      "franja_escena": 0,
+      "resto": 2678
+    },
+    "combate-687": {
+      "dimensiones": [
+        1024,
+        768
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "combate-732": {
+      "dimensiones": [
+        1024,
+        768
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    }
+  },
+  "intento-interrumpido": {
+    "combate-686": {
+      "dimensiones": [
+        1024,
+        768
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "turno-2689": {
+      "dimensiones": [
+        1024,
+        768
+      ],
+      "limites": [
+        81,
+        569,
+        496,
+        761
+      ],
+      "total": 17238,
+      "franja_escena": 0,
+      "resto": 17238
+    }
+  },
+  "serie-menu-actual": {
+    "35-centro": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "35-ciervo": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "35-este": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "35-gala": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "35-ibera": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "35-noreste": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "35-noroeste": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "35-norte": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "35-oeste": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "35-sur": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "35-sureste": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "35-suroeste": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "687-combate": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "687-ibera": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    }
+  },
+  "serie-menu-base": {
+    "35-centro": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "35-ciervo": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "35-este": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": [
+        410,
+        582,
+        434,
+        607
+      ],
+      "total": 648,
+      "franja_escena": 0,
+      "resto": 648
+    },
+    "35-gala": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "35-ibera": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "35-noreste": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": [
+        410,
+        582,
+        434,
+        607
+      ],
+      "total": 649,
+      "franja_escena": 0,
+      "resto": 649
+    },
+    "35-noroeste": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": [
+        410,
+        582,
+        434,
+        607
+      ],
+      "total": 649,
+      "franja_escena": 0,
+      "resto": 649
+    },
+    "35-norte": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": [
+        410,
+        582,
+        434,
+        607
+      ],
+      "total": 648,
+      "franja_escena": 0,
+      "resto": 648
+    },
+    "35-oeste": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "35-sur": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "35-sureste": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "35-suroeste": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "687-combate": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "687-ibera": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    }
+  },
+  "serie-replay-actual": {
+    "replay-200": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "replay-2700": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "replay-50": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "replay-500": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "replay-6000": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "replay-6900": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "replay-700": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "replay-final": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    }
+  },
+  "serie-replay-base": {
+    "replay-200": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "replay-2700": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "replay-50": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "replay-500": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "replay-6000": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "replay-6900": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "replay-700": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    },
+    "replay-final": {
+      "dimensiones": [
+        818,
+        614
+      ],
+      "limites": null,
+      "total": 0,
+      "franja_escena": 0,
+      "resto": 0
+    }
+  }
+}

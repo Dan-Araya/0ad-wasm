@@ -1,0 +1,69 @@
+From 4b9e9fe3354b38efd5faea8bf61e0e8f30d59c30 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 8 Aug 2026 16:43:47 -0400
+Subject: [PATCH 51/92] Define the engine quit contract in the visual entry
+ point
+
+QuitEngine, IsQuitRequested and RestartEngine are defined by main.cpp,
+which this entry point replaces. They were not missing libraries but a
+contract the port had left unwritten: GuiScriptingInit registers
+QuitEngine as Engine.Exit in the GUI realm through JSInterface_Main, and
+CCmpAIManager does the same in the AI realm, so the link was leaving
+stubs that abort on the first call.
+
+Quitting means something else in a browser tab. There is no process to
+end, so QuitEngine stops the main loop and leaves the module alive with
+the last frame on screen; restarting into Atlas has no meaning at all.
+Upstream stubs the same three in ps/tests/stub_impl_hack.h for the test
+runner, as no-ops.
+---
+ source/main_wasm_visual.cpp | 29 +++++++++++++++++++++++++++++
+ 1 file changed, 29 insertions(+)
+
+diff --git a/source/main_wasm_visual.cpp b/source/main_wasm_visual.cpp
+index 481d884e0f..4a233cf112 100644
+--- a/source/main_wasm_visual.cpp
++++ b/source/main_wasm_visual.cpp
+@@ -217,6 +217,9 @@ struct VisualState
+ 	// opening or closing (Engine.OpenChildPage from the mod's JS) leaves a
+ 	// line in the log instead of only a change on screen.
+ 	size_t guiPageCount = 0;
++	// Set by QuitEngine (Engine.Exit from JS); read by IsQuitRequested, as
++	// the quit flag of main.cpp does natively.
++	bool quitRequested = false;
+ 	SDL_Window* window = nullptr;
+ 	std::unique_ptr<Renderer::Backend::IDevice> device;
+ 	std::unique_ptr<Renderer::Backend::ISwapChain> swapChain;
+@@ -887,6 +890,32 @@ void MainLoopIteration()
+ 
+ } // anonymous namespace
+ 
++// Normally defined by main.cpp, which this entry point replaces. The GUI
++// scripting surface registers QuitEngine as Engine.Exit in two realms (the
++// GUI's, through JSInterface_Main, and the AI's, through CCmpAIManager), so
++// without these the link leaves stubs that abort at the first call.
++//
++// Quitting means something different in a browser tab: there is no process
++// to end, so the main loop stops and the module stays alive with the last
++// frame on screen. Restarting into Atlas has no meaning at all here.
++void QuitEngine(int exitStatus)
++{
++	debug_printf("SPIKE: QuitEngine(%d) - stopping the main loop\n", exitStatus);
++	if (g_State)
++		g_State->quitRequested = true;
++	emscripten_cancel_main_loop();
++}
++
++bool IsQuitRequested()
++{
++	return g_State && g_State->quitRequested;
++}
++
++void RestartEngine()
++{
++	debug_printf("SPIKE: RestartEngine() is not supported in the browser\n");
++}
++
+ int main(int argc, char* argv[])
+ {
+ 	debug_printf("0 A.D. WASM - visual spike entry\n");

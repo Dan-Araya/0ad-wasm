@@ -1,0 +1,99 @@
+{
+  "startup": {
+    "revision": "aa66754b1fcd868a6a77ffccff9e0b79bf1552c8d83c8d013f88cd9333940d93",
+    "profiles": [],
+    "startup": {
+      "label": "startup",
+      "files": 223,
+      "networkBytes": 5540704,
+      "cacheBytes": 0,
+      "localBytes": 0,
+      "failures": [],
+      "ms": 3942
+    },
+    "groups": {}
+  },
+  "late": {
+    "probe": "art/textures/ui/pregame/backgrounds/kush1_1.png.cached.dds",
+    "before": 0,
+    "result": {
+      "name": "pregame-backgrounds",
+      "reused": false,
+      "label": "group pregame-backgrounds",
+      "files": 4,
+      "networkBytes": 11185472,
+      "cacheBytes": 0,
+      "localBytes": 0,
+      "failures": [],
+      "ms": 9322,
+      "vfsProbes": {
+        "art/textures/ui/pregame/backgrounds/kush1_1.png.cached.dds": true,
+        "art/textures/ui/pregame/backgrounds/kush1_2.png.cached.dds": true,
+        "art/textures/ui/pregame/backgrounds/kush1_3.png.cached.dds": true,
+        "art/textures/ui/pregame/backgrounds/kush1_4.png.cached.dds": true
+      }
+    },
+    "reused": {
+      "name": "pregame-backgrounds",
+      "reused": true,
+      "label": "group pregame-backgrounds",
+      "files": 4,
+      "networkBytes": 11185472,
+      "cacheBytes": 0,
+      "localBytes": 0,
+      "failures": [],
+      "ms": 9322,
+      "vfsProbes": {
+        "art/textures/ui/pregame/backgrounds/kush1_1.png.cached.dds": true,
+        "art/textures/ui/pregame/backgrounds/kush1_2.png.cached.dds": true,
+        "art/textures/ui/pregame/backgrounds/kush1_3.png.cached.dds": true,
+        "art/textures/ui/pregame/backgrounds/kush1_4.png.cached.dds": true
+      }
+    }
+  },
+  "menuNetwork": {
+    "bytes": 32670823,
+    "requests": 232,
+    "assets": 16770037
+  },
+  "menuReload": {
+    "revision": "aa66754b1fcd868a6a77ffccff9e0b79bf1552c8d83c8d013f88cd9333940d93",
+    "profiles": [],
+    "startup": {
+      "label": "startup",
+      "files": 223,
+      "networkBytes": 0,
+      "cacheBytes": 5540704,
+      "localBytes": 0,
+      "failures": [],
+      "ms": 98
+    },
+    "groups": {}
+  },
+  "menuReloadNetwork": {
+    "bytes": 104,
+    "requests": 4,
+    "assets": 0
+  },
+  "replay": {
+    "revision": "aa66754b1fcd868a6a77ffccff9e0b79bf1552c8d83c8d013f88cd9333940d93",
+    "profiles": [
+      "replay"
+    ],
+    "startup": {
+      "label": "startup",
+      "files": 2780,
+      "networkBytes": 32895630,
+      "cacheBytes": 5540704,
+      "localBytes": 0,
+      "failures": [],
+      "ms": 17034
+    },
+    "groups": {}
+  },
+  "replayNetwork": {
+    "bytes": 33376886,
+    "requests": 2561,
+    "assets": 33374316
+  }
+}

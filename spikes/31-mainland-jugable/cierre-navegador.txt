@@ -1,0 +1,10 @@
+ERROR: CCacheLoader failed to find archived or source file for: "simulation/templates/rubble/rubble_stone_2x2.xml"
+ERROR: Failed to load entity template 'decay|rubble/rubble_stone_2x2'
+ERROR: Error in timer on entity 1479, IID7, function Attack: TypeError: cmpSpawnedPosition is null
+ERROR: CCacheLoader failed to find archived or source file for: "art/textures/ui/session/icons/bkg/background_circle_gaia.png"
+ERROR: CCacheLoader failed to find archived or source file for: "art/textures/ui/session/minimap-observer-flare.png"
+SPIKE: exit path buttons [{"name":"mbButton1","caption":"Stay","x":318,"y":452},{"name":"mbButton2","caption":"Quit and View Summary","x":509,"y":452},{"name":"mbButton3","caption":"Quit","x":704,"y":452}]
+ERROR: CCacheLoader failed to find archived or source file for: "art/textures/ui/session/icons/defeat.png"
+ERROR: CCacheLoader failed to find archived or source file for: "art/textures/ui/session/icons/victory.png"
+SPIKE: match closed; g_Game destroyed (1 closed so far)
+SPIKE: exit path buttons [{"name":"continueButton","caption":"Continue","x":914,"y":734}]

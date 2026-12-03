@@ -1,0 +1,6 @@
+await click(35,667,"left","volver a la base tras la baja"); await sleep(400); await shot("16-base-tras-baja"); return await replay()
+return record("origen del reloj del navegador",await evaluate("performance.timeOrigin"))
+globalThis.waitTurn = async target => { let last; while ((last = await turn()) < target) { record("progreso hacia turno " + target,last); await sleep(25000); } return last; };
+return record("umbral de partida avanzada",await waitTurn(5700))
+return await speed("1×",195,"17-velocidad-1x")
+await sleep(350); await shot("18-base-avanzada"); record("inicio ventana avanzada a 1×, cámara en la base",await turn()); const stats=await frames("frames-avanzada",30); record("fin ventana avanzada",await turn()); await shot("19-fin-ventana-avanzada"); return stats

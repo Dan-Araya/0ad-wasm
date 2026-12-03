@@ -1,0 +1,1425 @@
+{
+  "ref1-fria": {
+    "timing": {
+      "navigationToMenuMs": 79881,
+      "navigationToSetupMs": 80912,
+      "setupToStartClickMs": 306,
+      "startToOrderMs": 42780,
+      "navigationToOrderMs": 123998,
+      "navigationToFrameMs": 79396,
+      "startToSessionMs": 36147,
+      "sessionToOrderMs": 6633
+    },
+    "webgl": {
+      "renderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (CML GT2), OpenGL ES 3.2)",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "viewport": [
+        1708,
+        833,
+        0.800000011920929
+      ]
+    },
+    "startup": {
+      "label": "startup",
+      "files": 6962,
+      "networkBytes": 465522439,
+      "cacheBytes": 0,
+      "localBytes": 0,
+      "failures": [],
+      "ms": 75938
+    },
+    "local": {
+      "first": 845,
+      "last": 76780.79999999981,
+      "totals": {
+        "cacheLookup": {
+          "count": 6962,
+          "ms": 3131.9000000199303,
+          "bytes": 0
+        },
+        "cacheWrite": {
+          "count": 6962,
+          "ms": 314694.1000001021,
+          "bytes": 0
+        },
+        "memfsWrite": {
+          "count": 6955,
+          "ms": 950.8999999519438,
+          "bytes": 465457939
+        }
+      }
+    },
+    "httpToOrder": {
+      "requests": 6967,
+      "bytesCDP": 472067410,
+      "statuses": {
+        "200": 6966,
+        "404": 1
+      }
+    },
+    "httpAssets": {
+      "requests": 6962,
+      "bytesCDP": 467227324,
+      "statuses": {
+        "200": 6962
+      },
+      "wallMs": 74741.2,
+      "waitingUnionMs": 74377.8,
+      "transferUnionMs": 73859.3,
+      "waitingAndTransferOverlapMs": 73496.0,
+      "clock": "recepción CDP",
+      "waitingLaneMs": 569860.4,
+      "transferLaneMs": 308500.7
+    },
+    "memory": {
+      "samples": 370,
+      "peakChromePssKiB": 921740,
+      "peakRendererPssKiB": 708010
+    },
+    "scenario": {
+      "map": "maps/random/mainland",
+      "Size": 128,
+      "Seed": 42,
+      "Biome": "generic/temperate",
+      "AISeed": 0,
+      "VictoryConditions": [
+        "conquest"
+      ],
+      "PlayerData": [
+        {
+          "AI": false,
+          "Civ": "iber",
+          "Color": {
+            "r": 10,
+            "g": 10,
+            "b": 190
+          },
+          "Name": "web_user",
+          "Removed": false,
+          "Team": -1
+        },
+        {
+          "AI": "petra",
+          "AIDiff": 3,
+          "AIBehavior": "balanced",
+          "Civ": "gaul",
+          "Color": {
+            "r": 230,
+            "g": 10,
+            "b": 10
+          },
+          "Name": "Cativolcus",
+          "Removed": false,
+          "Team": -1
+        }
+      ]
+    },
+    "mounted": null,
+    "recovered": null
+  },
+  "ref1-cache": {
+    "timing": {
+      "navigationToMenuMs": 33282,
+      "navigationToSetupMs": 34110,
+      "setupToStartClickMs": 316,
+      "startToOrderMs": 42995,
+      "navigationToOrderMs": 77421,
+      "navigationToFrameMs": 33104,
+      "startToSessionMs": 15859,
+      "sessionToOrderMs": 27136
+    },
+    "webgl": {
+      "renderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (CML GT2), OpenGL ES 3.2)",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "viewport": [
+        1708,
+        833,
+        0.800000011920929
+      ]
+    },
+    "startup": {
+      "label": "startup",
+      "files": 6962,
+      "networkBytes": 0,
+      "cacheBytes": 465522439,
+      "localBytes": 0,
+      "failures": [],
+      "ms": 5046
+    },
+    "local": {
+      "first": 603.0999999996275,
+      "last": 5543.399999999441,
+      "totals": {
+        "cacheLookup": {
+          "count": 6962,
+          "ms": 17672.500000067055,
+          "bytes": 0
+        },
+        "memfsWrite": {
+          "count": 6955,
+          "ms": 828.6999999815598,
+          "bytes": 465457939
+        }
+      }
+    },
+    "httpToOrder": {
+      "requests": 5,
+      "bytesCDP": 1449,
+      "statuses": {
+        "304": 4,
+        "404": 1
+      }
+    },
+    "httpAssets": {
+      "requests": 0,
+      "bytesCDP": 0,
+      "statuses": {},
+      "wallMs": 0,
+      "waitingUnionMs": 0,
+      "transferUnionMs": 0,
+      "waitingAndTransferOverlapMs": 0,
+      "clock": "recepción CDP",
+      "waitingLaneMs": 0,
+      "transferLaneMs": 0
+    },
+    "memory": {
+      "samples": 112,
+      "peakChromePssKiB": 1027490,
+      "peakRendererPssKiB": 851805
+    },
+    "scenario": {
+      "map": "maps/random/mainland",
+      "Size": 128,
+      "Seed": 42,
+      "Biome": "generic/temperate",
+      "AISeed": 0,
+      "VictoryConditions": [
+        "conquest"
+      ],
+      "PlayerData": [
+        {
+          "AI": false,
+          "Civ": "iber",
+          "Color": {
+            "r": 10,
+            "g": 10,
+            "b": 190
+          },
+          "Name": "web_user",
+          "Removed": false,
+          "Team": -1
+        },
+        {
+          "AI": "petra",
+          "AIDiff": 3,
+          "AIBehavior": "balanced",
+          "Civ": "gaul",
+          "Color": {
+            "r": 230,
+            "g": 10,
+            "b": 10
+          },
+          "Name": "Ambiorix",
+          "Removed": false,
+          "Team": -1
+        }
+      ]
+    },
+    "mounted": null,
+    "recovered": null
+  },
+  "cand1-fria": {
+    "timing": {
+      "navigationToMenuMs": 31073,
+      "navigationToSetupMs": 32016,
+      "setupToStartClickMs": 300,
+      "startToOrderMs": 39429,
+      "navigationToOrderMs": 71745,
+      "navigationToFrameMs": 30374,
+      "startToSessionMs": 16452,
+      "sessionToOrderMs": 22977
+    },
+    "webgl": {
+      "renderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (CML GT2), OpenGL ES 3.2)",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "viewport": [
+        1708,
+        833,
+        0.800000011920929
+      ]
+    },
+    "startup": {
+      "label": "startup",
+      "files": 6962,
+      "networkBytes": 192785979,
+      "cacheBytes": 0,
+      "decodedBytes": 465522439,
+      "packs": 98,
+      "retries": 0,
+      "attempts": 98,
+      "gzipMs": 4650.20000000298,
+      "hashMs": 846.8000000007451,
+      "mountMs": 571.5000000037253,
+      "cachePutMs": 2399.699999988079,
+      "fetchMs": 26578.900000004098,
+      "bodyMs": 90996.99999999627,
+      "ms": 16237
+    },
+    "local": {
+      "first": 955.8000000007451,
+      "last": 17084.199999999255,
+      "totals": {
+        "cacheLookup": {
+          "count": 98,
+          "ms": 845.3999999947846,
+          "bytes": 0
+        },
+        "memfsWrite": {
+          "count": 6955,
+          "ms": 558.8000000100583,
+          "bytes": 465457939
+        },
+        "cacheWrite": {
+          "count": 98,
+          "ms": 2292.5999999903142,
+          "bytes": 0
+        }
+      }
+    },
+    "httpToOrder": {
+      "requests": 103,
+      "bytesCDP": 197700890,
+      "statuses": {
+        "200": 102,
+        "404": 1
+      }
+    },
+    "httpAssets": {
+      "requests": 98,
+      "bytesCDP": 192811121,
+      "statuses": {
+        "200": 98
+      },
+      "wallMs": 27621.5,
+      "waitingUnionMs": 26235.0,
+      "transferUnionMs": 27516.3,
+      "waitingAndTransferOverlapMs": 26175.8,
+      "clock": "recepción CDP",
+      "waitingLaneMs": 51017.1,
+      "transferLaneMs": 161375.0
+    },
+    "memory": {
+      "samples": 175,
+      "peakChromePssKiB": 984149,
+      "peakRendererPssKiB": 861677
+    },
+    "scenario": {
+      "map": "maps/random/mainland",
+      "Size": 128,
+      "Seed": 42,
+      "Biome": "generic/temperate",
+      "AISeed": 0,
+      "VictoryConditions": [
+        "conquest"
+      ],
+      "PlayerData": [
+        {
+          "AI": false,
+          "Civ": "iber",
+          "Color": {
+            "r": 10,
+            "g": 10,
+            "b": 190
+          },
+          "Name": "web_user",
+          "Removed": false,
+          "Team": -1
+        },
+        {
+          "AI": "petra",
+          "AIDiff": 3,
+          "AIBehavior": "balanced",
+          "Civ": "gaul",
+          "Color": {
+            "r": 230,
+            "g": 10,
+            "b": 10
+          },
+          "Name": "Cingetorix",
+          "Removed": false,
+          "Team": -1
+        }
+      ]
+    },
+    "mounted": null,
+    "recovered": null
+  },
+  "cand1-cache": {
+    "timing": {
+      "navigationToMenuMs": 5102,
+      "navigationToSetupMs": 5962,
+      "setupToStartClickMs": 329,
+      "startToOrderMs": 20792,
+      "navigationToOrderMs": 27083,
+      "navigationToFrameMs": 4893,
+      "startToSessionMs": 15378,
+      "sessionToOrderMs": 5414
+    },
+    "webgl": {
+      "renderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (CML GT2), OpenGL ES 3.2)",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "viewport": [
+        1708,
+        833,
+        0.800000011920929
+      ]
+    },
+    "startup": {
+      "label": "startup",
+      "files": 6962,
+      "networkBytes": 0,
+      "cacheBytes": 192785979,
+      "decodedBytes": 465522439,
+      "packs": 98,
+      "retries": 0,
+      "attempts": 98,
+      "gzipMs": 10363.5,
+      "hashMs": 678.3000000026077,
+      "mountMs": 614.7999999858439,
+      "cachePutMs": 0,
+      "fetchMs": 0,
+      "bodyMs": 12181.200000001118,
+      "ms": 3708
+    },
+    "local": {
+      "first": 596.1999999992549,
+      "last": 4192.4000000003725,
+      "totals": {
+        "cacheLookup": {
+          "count": 98,
+          "ms": 4541.200000004843,
+          "bytes": 0
+        },
+        "memfsWrite": {
+          "count": 6955,
+          "ms": 603.1999999843538,
+          "bytes": 465457939
+        }
+      }
+    },
+    "httpToOrder": {
+      "requests": 5,
+      "bytesCDP": 1449,
+      "statuses": {
+        "304": 4,
+        "404": 1
+      }
+    },
+    "httpAssets": {
+      "requests": 0,
+      "bytesCDP": 0,
+      "statuses": {},
+      "wallMs": 0,
+      "waitingUnionMs": 0,
+      "transferUnionMs": 0,
+      "waitingAndTransferOverlapMs": 0,
+      "clock": "recepción CDP",
+      "waitingLaneMs": 0,
+      "transferLaneMs": 0
+    },
+    "memory": {
+      "samples": 93,
+      "peakChromePssKiB": 1399973,
+      "peakRendererPssKiB": 1037261
+    },
+    "scenario": {
+      "map": "maps/random/mainland",
+      "Size": 128,
+      "Seed": 42,
+      "Biome": "generic/temperate",
+      "AISeed": 0,
+      "VictoryConditions": [
+        "conquest"
+      ],
+      "PlayerData": [
+        {
+          "AI": false,
+          "Civ": "iber",
+          "Color": {
+            "r": 10,
+            "g": 10,
+            "b": 190
+          },
+          "Name": "web_user",
+          "Removed": false,
+          "Team": -1
+        },
+        {
+          "AI": "petra",
+          "AIDiff": 3,
+          "AIBehavior": "balanced",
+          "Civ": "gaul",
+          "Color": {
+            "r": 230,
+            "g": 10,
+            "b": 10
+          },
+          "Name": "Valetiacus",
+          "Removed": false,
+          "Team": -1
+        }
+      ]
+    },
+    "mounted": null,
+    "recovered": null
+  },
+  "cand2-fria": {
+    "timing": {
+      "navigationToMenuMs": 18859,
+      "navigationToSetupMs": 19941,
+      "setupToStartClickMs": 308,
+      "startToOrderMs": 262046,
+      "navigationToOrderMs": 282295,
+      "navigationToFrameMs": 18459,
+      "startToSessionMs": 17514,
+      "sessionToOrderMs": 244532
+    },
+    "webgl": {
+      "renderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (CML GT2), OpenGL ES 3.2)",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "viewport": [
+        1708,
+        833,
+        0.800000011920929
+      ]
+    },
+    "startup": {
+      "label": "startup",
+      "files": 6962,
+      "networkBytes": 192785979,
+      "cacheBytes": 0,
+      "decodedBytes": 465522439,
+      "packs": 98,
+      "retries": 0,
+      "attempts": 98,
+      "gzipMs": 3266.099999992177,
+      "hashMs": 786.3999999910593,
+      "mountMs": 513.9999999981374,
+      "cachePutMs": 1631.9000000003725,
+      "fetchMs": 27713.199999997392,
+      "bodyMs": 91919.50000001676,
+      "ms": 16122
+    },
+    "local": {
+      "first": 920.9000000003725,
+      "last": 16958,
+      "totals": {
+        "cacheLookup": {
+          "count": 98,
+          "ms": 253.00000000931323,
+          "bytes": 0
+        },
+        "memfsWrite": {
+          "count": 6955,
+          "ms": 503.00000000186265,
+          "bytes": 465457939
+        },
+        "cacheWrite": {
+          "count": 98,
+          "ms": 1529.400000007823,
+          "bytes": 0
+        }
+      }
+    },
+    "httpToOrder": {
+      "requests": 103,
+      "bytesCDP": 197700890,
+      "statuses": {
+        "200": 102,
+        "404": 1
+      }
+    },
+    "httpAssets": {
+      "requests": 98,
+      "bytesCDP": 192811121,
+      "statuses": {
+        "200": 98
+      },
+      "wallMs": 15988.6,
+      "waitingUnionMs": 14909.2,
+      "transferUnionMs": 15964.9,
+      "waitingAndTransferOverlapMs": 14885.5,
+      "clock": "Chrome",
+      "waitingLaneMs": 27689.5,
+      "transferLaneMs": 90420.4
+    },
+    "memory": {
+      "samples": 200,
+      "peakChromePssKiB": 1085078,
+      "peakRendererPssKiB": 858829
+    },
+    "scenario": {
+      "map": "maps/random/mainland",
+      "Size": 128,
+      "Seed": 42,
+      "Biome": "generic/temperate",
+      "AISeed": 0,
+      "VictoryConditions": [
+        "conquest"
+      ],
+      "PlayerData": [
+        {
+          "AI": false,
+          "Civ": "iber",
+          "Color": {
+            "r": 10,
+            "g": 10,
+            "b": 190
+          },
+          "Name": "web_user",
+          "Removed": false,
+          "Team": -1
+        },
+        {
+          "AI": "petra",
+          "AIDiff": 3,
+          "AIBehavior": "balanced",
+          "Civ": "gaul",
+          "Color": {
+            "r": 230,
+            "g": 10,
+            "b": 10
+          },
+          "Name": "Cingetorix",
+          "Removed": false,
+          "Team": -1
+        }
+      ]
+    },
+    "mounted": null,
+    "recovered": null
+  },
+  "cand2-cache": {
+    "timing": {
+      "navigationToMenuMs": 23386,
+      "navigationToSetupMs": 24252,
+      "setupToStartClickMs": 318,
+      "startToOrderMs": 78237,
+      "navigationToOrderMs": 102807,
+      "navigationToFrameMs": 23078,
+      "startToSessionMs": 15643,
+      "sessionToOrderMs": 62594
+    },
+    "webgl": {
+      "renderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (CML GT2), OpenGL ES 3.2)",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "viewport": [
+        1708,
+        833,
+        0.800000011920929
+      ]
+    },
+    "startup": {
+      "label": "startup",
+      "files": 6962,
+      "networkBytes": 0,
+      "cacheBytes": 192785979,
+      "decodedBytes": 465522439,
+      "packs": 98,
+      "retries": 0,
+      "attempts": 98,
+      "gzipMs": 9081.500000003725,
+      "hashMs": 698.6000000089407,
+      "mountMs": 464.69999998807907,
+      "cachePutMs": 0,
+      "fetchMs": 0,
+      "bodyMs": 11201.499999998137,
+      "ms": 3469
+    },
+    "local": {
+      "first": 586.7000000011176,
+      "last": 3922.9000000003725,
+      "totals": {
+        "cacheLookup": {
+          "count": 98,
+          "ms": 4948.600000003353,
+          "bytes": 0
+        },
+        "memfsWrite": {
+          "count": 6955,
+          "ms": 454.7999999858439,
+          "bytes": 465457939
+        }
+      }
+    },
+    "httpToOrder": {
+      "requests": 5,
+      "bytesCDP": 1449,
+      "statuses": {
+        "304": 4,
+        "404": 1
+      }
+    },
+    "httpAssets": {
+      "requests": 0,
+      "bytesCDP": 0,
+      "statuses": {},
+      "wallMs": 0,
+      "waitingUnionMs": 0,
+      "transferUnionMs": 0,
+      "waitingAndTransferOverlapMs": 0,
+      "clock": "recepción CDP",
+      "waitingLaneMs": 0,
+      "transferLaneMs": 0
+    },
+    "memory": {
+      "samples": 94,
+      "peakChromePssKiB": 1182375,
+      "peakRendererPssKiB": 935885
+    },
+    "scenario": {
+      "map": "maps/random/mainland",
+      "Size": 128,
+      "Seed": 42,
+      "Biome": "generic/temperate",
+      "AISeed": 0,
+      "VictoryConditions": [
+        "conquest"
+      ],
+      "PlayerData": [
+        {
+          "AI": false,
+          "Civ": "iber",
+          "Color": {
+            "r": 10,
+            "g": 10,
+            "b": 190
+          },
+          "Name": "web_user",
+          "Removed": false,
+          "Team": -1
+        },
+        {
+          "AI": "petra",
+          "AIDiff": 3,
+          "AIBehavior": "balanced",
+          "Civ": "gaul",
+          "Color": {
+            "r": 230,
+            "g": 10,
+            "b": 10
+          },
+          "Name": "Cingetorix",
+          "Removed": false,
+          "Team": -1
+        }
+      ]
+    },
+    "mounted": null,
+    "recovered": null
+  },
+  "ref2-fria": {
+    "timing": {
+      "navigationToMenuMs": 91781,
+      "navigationToSetupMs": 92769,
+      "setupToStartClickMs": 405,
+      "startToOrderMs": 53775,
+      "navigationToOrderMs": 146949,
+      "navigationToFrameMs": 91538,
+      "startToSessionMs": 18613,
+      "sessionToOrderMs": 35162
+    },
+    "webgl": {
+      "renderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (CML GT2), OpenGL ES 3.2)",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "viewport": [
+        1708,
+        833,
+        0.800000011920929
+      ]
+    },
+    "startup": {
+      "label": "startup",
+      "files": 6962,
+      "networkBytes": 465522439,
+      "cacheBytes": 0,
+      "localBytes": 0,
+      "failures": [],
+      "ms": 77403
+    },
+    "local": {
+      "first": 980.8000000007451,
+      "last": 78277.30000000075,
+      "totals": {
+        "cacheLookup": {
+          "count": 6962,
+          "ms": 5711.400000009686,
+          "bytes": 0
+        },
+        "cacheWrite": {
+          "count": 6962,
+          "ms": 326196.1000000499,
+          "bytes": 0
+        },
+        "memfsWrite": {
+          "count": 6955,
+          "ms": 1400.7999999243766,
+          "bytes": 465457939
+        }
+      }
+    },
+    "httpToOrder": {
+      "requests": 6967,
+      "bytesCDP": 472067410,
+      "statuses": {
+        "200": 6966,
+        "404": 1
+      }
+    },
+    "httpAssets": {
+      "requests": 6962,
+      "bytesCDP": 467227324,
+      "statuses": {
+        "200": 6962
+      },
+      "wallMs": 77284.5,
+      "waitingUnionMs": 75829.5,
+      "transferUnionMs": 74914.1,
+      "waitingAndTransferOverlapMs": 73536.3,
+      "clock": "Chrome",
+      "waitingLaneMs": 581780.1,
+      "transferLaneMs": 294536.8
+    },
+    "memory": {
+      "samples": 354,
+      "peakChromePssKiB": 856689,
+      "peakRendererPssKiB": 633818
+    },
+    "scenario": {
+      "map": "maps/random/mainland",
+      "Size": 128,
+      "Seed": 42,
+      "Biome": "generic/temperate",
+      "AISeed": 0,
+      "VictoryConditions": [
+        "conquest"
+      ],
+      "PlayerData": [
+        {
+          "AI": false,
+          "Civ": "iber",
+          "Color": {
+            "r": 10,
+            "g": 10,
+            "b": 190
+          },
+          "Name": "web_user",
+          "Removed": false,
+          "Team": -1
+        },
+        {
+          "AI": "petra",
+          "AIDiff": 3,
+          "AIBehavior": "balanced",
+          "Civ": "gaul",
+          "Color": {
+            "r": 230,
+            "g": 10,
+            "b": 10
+          },
+          "Name": "Cingetorix",
+          "Removed": false,
+          "Team": -1
+        }
+      ]
+    },
+    "mounted": null,
+    "recovered": null
+  },
+  "ref2-cache": {
+    "timing": {
+      "navigationToMenuMs": 29274,
+      "navigationToSetupMs": 30124,
+      "setupToStartClickMs": 290,
+      "startToOrderMs": 48833,
+      "navigationToOrderMs": 79247,
+      "navigationToFrameMs": 28993,
+      "startToSessionMs": 46544,
+      "sessionToOrderMs": 2289
+    },
+    "webgl": {
+      "renderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (CML GT2), OpenGL ES 3.2)",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "viewport": [
+        1708,
+        833,
+        0.800000011920929
+      ]
+    },
+    "startup": {
+      "label": "startup",
+      "files": 6962,
+      "networkBytes": 0,
+      "cacheBytes": 465522439,
+      "localBytes": 0,
+      "failures": [],
+      "ms": 4627
+    },
+    "local": {
+      "first": 592,
+      "last": 5114.60000000149,
+      "totals": {
+        "cacheLookup": {
+          "count": 6962,
+          "ms": 12741.19999999553,
+          "bytes": 0
+        },
+        "memfsWrite": {
+          "count": 6955,
+          "ms": 672.1999999750406,
+          "bytes": 465457939
+        }
+      }
+    },
+    "httpToOrder": {
+      "requests": 5,
+      "bytesCDP": 1449,
+      "statuses": {
+        "304": 4,
+        "404": 1
+      }
+    },
+    "httpAssets": {
+      "requests": 0,
+      "bytesCDP": 0,
+      "statuses": {},
+      "wallMs": 0,
+      "waitingUnionMs": 0,
+      "transferUnionMs": 0,
+      "waitingAndTransferOverlapMs": 0,
+      "clock": "recepción CDP",
+      "waitingLaneMs": 0,
+      "transferLaneMs": 0
+    },
+    "memory": {
+      "samples": 46,
+      "peakChromePssKiB": 1094774,
+      "peakRendererPssKiB": 867103
+    },
+    "scenario": {
+      "map": "maps/random/mainland",
+      "Size": 128,
+      "Seed": 42,
+      "Biome": "generic/temperate",
+      "AISeed": 0,
+      "VictoryConditions": [
+        "conquest"
+      ],
+      "PlayerData": [
+        {
+          "AI": false,
+          "Civ": "iber",
+          "Color": {
+            "r": 10,
+            "g": 10,
+            "b": 190
+          },
+          "Name": "web_user",
+          "Removed": false,
+          "Team": -1
+        },
+        {
+          "AI": "petra",
+          "AIDiff": 3,
+          "AIBehavior": "balanced",
+          "Civ": "gaul",
+          "Color": {
+            "r": 230,
+            "g": 10,
+            "b": 10
+          },
+          "Name": "Divico",
+          "Removed": false,
+          "Team": -1
+        }
+      ]
+    },
+    "mounted": null,
+    "recovered": null
+  },
+  "cand3-fria": {
+    "timing": {
+      "navigationToMenuMs": 36681,
+      "navigationToSetupMs": 37633,
+      "setupToStartClickMs": 319,
+      "startToOrderMs": 57282,
+      "navigationToOrderMs": 95234,
+      "navigationToFrameMs": 36510,
+      "startToSessionMs": 52853,
+      "sessionToOrderMs": 4429
+    },
+    "webgl": {
+      "renderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (CML GT2), OpenGL ES 3.2)",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "viewport": [
+        1708,
+        833,
+        0.800000011920929
+      ]
+    },
+    "startup": {
+      "label": "startup",
+      "files": 6962,
+      "networkBytes": 192785979,
+      "cacheBytes": 0,
+      "decodedBytes": 465522439,
+      "packs": 98,
+      "retries": 0,
+      "attempts": 98,
+      "gzipMs": 3722.700000004843,
+      "hashMs": 767.0000000037253,
+      "mountMs": 557.5000000018626,
+      "cachePutMs": 2246.4000000003725,
+      "fetchMs": 27331.099999997765,
+      "bodyMs": 91289.79999999143,
+      "ms": 16197
+    },
+    "local": {
+      "first": 944.5,
+      "last": 17047.300000000745,
+      "totals": {
+        "cacheLookup": {
+          "count": 98,
+          "ms": 765.9000000003725,
+          "bytes": 0
+        },
+        "memfsWrite": {
+          "count": 6955,
+          "ms": 544.4000000115484,
+          "bytes": 465457939
+        },
+        "cacheWrite": {
+          "count": 98,
+          "ms": 2134.7999999988824,
+          "bytes": 0
+        }
+      }
+    },
+    "httpToOrder": {
+      "requests": 103,
+      "bytesCDP": 197700890,
+      "statuses": {
+        "200": 102,
+        "404": 1
+      }
+    },
+    "httpAssets": {
+      "requests": 98,
+      "bytesCDP": 192811121,
+      "statuses": {
+        "200": 98
+      },
+      "wallMs": 16059.4,
+      "waitingUnionMs": 14879.4,
+      "transferUnionMs": 16035.3,
+      "waitingAndTransferOverlapMs": 14855.3,
+      "clock": "Chrome",
+      "waitingLaneMs": 27297.4,
+      "transferLaneMs": 89638.2
+    },
+    "memory": {
+      "samples": 118,
+      "peakChromePssKiB": 1008477,
+      "peakRendererPssKiB": 818146
+    },
+    "scenario": {
+      "map": "maps/random/mainland",
+      "Size": 128,
+      "Seed": 42,
+      "Biome": "generic/temperate",
+      "AISeed": 0,
+      "VictoryConditions": [
+        "conquest"
+      ],
+      "PlayerData": [
+        {
+          "AI": false,
+          "Civ": "iber",
+          "Color": {
+            "r": 10,
+            "g": 10,
+            "b": 190
+          },
+          "Name": "web_user",
+          "Removed": false,
+          "Team": -1
+        },
+        {
+          "AI": "petra",
+          "AIDiff": 3,
+          "AIBehavior": "balanced",
+          "Civ": "gaul",
+          "Color": {
+            "r": 230,
+            "g": 10,
+            "b": 10
+          },
+          "Name": "Ambiorix",
+          "Removed": false,
+          "Team": -1
+        }
+      ]
+    },
+    "mounted": null,
+    "recovered": null
+  },
+  "cand3-cache": {
+    "timing": {
+      "navigationToMenuMs": 12763,
+      "navigationToSetupMs": 13594,
+      "setupToStartClickMs": 298,
+      "startToOrderMs": 71254,
+      "navigationToOrderMs": 85146,
+      "navigationToFrameMs": 12494,
+      "startToSessionMs": 15880,
+      "sessionToOrderMs": 55374
+    },
+    "webgl": {
+      "renderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (CML GT2), OpenGL ES 3.2)",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "viewport": [
+        1708,
+        833,
+        0.800000011920929
+      ]
+    },
+    "startup": {
+      "label": "startup",
+      "files": 6962,
+      "networkBytes": 0,
+      "cacheBytes": 192785979,
+      "decodedBytes": 465522439,
+      "packs": 98,
+      "retries": 0,
+      "attempts": 98,
+      "gzipMs": 14313.699999982491,
+      "hashMs": 1095.2000000067055,
+      "mountMs": 1067.0000000093132,
+      "cachePutMs": 0,
+      "fetchMs": 0,
+      "bodyMs": 20742.90000000596,
+      "ms": 5755
+    },
+    "local": {
+      "first": 552.8000000007451,
+      "last": 6197.4000000003725,
+      "totals": {
+        "cacheLookup": {
+          "count": 98,
+          "ms": 7668.999999994412,
+          "bytes": 0
+        },
+        "memfsWrite": {
+          "count": 6955,
+          "ms": 1056.5000000186265,
+          "bytes": 465457939
+        }
+      }
+    },
+    "httpToOrder": {
+      "requests": 5,
+      "bytesCDP": 1449,
+      "statuses": {
+        "304": 4,
+        "404": 1
+      }
+    },
+    "httpAssets": {
+      "requests": 0,
+      "bytesCDP": 0,
+      "statuses": {},
+      "wallMs": 0,
+      "waitingUnionMs": 0,
+      "transferUnionMs": 0,
+      "waitingAndTransferOverlapMs": 0,
+      "clock": "recepción CDP",
+      "waitingLaneMs": 0,
+      "transferLaneMs": 0
+    },
+    "memory": {
+      "samples": 99,
+      "peakChromePssKiB": 1188329,
+      "peakRendererPssKiB": 937984
+    },
+    "scenario": {
+      "map": "maps/random/mainland",
+      "Size": 128,
+      "Seed": 42,
+      "Biome": "generic/temperate",
+      "AISeed": 0,
+      "VictoryConditions": [
+        "conquest"
+      ],
+      "PlayerData": [
+        {
+          "AI": false,
+          "Civ": "iber",
+          "Color": {
+            "r": 10,
+            "g": 10,
+            "b": 190
+          },
+          "Name": "web_user",
+          "Removed": false,
+          "Team": -1
+        },
+        {
+          "AI": "petra",
+          "AIDiff": 3,
+          "AIBehavior": "balanced",
+          "Civ": "gaul",
+          "Color": {
+            "r": 230,
+            "g": 10,
+            "b": 10
+          },
+          "Name": "Ambiorix",
+          "Removed": false,
+          "Team": -1
+        }
+      ]
+    },
+    "mounted": null,
+    "recovered": null
+  },
+  "ref3-fria": {
+    "timing": {
+      "navigationToMenuMs": 79548,
+      "navigationToSetupMs": 80574,
+      "setupToStartClickMs": 322,
+      "startToOrderMs": 31096,
+      "navigationToOrderMs": 111992,
+      "navigationToFrameMs": 79168,
+      "startToSessionMs": 17021,
+      "sessionToOrderMs": 14075
+    },
+    "webgl": {
+      "renderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (CML GT2), OpenGL ES 3.2)",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "viewport": [
+        1708,
+        833,
+        0.800000011920929
+      ]
+    },
+    "startup": {
+      "label": "startup",
+      "files": 6962,
+      "networkBytes": 465522439,
+      "cacheBytes": 0,
+      "localBytes": 0,
+      "failures": [],
+      "ms": 76464
+    },
+    "local": {
+      "first": 920.4000000003725,
+      "last": 77286.5,
+      "totals": {
+        "cacheLookup": {
+          "count": 6962,
+          "ms": 3204.700000109151,
+          "bytes": 0
+        },
+        "cacheWrite": {
+          "count": 6962,
+          "ms": 317496.40000009164,
+          "bytes": 0
+        },
+        "memfsWrite": {
+          "count": 6955,
+          "ms": 1009.8999999165535,
+          "bytes": 465457939
+        }
+      }
+    },
+    "httpToOrder": {
+      "requests": 6967,
+      "bytesCDP": 472067410,
+      "statuses": {
+        "200": 6966,
+        "404": 1
+      }
+    },
+    "httpAssets": {
+      "requests": 6962,
+      "bytesCDP": 467227324,
+      "statuses": {
+        "200": 6962
+      },
+      "wallMs": 76320.9,
+      "waitingUnionMs": 75390.8,
+      "transferUnionMs": 74721.3,
+      "waitingAndTransferOverlapMs": 73796.4,
+      "clock": "Chrome",
+      "waitingLaneMs": 582174.2,
+      "transferLaneMs": 296175.9
+    },
+    "memory": {
+      "samples": 408,
+      "peakChromePssKiB": 1067184,
+      "peakRendererPssKiB": 861919
+    },
+    "scenario": {
+      "map": "maps/random/mainland",
+      "Size": 128,
+      "Seed": 42,
+      "Biome": "generic/temperate",
+      "AISeed": 0,
+      "VictoryConditions": [
+        "conquest"
+      ],
+      "PlayerData": [
+        {
+          "AI": false,
+          "Civ": "iber",
+          "Color": {
+            "r": 10,
+            "g": 10,
+            "b": 190
+          },
+          "Name": "web_user",
+          "Removed": false,
+          "Team": -1
+        },
+        {
+          "AI": "petra",
+          "AIDiff": 3,
+          "AIBehavior": "balanced",
+          "Civ": "gaul",
+          "Color": {
+            "r": 230,
+            "g": 10,
+            "b": 10
+          },
+          "Name": "Viridovix",
+          "Removed": false,
+          "Team": -1
+        }
+      ]
+    },
+    "mounted": null,
+    "recovered": null
+  },
+  "ref3-cache": {
+    "timing": {
+      "navigationToMenuMs": 9640,
+      "navigationToSetupMs": 10778,
+      "setupToStartClickMs": 3120,
+      "startToOrderMs": 29735,
+      "navigationToOrderMs": 43633,
+      "navigationToFrameMs": 8834,
+      "startToSessionMs": 16789,
+      "sessionToOrderMs": 12946
+    },
+    "webgl": {
+      "renderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (CML GT2), OpenGL ES 3.2)",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "viewport": [
+        1708,
+        833,
+        0.800000011920929
+      ]
+    },
+    "startup": {
+      "label": "startup",
+      "files": 6962,
+      "networkBytes": 0,
+      "cacheBytes": 465522439,
+      "localBytes": 0,
+      "failures": [],
+      "ms": 5925
+    },
+    "local": {
+      "first": 936.4000000003725,
+      "last": 6761.800000000745,
+      "totals": {
+        "cacheLookup": {
+          "count": 6962,
+          "ms": 17975.900000037625,
+          "bytes": 0
+        },
+        "memfsWrite": {
+          "count": 6955,
+          "ms": 718.9999999906868,
+          "bytes": 465457939
+        }
+      }
+    },
+    "httpToOrder": {
+      "requests": 5,
+      "bytesCDP": 4403150,
+      "statuses": {
+        "304": 3,
+        "200": 1,
+        "404": 1
+      }
+    },
+    "httpAssets": {
+      "requests": 0,
+      "bytesCDP": 0,
+      "statuses": {},
+      "wallMs": 0,
+      "waitingUnionMs": 0,
+      "transferUnionMs": 0,
+      "waitingAndTransferOverlapMs": 0,
+      "clock": "recepción CDP",
+      "waitingLaneMs": 0,
+      "transferLaneMs": 0
+    },
+    "memory": {
+      "samples": 85,
+      "peakChromePssKiB": 1109895,
+      "peakRendererPssKiB": 946641
+    },
+    "scenario": {
+      "map": "maps/random/mainland",
+      "Size": 128,
+      "Seed": 42,
+      "Biome": "generic/temperate",
+      "AISeed": 0,
+      "VictoryConditions": [
+        "conquest"
+      ],
+      "PlayerData": [
+        {
+          "AI": false,
+          "Civ": "iber",
+          "Color": {
+            "r": 10,
+            "g": 10,
+            "b": 190
+          },
+          "Name": "web_user",
+          "Removed": false,
+          "Team": -1
+        },
+        {
+          "AI": "petra",
+          "AIDiff": 3,
+          "AIBehavior": "balanced",
+          "Civ": "gaul",
+          "Color": {
+            "r": 230,
+            "g": 10,
+            "b": 10
+          },
+          "Name": "Divico",
+          "Removed": false,
+          "Team": -1
+        }
+      ]
+    },
+    "mounted": null,
+    "recovered": null
+  }
+}

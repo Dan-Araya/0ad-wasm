@@ -1,0 +1,185 @@
+From a974cbac6acb2965898e4cb6c2c4397257469931 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Wed, 5 Aug 2026 02:28:53 -0400
+Subject: [PATCH 43/92] Instantiate L10n and translate the GUI text in the
+ visual entry point
+
+With icu linked, the visual spike can run the engine's real translation
+path: L10n -> tinygettext dictionaries -> Engine.Translate, which is what
+every GUI page of the public mod goes through.
+
+InitL10n mirrors `new L10n` in GameSetup.cpp's Init() and sits where the
+ordering constraints put it: after MountMods (the constructor scans
+l10n/*.po through the VFS to build the available-locale list) and after
+InitBackendDevice (it reads the "locale" config key), but before
+InitEngineRenderer, because CFontManager::LoadFont now resolves the
+current locale through g_L10n.
+
+-locale=<code> overrides the config key so a run can select a dictionary;
+without it the native behaviour applies (system locale, else en_US).
+
+The msgbox initData deliberately stops passing buttonCaptions, so
+msgbox.js takes its `translate("OK")` fallback and the button caption
+becomes the visible evidence of the translation path. The input probe
+reports the caption the mod produced, which is the textual half of the
+same evidence.
+
+-l10n-probe is an opt-in probe for the corners of L10n that need an icu
+data archive, which the port does not ship. Its last call is expected to
+be fatal: NumberFormat::createInstance returns nullptr without data and
+FormatDecimalNumberIntoString dereferences it unchecked.
+---
+ source/main_wasm_visual.cpp | 83 +++++++++++++++++++++++++++++++++----
+ 1 file changed, 76 insertions(+), 7 deletions(-)
+
+diff --git a/source/main_wasm_visual.cpp b/source/main_wasm_visual.cpp
+index e34e28bef8..c0d53af541 100644
+--- a/source/main_wasm_visual.cpp
++++ b/source/main_wasm_visual.cpp
+@@ -65,6 +65,7 @@
+ #include "graphics/TextureManager.h"
+ #include "gui/CGUI.h"
+ #include "gui/GUIManager.h"
++#include "i18n/L10n.h"
+ #include "lib/debug.h"
+ #include "lib/external_libraries/libsdl.h"
+ #include "lib/file/file_system.h"
+@@ -72,6 +73,7 @@
+ #include "lib/file/vfs/vfs_util.h"
+ #include "lib/input.h"
+ #include "lib/tex/tex.h"
++#include "lib/utf8.h"
+ #include "maths/MathUtil.h"
+ #include "maths/Matrix3D.h"
+ #include "maths/Vector3D.h"
+@@ -350,6 +352,32 @@ bool InitBackendDevice()
+ 	return true;
+ }
+ 
++// L10n spike: the real localisation singleton, backed by the Emscripten icu
++// port (-sUSE_ICU=1, CONFIG2_ICU=1 — see emscripten5.lua). Mirrors `new L10n`
++// in GameSetup.cpp's Init(), and like it must run after the config database
++// exists (it reads the "locale" key) and after MountMods (its constructor
++// scans l10n/*.po through the VFS to build the available-locale list).
++//
++// Ordering matters beyond the constructor: with icu linked, LoadFont resolves
++// the current locale through g_L10n, so L10n has to exist before the renderer
++// creates CFontManager.
++//
++// -locale=<code> overrides the config key, which is how the spike selects a
++// dictionary; without it the native behaviour applies (system locale, else
++// en_US) and every translation is the untranslated original.
++void InitL10n()
++{
++	const CStr locale = g_CmdLineArgs.Get("locale");
++	if (!locale.empty())
++		g_ConfigDB.SetValueString(CFG_COMMAND, "locale", locale);
++
++	new L10n;
++	debug_printf("SPIKE: L10n initialized (locale '%s', %zu dictionar%s loaded)\n",
++		g_L10n.GetCurrentLocaleString().c_str(),
++		g_L10n.GetDictionariesForLocale(g_L10n.GetCurrentLocaleString()).size(),
++		g_L10n.GetDictionariesForLocale(g_L10n.GetCurrentLocaleString()).size() == 1 ? "y" : "ies");
++}
++
+ // The real renderer. Called between MountMods (CTerrainTextureManager's
+ // constructor needs art/terrains/ mounted to register its validators) and
+ // `new CGame` (the map loader assigns terrain entries to tiles only if the
+@@ -397,11 +425,14 @@ bool InitEngineRenderer()
+ // Mirrors main.cpp + InitGraphics: the manager gets a caller-owned "gui"
+ // ScriptInterface on the shared script context; each page then creates its
+ // own realm on top of it. page_msgbox.xml of the base mod `mod` is
+-// self-contained (no public-mod includes) and its init() receives
+-// everything through initData; passing buttonCaptions avoids the
+-// translate("OK") fallback, so L10n stays uninstantiated (icu calls would
+-// be undefined imports). Requires mods mounted (VFS pages + RelaxNG
+-// schemas) and the renderer alive (texture creation at first draw).
++// self-contained (no public-mod includes) and its init() receives everything
++// through initData. Requires mods mounted (VFS pages + RelaxNG schemas) and
++// the renderer alive (texture creation at first draw).
++//
++// initData deliberately omits buttonCaptions: msgbox.js then falls back to
++// `translate("OK")`, which routes the button caption through Engine.Translate
++// -> L10n -> the tinygettext dictionary. That makes the button the spike's
++// visible translation oracle (untranslated "OK" without a matching .po).
+ void InitGuiPage()
+ {
+ 	g_State->guiScriptInterface =
+@@ -414,7 +445,7 @@ void InitGuiPage()
+ 		"{\"title\":\"0 A.D. WASM\","
+ 		"\"message\":\"Real GUI page: XML parsed and validated, JS init() on "
+ 		"SpiderMonkey, rendered by GUIRenderer/CCanvas2D on WebGL2.\","
+-		"\"width\":420,\"height\":200,\"buttonCaptions\":[\"OK\"]}",
++		"\"width\":420,\"height\":200}",
+ 		&initData));
+ 	g_GUI->SwitchPage(L"page_msgbox.xml", g_State->guiScriptInterface.get(), initData);
+ 	debug_printf("SPIKE: GUI page loaded (%zu page(s) on the stack)\n",
+@@ -435,6 +466,31 @@ void InitGuiPage()
+ // console mirror, the only channel that survives an assertion prompt):
+ // enter/leave prove the hover chain, the onPress wrapper proves the click
+ // reached the real handler.
++// Optional probe (-l10n-probe): exercises the corners of L10n that need an icu
++// data archive, which the Emscripten port does not ship — it builds against
++// stubdata. Opt-in because the last call is expected to be fatal:
++// NumberFormat::createInstance returns nullptr without data and
++// FormatDecimalNumberIntoString dereferences it unchecked (L10n.cpp), taking
++// the module down. Ordered least- to most-destructive so the log keeps every
++// earlier result.
++void RunL10nProbe()
++{
++	debug_printf("SPIKE: L10n probe: GetAllLocales() -> %zu locale(s)\n",
++		g_L10n.GetAllLocales().size());
++
++	const std::vector<std::wstring> names = g_L10n.GetSupportedLocaleDisplayNames();
++	for (const std::wstring& name : names)
++		debug_printf("SPIKE: L10n probe: display name -> '%s'\n",
++			utf8_from_wstring(name).c_str());
++
++	debug_printf("SPIKE: L10n probe: FormatMillisecondsIntoDateString(0) -> '%s'\n",
++		g_L10n.FormatMillisecondsIntoDateString(0, "yyyy-MM-dd HH:mm:ss", false).c_str());
++
++	debug_printf("SPIKE: L10n probe: calling FormatDecimalNumberIntoString(1234.5)\n");
++	debug_printf("SPIKE: L10n probe: FormatDecimalNumberIntoString(1234.5) -> '%s'\n",
++		g_L10n.FormatDecimalNumberIntoString(1234.5).c_str());
++}
++
+ void InstallInputProbes()
+ {
+ 	bool hooked = false;
+@@ -442,6 +498,10 @@ void InstallInputProbes()
+ 		"(function() {"
+ 		" const b = Engine.GetGUIObjectByName('mbButton1');"
+ 		" if (!b || !b.onPress) return false;"
++		// L10n spike: the caption the mod produced through translate('OK').
++		// Reading it back is the textual half of the translation evidence
++		// (the rendered glyphs are the other half).
++		" print(\"SPIKE: mbButton1 caption = '\" + b.caption + \"'\\n\");"
+ 		" const orig = b.onPress;"
+ 		" b.onPress = function() {"
+ 		"  print('SPIKE: onPress mbButton1 -> running mod callback\\n');"
+@@ -483,7 +543,12 @@ void ReplayStartGame(const std::string& attribsStr)
+ 	// CTerrainTextureManager is initialised (MapReader guards).
+ 	if (!g_State->noRender && !g_State->rendererFailed && !g_State->rendererReady)
+ 	{
+-		if (InitBackendDevice() && InitEngineRenderer())
++		// InitBackendDevice initialises the config database L10n reads, and
++		// InitEngineRenderer loads fonts through it: L10n goes between them.
++		const bool backendReady = InitBackendDevice();
++		if (backendReady)
++			InitL10n();
++		if (backendReady && InitEngineRenderer())
+ 			g_State->rendererReady = true;
+ 		else
+ 		{
+@@ -720,7 +785,11 @@ void MainLoopIteration()
+ 		debug_printf("SPIKE: GUI page closed (msgbox promise resolved)\n");
+ 
+ 	if (g_GUI && !g_State->inputProbesInstalled && g_GUI->GetPageCount() != 0)
++	{
+ 		InstallInputProbes();
++		if (g_State->inputProbesInstalled && g_CmdLineArgs.Has("l10n-probe"))
++			RunL10nProbe();
++	}
+ 
+ 	if (g_State->rendererReady && g_State->gameStarted && g_State->scene)
+ 		RenderFrame();

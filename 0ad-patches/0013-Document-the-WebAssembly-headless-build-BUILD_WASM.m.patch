@@ -1,0 +1,106 @@
+From 53b15f2f297edabf2f36f5dcb4ff8ca32989a42e Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sun, 12 Jul 2026 00:27:08 -0400
+Subject: [PATCH 13/92] Document the WebAssembly headless build (BUILD_WASM.md)
+
+State of the wasm-port branch after the shadow-copy migration: what the
+patch series contains and under which guards, how to build against the
+external WASM libraries from the wrapper repo, how to run the frozen
+hash regression (two independent replays, 200/200 and 501/501 full-state
+hashes identical to native), and what remains for the visual phase.
+---
+ BUILD_WASM.md | 85 +++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 85 insertions(+)
+ create mode 100644 BUILD_WASM.md
+
+diff --git a/BUILD_WASM.md b/BUILD_WASM.md
+new file mode 100644
+index 0000000000..dd1d6639e3
+--- /dev/null
++++ b/BUILD_WASM.md
+@@ -0,0 +1,85 @@
++# Build WebAssembly headless (rama `wasm-port`)
++
++**Estado (2026-07-12):** el replay headless corre COMPLETO en WASM con
++determinismo bit-exacto verificado contra el binario nativo x86_64 en dos
++escenarios independientes:
++
++| Replay | Mapa random | Seed | AIs | Turnos | Resultado |
++|---|---|---|---|---|---|
++| 1 | mainland | (spike) | 2× petra | 200 | 200/200 hashes full idénticos |
++| 2 | anatolian_plateau | 9001 | 3× petra (aiseed 7) | 501 | 501/501 hashes full idénticos |
++
++Esta rama contiene TODOS los cambios de motor necesarios, commiteados de a
++uno y verificados con la puerta de regresión tras cada uno. No existen ya
++copias sombra de archivos del motor fuera del árbol.
++
++## La serie de parches
++
++Convención de guards: **`OS_EMSCRIPTEN`** (`lib/sysdep/os.h`) y
++**`ARCH_WASM32`** (`lib/sysdep/arch.h`), al estilo del resto de plataformas —
++no `#ifdef __EMSCRIPTEN__` disperso. Detalle de los 12 commits: ver
++`../0ad-patches/README.md` (repo wrapper). Resumen:
++
++- **Sin guard (fixes portables/upstreameables):** `%hs`→`%s` en
++  `lib/debug.cpp`; `psSetLogDir` en la ruta `-replay` (`ps/Replay.cpp` —
++  bug upstream: recursión infinita con `-ooslog`).
++- **Bajo `OS_EMSCRIPTEN`:** AIO off (`lib/config2.h` +
++  `lib/posix/posix_aio.h`, patrones OpenBSD/Android); `MUST_INIT_X11`
++  excluido (`ps/GameSetup/GameSetup.cpp`); TaskManager con 0 workers y
++  PushTask inline (`ps/TaskManager.cpp`); JSContext compartido refcounteado
++  entre ScriptContexts coexistentes (`scriptinterface/ScriptContext.cpp` —
++  SpiderMonkey permite 1 contexto vivo por thread).
++- **Archivos nuevos:** `source/main_wasm.cpp` (entry point headless,
++  guardado); `source/lib/sysdep/os/emscripten/` (per-OS:
++  `sys_ExecutablePathname` → `/system/pyrogenesis`, `edbg`, `edir_watch`).
++- **Spike 01 (afectan también al binario nativo de referencia):** hash final
++  del replay comentado (replays truncados); JIT off; stub de XmppClient
++  para `--without-lobby`.
++
++## Cómo construir
++
++El build vive en el repo wrapper (`0ad-wasm/`), no en este árbol — premake
++no tiene target emscripten todavía. Prerrequisitos (ver
++`../spikes/README.md` para regenerar los binarios grandes):
++
++- emsdk **4.0.10** en `~/emsdk`; Node.js 22
++- `../spikes/02-sm-compilacion/sm_full.a` — SpiderMonkey 128.13.0 wasm32
++  (NUNBOX32); headers materializados en `../wasm-libs/sm-include/`
++- `../wasm-libs/install/lib/libxml2.a` — libxml2 2.12.10 wasm32
++- `../spikes/03-integracion/sysroot/usr/include` — headers x86 de Fedora
++  usados header-only (boost, fmt, enet, sodium, curl, unicode)
++
++```sh
++cd 0ad-wasm/
++bash wasm-libs/build_engine.sh        # compila el motor desde ESTA rama + linkea + empaqueta
++cd wasm-libs/build && node pyrogenesis.js   # replay mainland completo, exit 0
++```
++
++Flags de build que NO son parches de código y viven en el script:
++`-fexceptions` (el default de emcc aborta en cualquier throw del motor),
++`-sUSE_SDL=2`, `-sSTACK_SIZE=8M`, `-sINITIAL_MEMORY=512M`,
++`-sERROR_ON_UNDEFINED_SYMBOLS=0` (módulos GUI/audio/lobby excluidos del
++link headless; sus globales los aporta `../wasm-libs/stubs/PlatformStubs.cpp`).
++
++## Verificación de regresión
++
++```sh
++bash wasm-libs/verify.sh                          # mainland, 200 turnos
++bash wasm-libs/verify.sh verify2_commands.txt 501 # anatolian, 501 turnos
++```
++
++Reproducen los replays congelados con los hashes golden nativos incrustados
++(`hash <hex>` por turno → `TestHash` recalcula `ComputeStateHash(full)`).
++Goldens congelados en `../wasm-libs/hash-comparison/GOLDEN*_native.txt`
++(read-only; no se regeneran jamás — son el oráculo).
++
++## Pendiente (fuera del alcance headless)
++
++- Renderer/main loop real (WebGL/WebGPU), SDL de verdad, GUI.
++- ICU (`-sUSE_ICU=1` requiere emsdk > 2026-05-28; el headless no lo usa).
++- Threads (`-pthread` + SharedArrayBuffer, incluye rebuild de SpiderMonkey).
++- Target `emscripten` en premake (`build/premake/premake5.lua`,
++  `sysdep_dirs`).
++- `%hs` restantes en `ps/Pyrogenesis.cpp` (psBundleLogs, inalcanzable
++  headless).
++- Valorar upstream de los fixes sin guard (`%hs`, `psSetLogDir`).

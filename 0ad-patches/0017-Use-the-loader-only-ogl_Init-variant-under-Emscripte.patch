@@ -1,0 +1,57 @@
+From 0a8061a5b231a27d95e7b9adb2556276ea561788 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sun, 12 Jul 2026 18:36:43 -0400
+Subject: [PATCH 17/92] Use the loader-only ogl_Init variant under Emscripten
+
+Under Emscripten the SDL2 port headers define neither
+SDL_VIDEO_DRIVER_X11 nor SDL_VIDEO_DRIVER_WAYLAND, so Device.cpp calls
+the single-argument ogl_Init - but ogl.h declared the three-argument
+display/subsystem variant on !OS_MACOSX && !CONFIG2_GLES. GL functions
+always resolve through the loader alone here (WebGL contexts come from
+the browser, not GLX/EGL), so select the loader-only variant for
+OS_EMSCRIPTEN in the declaration, the definition and the body.
+---
+ source/lib/ogl.cpp | 4 ++--
+ source/lib/ogl.h   | 5 ++++-
+ 2 files changed, 6 insertions(+), 3 deletions(-)
+
+diff --git a/source/lib/ogl.cpp b/source/lib/ogl.cpp
+index aaf6b71c25..ae8cfcfe01 100644
+--- a/source/lib/ogl.cpp
++++ b/source/lib/ogl.cpp
+@@ -365,7 +365,7 @@ bool ogl_SquelchError(GLenum err_to_ignore)
+ 
+ #if OS_WIN
+ bool ogl_Init(void* (load)(const char*), void* hdc)
+-#elif !CONFIG2_GLES && !OS_MACOSX
++#elif !CONFIG2_GLES && !OS_MACOSX && !OS_EMSCRIPTEN
+ bool ogl_Init(void* (load)(const char*), void* display, int subsystem)
+ #else
+ bool ogl_Init(void* (load)(const char*))
+@@ -395,7 +395,7 @@ bool ogl_Init(void* (load)(const char*))
+ 		LOAD_ERROR("Failed to load WGL functions.");
+ 		return false;
+ 	}
+-# elif !OS_MACOSX
++# elif !OS_MACOSX && !OS_EMSCRIPTEN
+ 	const SDL_SYSWM_TYPE sysWMType = static_cast<SDL_SYSWM_TYPE>(subsystem);
+ #  if defined(SDL_VIDEO_DRIVER_X11)
+ 	if (sysWMType == SDL_SYSWM_X11)
+diff --git a/source/lib/ogl.h b/source/lib/ogl.h
+index a05c71ab59..9647a8ff0a 100644
+--- a/source/lib/ogl.h
++++ b/source/lib/ogl.h
+@@ -46,9 +46,12 @@
+  **/
+ #if OS_WIN
+ extern bool ogl_Init(void* (load)(const char*), void* hdc);
+-#elif !OS_MACOSX && !CONFIG2_GLES
++#elif !OS_MACOSX && !OS_EMSCRIPTEN && !CONFIG2_GLES
+ extern bool ogl_Init(void* (load)(const char*), void* display, int subsystem);
+ #else
++// No display/subsystem handle: GL functions always resolve through the
++// loader alone (macOS, GLES, and Emscripten, where contexts come from
++// the browser rather than GLX/EGL).
+ extern bool ogl_Init(void* (load)(const char*));
+ #endif
+ 

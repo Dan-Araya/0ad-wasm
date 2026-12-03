@@ -1,0 +1,3088 @@
+{
+	"tipos": [
+		"cache",
+		"dir",
+		"load"
+	],
+	"categorias": {
+		"escena-actores": [
+			{
+				"ruta": "art/actors/fauna/chicken.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 1777,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/fauna/deer.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 2490,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/flora/trees/apple_bloom.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 1625,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/flora/trees/oak.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 1534,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/flora/trees/oak_hungarian.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 1384,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/flora/trees/pine_maritime.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 1098,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/flora/trees/temperate_bush_biome.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 1961,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/geology/metal_temperate_round.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 823,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/geology/metal_temperate_small.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 3843,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/geology/stone_granite_med.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 1911,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/geology/stone_granite_small.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 640,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/geology/stonemine_granite.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 1097,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/geology/stonemine_temperate_quarry_01.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 633,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/props/flora/berry_bush.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 1158,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/props/flora/bush_medit_sm.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 1508,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/props/flora/grass_soft_large_tall.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 660,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/props/units/blood_01.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 2187,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/props/units/shuttle_basket_back.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 484,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/props/units/shuttle_meat_female.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 443,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/props/units/shuttle_metal.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 490,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/props/units/shuttle_stone.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 490,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/props/units/shuttle_wood.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 429,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/props/units/tools/axe.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 456,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/props/units/tools/basket_berries.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 520,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/props/units/tools/hoe.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 731,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/props/units/tools/mallet.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 494,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/props/units/tools/pick.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 457,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/props/units/weapons/dagger.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 465,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/structures/fndn_3x3.xml",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 4494,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/structures/gauls/civic_centre.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 1726,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/structures/iberians/civic_center.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 1427,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/units/celts/citizen_female.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 3056,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/units/celts/citizen_male.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 2658,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/units/gauls/cavalry_javelinist_b_m.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 1282,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/units/gauls/infantry_javelinist_b.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 3497,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/units/gauls/infantry_spearman_b.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 4435,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/units/iberians/cavalry_javelinist_b_m.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 1800,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/units/iberians/citizen_male.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 2761,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/units/iberians/infantry_javelinist_b.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 3118,
+				"lfs": false
+			},
+			{
+				"ruta": "art/actors/units/iberians/infantry_swordsman_b.xml",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 3035,
+				"lfs": false
+			},
+			{
+				"ruta": "art/skeletons/",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"dir"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 0,
+				"lfs": false
+			}
+		],
+		"escena-texturas": [
+			{
+				"ruta": "art/textures/animated/water/default/diffuse01.dds",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse02.dds",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse03.dds",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse04.dds",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse05.dds",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse06.dds",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse07.dds",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse08.dds",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse09.dds",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse10.dds",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse11.dds",
+				"escenas": [
+					"pregame"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse12.dds",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse13.dds",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse14.dds",
+				"escenas": [
+					"msgbox"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse16.dds",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse17.dds",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse18.dds",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse19.dds",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse20.dds",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse21.dds",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse22.dds",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse24.dds",
+				"escenas": [
+					"msgbox"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse25.dds",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse26.dds",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse27.dds",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse28.dds",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse29.dds",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse30.dds",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse31.dds",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse32.dds",
+				"escenas": [
+					"pregame"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse33.dds",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse34.dds",
+				"escenas": [
+					"pregame"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse35.dds",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse36.dds",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse38.dds",
+				"escenas": [
+					"msgbox"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse39.dds",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse40.dds",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse41.dds",
+				"escenas": [
+					"msgbox"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse42.dds",
+				"escenas": [
+					"msgbox"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse43.dds",
+				"escenas": [
+					"pregame"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse44.dds",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse45.dds",
+				"escenas": [
+					"msgbox"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse46.dds",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse47.dds",
+				"escenas": [
+					"pregame"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse48.dds",
+				"escenas": [
+					"msgbox"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse49.dds",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse50.dds",
+				"escenas": [
+					"msgbox"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse51.dds",
+				"escenas": [
+					"pregame"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse52.dds",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse53.dds",
+				"escenas": [
+					"pregame"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse54.dds",
+				"escenas": [
+					"msgbox"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse55.dds",
+				"escenas": [
+					"pregame"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse57.dds",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse58.dds",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse59.dds",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/default/diffuse60.dds",
+				"escenas": [
+					"pregame"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 22000,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0001.png",
+				"escenas": [
+					"msgbox"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 133549,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0002.png",
+				"escenas": [
+					"pregame"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 133841,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0003.png",
+				"escenas": [
+					"pregame"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 133865,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0004.png",
+				"escenas": [
+					"pregame"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 133725,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0005.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 133281,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0006.png",
+				"escenas": [
+					"pregame"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 132947,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0007.png",
+				"escenas": [
+					"pregame"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 132690,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0008.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 132079,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0009.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 131590,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0011.png",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 130532,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0012.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 129997,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0013.png",
+				"escenas": [
+					"pregame"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 129613,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0014.png",
+				"escenas": [
+					"pregame"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 129151,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0016.png",
+				"escenas": [
+					"pregame"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 128316,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0017.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 127820,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0018.png",
+				"escenas": [
+					"pregame"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 127542,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0020.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 126495,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0021.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 126295,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0023.png",
+				"escenas": [
+					"pregame"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 125477,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0024.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 125126,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0025.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 124735,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0026.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 124469,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0027.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 124148,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0028.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 123847,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0029.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 123577,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0030.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 123470,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0031.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 123393,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0032.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 123255,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0033.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 123150,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0034.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 123165,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0035.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 123374,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0036.png",
+				"escenas": [
+					"pregame"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 123299,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0037.png",
+				"escenas": [
+					"pregame"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 123517,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0038.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 123542,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0039.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 123720,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0040.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 123949,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0041.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 124141,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0042.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 124638,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0043.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 124857,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0044.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 125207,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0045.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 125558,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0046.png",
+				"escenas": [
+					"pregame"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 125780,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0047.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 126299,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0048.png",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 126545,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0049.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 127080,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0050.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 127596,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0051.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 128035,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0052.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 128627,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0054.png",
+				"escenas": [
+					"pregame"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 129822,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0055.png",
+				"escenas": [
+					"pregame"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 130572,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0056.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 131103,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0057.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 131728,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0058.png",
+				"escenas": [
+					"pregame"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 132325,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/animated/water/ocean/normal0059.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 133176,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/selection/128x128/ellipse.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 6043,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/selection/128x128/ellipse_mask.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 4042,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/skins/skeletal/iber/dress_female_01_01.png",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 66896,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/terrain/types/temperate/forestfloor_003_norm.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 2698040,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/terrain/types/temperate/forestfloor_003_spec.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 600913,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/terrain/types/temperate/forestfloor_004_norm.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 2649597,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/terrain/types/temperate/forestfloor_004_spec.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 576317,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/terrain/types/temperate/grass_02_norm.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 11110946,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/terrain/types/temperate/grass_02_spec.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 1761384,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/terrain/types/temperate/grass_dirt_01_norm.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 10308428,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/terrain/types/temperate/grass_dirt_01_spec.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 1628574,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/terrain/types/temperate/paving_003_norm.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 8751538,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/terrain/types/temperate/paving_003_spec.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 173472,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/terrain/types/water/coastalWave.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 9284,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/terrain/types/water/foam.png",
+				"escenas": [
+					"pregame"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 235798,
+				"lfs": true
+			}
+		],
+		"otros": [
+			{
+				"ruta": "art/textures/misc/territory_border.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 407,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/misc/territory_border_mask.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 178,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/skies/cumulus/front.dds",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"load"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 1398256,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/skies/cumulus/front.dds.cached.dds",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"load"
+				],
+				"existe_en_el_arbol": false,
+				"bytes": 0,
+				"lfs": false
+			}
+		],
+		"interfaz": [
+			{
+				"ruta": "art/textures/ui/global/border/line_corner_bottom_middle.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 2809,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/global/border/line_corner_middle_left.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 2822,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/global/border/line_corner_middle_right.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 2824,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/global/icon/info.png",
+				"escenas": [
+					"gamesetup"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 485,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/global/icon/reset.png",
+				"escenas": [
+					"gamesetup"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 2974,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/global/modern/dropdown-arrow.png",
+				"escenas": [
+					"gamesetup"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 1147,
+				"lfs": false
+			},
+			{
+				"ruta": "art/textures/ui/global/modern/gear.png",
+				"escenas": [
+					"gamesetup"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 10083,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/global/modern/scroll-background-vertical.png",
+				"escenas": [
+					"gamesetup"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 252,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/global/modern/scrollbar.png",
+				"escenas": [
+					"gamesetup"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 335,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/global/modern/shadow-high.png",
+				"escenas": [
+					"gamesetup"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 274779,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/global/modern/tick-off.png",
+				"escenas": [
+					"gamesetup"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 4196,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/loading/progressbar/progressbar_background_left.png",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 4962,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/loading/progressbar/progressbar_background_middle.png",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 2364,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/loading/progressbar/progressbar_background_right.png",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 4640,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/loading/progressbar/progressbar_left.png",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 486,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/loading/progressbar/progressbar_middle.png",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 176,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/loading/progressbar/progressbar_right.png",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 521,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/tipdisplay/bullet-point.png",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 314,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/tipdisplay/button_mask_left.png",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"load"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 1728,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/tipdisplay/button_mask_right.png",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"load"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 1351,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/tipdisplay/parchment.png",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 244674,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/tipdisplay/tip-image-gradient.png",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 4631,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/tipdisplay/title-ornament.png",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 321,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/tips/elephant_stable.png",
+				"escenas": [
+					"loading"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 407945,
+				"lfs": true
+			}
+		],
+		"interfaz-sesion": [
+			{
+				"ruta": "art/textures/ui/session/bar_lighting_horizontal.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 517,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/hud_panels.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 164246,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/icons/add-guard.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 2148,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/icons/bkg/background_circle_iber.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 419443,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/icons/bkg/portrait_black.dds",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 16512,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/icons/corners.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 268,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/icons/diplomacy.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 3459,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/icons/economics.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 4443,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/icons/garrison.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 1862,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/icons/health_bg.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 2823,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/icons/health_fg.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 2826,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/icons/kill_small.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 2620,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/icons/mappreview/mainland.png",
+				"escenas": [
+					"gamesetup"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 187445,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/icons/match-settings.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 7635,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/icons/minimap/civil_centre.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 187,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/icons/minimap/metal.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 219,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/icons/minimap/stone.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 145,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/icons/repair.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 1178,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/icons/resources/food.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 3098,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/icons/resources/metal.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 4319,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/icons/resources/population.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 5973,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/icons/resources/stone.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 7110,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/icons/resources/time_small.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 3528,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/icons/resources/wood.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 3780,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/icons/stances/aggressive.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 2863,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/icons/stances/defensive.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 2974,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/icons/stances/passive.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 1743,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/icons/stances/standground.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 2917,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/icons/stances/violent.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 3234,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/minimap-diplomacy-off.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 4870,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/minimap_circle_modern.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 32064,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/panel_phase_emblems_village.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 132,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/panel_shader.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 3700,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/panel_shader_bottom_edge.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 863,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/panel_shader_top_edge.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 2899,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/portraits/emblems/emblem_celts.png",
+				"escenas": [
+					"summary"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 38748,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/portraits/emblems/emblem_iberians.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 36180,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/portraits/structures/barracks.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 98527,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/portraits/structures/blacksmith.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 76900,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/portraits/structures/civic_centre.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 101649,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/portraits/structures/corral.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 100916,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/portraits/structures/defense_tower.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 109694,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/portraits/structures/dock.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 97478,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/portraits/structures/farmstead.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 113193,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/portraits/structures/field.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 112910,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/portraits/structures/fortress.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 73527,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/portraits/structures/house.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 111070,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/portraits/structures/iberian_bull.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 101534,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/portraits/structures/market.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 94666,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/portraits/structures/outpost.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 109390,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/portraits/structures/palisade_wall.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 90715,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/portraits/structures/sentry_tower.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 115181,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/portraits/structures/siege_workshop.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 68282,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/portraits/structures/stable_01.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 100293,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/portraits/structures/storehouse.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 108664,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/portraits/structures/temple.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 94295,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/portraits/structures/wall.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 127164,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/portraits/structures/wonder.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 95219,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/portraits/units/iber/support_civilian.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 101487,
+				"lfs": true
+			},
+			{
+				"ruta": "art/textures/ui/session/ribbon_bg.png",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"cache"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 3016,
+				"lfs": true
+			}
+		],
+		"guiones": [
+			{
+				"ruta": "simulation/data/cheats/",
+				"escenas": [
+					"session"
+				],
+				"tipos": [
+					"dir"
+				],
+				"existe_en_el_arbol": true,
+				"bytes": 0,
+				"lfs": false
+			}
+		]
+	},
+	"totales": {
+		"rutas": 255,
+		"bytes": 54324380,
+		"en_lfs": 211,
+		"sin_fuente": 1,
+		"peticiones_gamesetup_hoy": 3424
+	}
+}

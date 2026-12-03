@@ -1,0 +1,2 @@
+Archivos únicos del índice comprobados por tamaño y SHA-256: 4794
+Discrepancias: 0

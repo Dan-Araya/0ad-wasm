@@ -1,0 +1,30 @@
+From 767f7470acb4e67748cfbc74c398fd9f879e50c2 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sun, 12 Jul 2026 18:36:43 -0400
+Subject: [PATCH 16/92] Include signal.h for the aiocb stub under Emscripten
+
+musl's time.h only forward-declares struct sigevent, which the aiocb
+stub uses as a member; the definition lives in signal.h. The manual
+WASM build masked this through a different include order (every file
+saw the engine pch include path first); the premake workspace compiles
+lib/file with its own include set and surfaced it.
+---
+ source/lib/posix/posix_aio.h | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/source/lib/posix/posix_aio.h b/source/lib/posix/posix_aio.h
+index 3e50dc9084..fc74e87c87 100644
+--- a/source/lib/posix/posix_aio.h
++++ b/source/lib/posix/posix_aio.h
+@@ -34,6 +34,11 @@
+ // Android and Emscripten don't provide aio.h. We don't actually use aio on
+ // Linuxes (see CONFIG2_FILE_ENABLE_AIO) but we use its symbols and structs,
+ // so define them here
++# if OS_EMSCRIPTEN
++// musl's time.h only forward-declares struct sigevent (a member of the
++// aiocb stub below); the definition lives in signal.h.
++#  include <signal.h>
++# endif
+ # if OS_OPENBSD
+ // OpenBSD 5.1 (latest version at time of writing) has no struct sigevent defined,
+ // so we do this here.

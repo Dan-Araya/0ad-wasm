@@ -1,0 +1,186 @@
+From 31024a868c927cdbb3f8a65b8cd572ded7cc699e Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 5 Sep 2026 17:10:27 -0400
+Subject: [PATCH 84/92] Emscripten visual: -asset-probe, the observed asset
+ closure
+
+Turns the three previous patches into something a browser driver can use.
+
+-asset-probe enables the recorder before InitVfs, so that the mounts and the
+mod list are inside the inventory too: the first thing a browser build can be
+missing is a file its own startup reads. Every frame it keeps the scene name in
+sync with the page on top of the stack, which is what catches a child page
+closing.
+
+WasmDumpMissingAssets returns the inventory as JSON, and only the paths that
+are STILL missing. That re-check is the point of the whole thing: asset groups
+arrive over HTTP while the game is already running, so a first lookup that
+failed says "not yet" as often as it says "not served". Without the second
+pass, the list would name files that are sitting in the VFS by the time anyone
+reads it -- and a list with false entries is a list nobody trusts.
+
+Returned rather than logged, and the recorder is switched off while it runs:
+the walk goes through the very lookups the probe watches, and the inventory
+runs to thousands of paths in a build that mirrors every log line into the DOM.
+The first version published them one line at a time and the browser spent
+minutes on a dump that now takes one string copy.
+---
+ source/main_wasm_visual.cpp | 117 ++++++++++++++++++++++++++++++++++++
+ 1 file changed, 117 insertions(+)
+
+diff --git a/source/main_wasm_visual.cpp b/source/main_wasm_visual.cpp
+index 8d8fa00986..d99ad0150c 100644
+--- a/source/main_wasm_visual.cpp
++++ b/source/main_wasm_visual.cpp
+@@ -246,6 +246,13 @@ struct VisualState
+ 	std::string exitPathReport;
+ 	bool matchWasRunning = false;
+ 	int matchesClosed = 0;
++	// Spike 27: the observed asset closure. The served subset was always
++	// computed by walking declarations, which cannot see a directory a script
++	// reads by name or a page opened through a string. The VFS does know what
++	// it failed to find, so with -asset-probe every miss is reported once,
++	// tagged with the page that was on screen when it happened.
++	bool assetProbe = false;
++	std::string assetProbeScene;
+ };
+ 
+ VisualState* g_State = nullptr;
+@@ -1271,6 +1278,41 @@ void PollExitPath()
+ 	debug_printf("SPIKE: exit path buttons %s\n", report.c_str());
+ }
+ 
++// Tag subsequent VFS misses with the scene they belong to, which is the page
++// the mod has open: page_pregame.xml, page_gamesetup.xml, page_session.xml,
++// page_summary.xml.
++//
++// The engine names the scene and not the harness, for the same reason the exit
++// path publishes boxes instead of accepting pixels: the harness knows what it
++// asked for, the engine knows what it is actually drawing. Anything before the
++// first page -- InitVfs, mod mounting, ICU -- stays under "boot".
++//
++// This polls, and the page loader tags the scene as well, because the two catch
++// different things. A page fetches its own art while it is being loaded, deep
++// inside TickObjects, so a poll alone would file the whole session panel under
++// whatever page was up before it; and a closing child page hands control back
++// to its parent without anyone loading anything, which only the poll sees.
++void UpdateAssetProbeScene()
++{
++	if (!g_State->assetProbe)
++		return;
++
++	const std::string scene = g_GUI && g_GUI->GetPageCount() != 0 ?
++		utf8_from_wstring(g_GUI->GetActivePageName()) : std::string();
++	if (scene == g_State->assetProbeScene)
++		return;
++
++	// The summary of what the scene being left was missing, published before
++	// the switch: a run that ends in the main menu would otherwise close with
++	// the counts of a scene nobody was looking at.
++	if (!g_State->assetProbeScene.empty())
++		debug_printf("SPIKE: missing summary %s\n", vfs_MissingReportSummary().c_str());
++	g_State->assetProbeScene = scene;
++	vfs_SetMissingReportScene(scene.c_str());
++	debug_printf("SPIKE: asset probe scene is now %s\n",
++		scene.empty() ? "(no page)" : scene.c_str());
++}
++
+ // Notice that the match is gone. Engine.EndGame -- reached from the mod's own
+ // Exit button through QuitConfirmation -- deletes g_Game, and nothing else in
+ // this file would ever find out: the per-frame guards simply stop firing.
+@@ -1490,6 +1532,7 @@ void MainLoopIteration()
+ 	// first: if the previous frame's gesture closed the match, the flags it
+ 	// clears are the ones PollGamesetupPage reads to decide whether a setup
+ 	// page is worth reporting.
++	UpdateAssetProbeScene();
+ 	ObserveMatchLifetime();
+ 	PollExitPath();
+ 	PollGamesetupPage();
+@@ -1597,6 +1640,71 @@ extern "C" EMSCRIPTEN_KEEPALIVE int WasmVfsFileExists(const char* path)
+ 	return g_VFS && path && VfsFileExists(VfsPath{CStr(path).FromUTF8()}) ? 1 : 0;
+ }
+ 
++// Dump the observed asset closure: every path the VFS failed to find that is
++// STILL missing now, as a JSON array of "scene|kind|path". Called by the
++// harness at the end of its walk, because only the harness knows when the walk
++// is over.
++//
++// The re-check is the point. Asset groups arrive over HTTP while the game is
++// already running, so a first lookup that failed says "not yet" as often as it
++// says "not served": without this pass the inventory would list files that are
++// sitting in the VFS by the time anyone reads it, and a list with false entries
++// is a list nobody trusts. Directories are re-checked by enumerating them,
++// which is what the JS that reads them by name does.
++//
++// Returned rather than logged. The inventory runs to well over a thousand
++// paths, and this build mirrors every log line to the devtools console and
++// appends it to a div: handing the whole thing back through one ccall costs a
++// single string copy instead of a thousand round trips.
++extern "C" EMSCRIPTEN_KEEPALIVE const char* WasmDumpMissingAssets()
++{
++	if (!g_VFS)
++		return "[]";
++
++	// The re-check goes through the very lookups the probe watches, so leaving
++	// it on would file every path it is verifying a second time, under whatever
++	// scene happens to be open.
++	vfs_EnableMissingReport(false);
++
++	static std::string json;
++	json = "[";
++	int confirmed = 0;
++	for (const std::string& entry : vfs_MissingReportEntries())
++	{
++		const size_t firstBar = entry.find('|');
++		const size_t secondBar = entry.find('|', firstBar + 1);
++		if (firstBar == std::string::npos || secondBar == std::string::npos)
++			continue;
++		const std::string kind = entry.substr(firstBar + 1, secondBar - firstBar - 1);
++		const std::string path = entry.substr(secondBar + 1);
++
++		bool stillMissing;
++		if (kind == "dir")
++		{
++			CFileInfos files;
++			DirectoryNames subdirectories;
++			stillMissing = g_VFS->GetDirectoryEntries(
++				VfsPath{CStr(path).FromUTF8()}, &files, &subdirectories) < 0;
++		}
++		else
++			stillMissing = !VfsFileExists(VfsPath{CStr(path).FromUTF8()});
++
++		if (!stillMissing)
++			continue;
++		if (confirmed++)
++			json += ',';
++		json += '"';
++		json += entry;
++		json += '"';
++	}
++	json += ']';
++
++	debug_printf("SPIKE: missing summary %s\n", vfs_MissingReportSummary().c_str());
++	debug_printf("SPIKE: missing dump complete (%d still absent)\n", confirmed);
++	vfs_EnableMissingReport(true);
++	return json.c_str();
++}
++
+ // Normally defined by main.cpp, which this entry point replaces. The GUI
+ // scripting surface registers QuitEngine as Engine.Exit in two realms (the
+ // GUI's, through JSInterface_Main, and the AI's, through CCmpAIManager), so
+@@ -1637,6 +1745,15 @@ int main(int argc, char* argv[])
+ 	g_State->commandProbe = args.Has("command-probe");
+ 	g_State->sessionGui = args.Has("session-gui");
+ 	g_State->liveGame = args.Has("gamesetup");
++	// Enabled before InitVfs, so that the mounts and the mod list are inside the
++	// inventory too: the first thing a browser build can be missing is a file
++	// the startup itself reads.
++	g_State->assetProbe = args.Has("asset-probe");
++	if (g_State->assetProbe)
++	{
++		vfs_EnableMissingReport(true);
++		debug_printf("SPIKE: asset probe on; every VFS miss is reported once per scene\n");
++	}
+ 	if (g_State->commandProbe && g_State->noRender)
+ 	{
+ 		debug_printf("FATAL: -command-probe requires the browser renderer and input\n");

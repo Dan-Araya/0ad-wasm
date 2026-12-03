@@ -1,0 +1,575 @@
+From 2778b832aca74262c74180a8cc521b18c15e930c Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sun, 12 Jul 2026 03:37:10 -0400
+Subject: [PATCH 15/92] Add the WebAssembly visual spike entry point
+ (main_wasm_visual.cpp)
+
+Renderer-feasibility spike: like main_wasm.cpp it replays commands.txt,
+but one turn per browser frame via emscripten_set_main_loop, and after
+the game starts it brings up the renderer/backend/gl device on a WebGL2
+context (SDL2 GLES 3.0 attributes, CONFIG2_GLES=1) and draws the
+generated terrain with the stock debug_overlay shader (DEBUG_TEXTURED)
+and a procedural checkerboard texture.
+
+CRenderer is deliberately not used: it owns a CFontManager by value and
+would drag FreeType into the link. Only the backend is exercised.
+
+-norender replays under the async loop without touching SDL/GL, to
+verify simulation determinism in Node (200/200 golden hashes).
+
+Compiled only by wasm-libs/build_visual.sh in the wrapper repo, never by
+the headless build.
+---
+ source/main_wasm_visual.cpp | 543 ++++++++++++++++++++++++++++++++++++
+ 1 file changed, 543 insertions(+)
+ create mode 100644 source/main_wasm_visual.cpp
+
+diff --git a/source/main_wasm_visual.cpp b/source/main_wasm_visual.cpp
+new file mode 100644
+index 0000000000..9cb9c9c829
+--- /dev/null
++++ b/source/main_wasm_visual.cpp
+@@ -0,0 +1,543 @@
++/* Copyright (C) 2026 Wildfire Games.
++ * This file is part of 0 A.D.
++ *
++ * 0 A.D. is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 2 of the License, or
++ * (at your option) any later version.
++ *
++ * 0 A.D. is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with 0 A.D.  If not, see <http://www.gnu.org/licenses/>.
++ */
++
++// WebAssembly VISUAL spike entry point (renderer feasibility, spike 07).
++//
++// Mirrors the headless replay of main_wasm.cpp but:
++//  - runs the replay one turn per browser frame via emscripten_set_main_loop
++//    instead of a blocking loop that exits;
++//  - after the game starts, creates a WebGL2 context through SDL2 and the
++//    renderer/backend/gl device (compiled with CONFIG2_GLES=1) and renders
++//    the generated terrain with the stock `debug_overlay' shader
++//    (DEBUG_TEXTURED) and a procedural checkerboard texture.
++//
++// It deliberately does NOT use CRenderer: instantiating CRenderer drags in
++// CFontManager and therefore FreeType, which is out of scope for this spike.
++// Only the backend (context + shaders + buffers + draw) is exercised.
++//
++// Not compiled by the headless build (wasm-libs/build_engine.sh); only by
++// the spike's wasm-libs/build_visual.sh.
++
++#include "lib/precompiled.h"
++
++#if OS_EMSCRIPTEN
++
++#include "graphics/Camera.h"
++#include "graphics/ShaderDefines.h"
++#include "graphics/Terrain.h"
++#include "lib/debug.h"
++#include "lib/external_libraries/libsdl.h"
++#include "lib/file/file_system.h"
++#include "lib/file/vfs/vfs.h"
++#include "maths/MathUtil.h"
++#include "maths/Matrix3D.h"
++#include "maths/Vector3D.h"
++#include "ps/CStr.h"
++#include "ps/CStrIntern.h"
++#include "ps/Filesystem.h"
++#include "ps/Game.h"
++#include "ps/GameSetup/CmdLineArgs.h"
++#include "ps/GameSetup/GameSetup.h"
++#include "ps/GameSetup/Paths.h"
++#include "ps/Loader.h"
++#include "ps/Mod.h"
++#include "ps/ConfigDB.h"
++#include "ps/Profile.h"
++#include "ps/ProfileViewer.h"
++#include "ps/Profiler2.h"
++#include "ps/Pyrogenesis.h"
++#include "ps/TaskManager.h"
++#include "ps/Util.h"
++#include "ps/World.h"
++#include "ps/XML/Xeromyces.h"
++#include "renderer/backend/gl/Device.h"
++#include "renderer/backend/IDevice.h"
++#include "renderer/backend/IDeviceCommandContext.h"
++#include "renderer/backend/IFramebuffer.h"
++#include "renderer/backend/IShaderProgram.h"
++#include "renderer/backend/ISwapChain.h"
++#include "renderer/backend/ITexture.h"
++#include "renderer/backend/PipelineState.h"
++#include "renderer/backend/Sampler.h"
++#include "scriptinterface/JSON.h"
++#include "scriptinterface/Object.h"
++#include "scriptinterface/ScriptContext.h"
++#include "scriptinterface/ScriptEngine.h"
++#include "scriptinterface/ScriptInterface.h"
++#include "scriptinterface/ScriptRequest.h"
++#include "scriptinterface/ScriptStats.h"
++#include "simulation2/Simulation2.h"
++#include "simulation2/helpers/SimulationCommand.h"
++
++#include <emscripten.h>
++
++#include <cstddef>
++#include <cstdint>
++#include <fstream>
++#include <memory>
++#include <string>
++#include <vector>
++
++namespace
++{
++
++constexpr int WINDOW_WIDTH = 1024;
++constexpr int WINDOW_HEIGHT = 768;
++
++struct VisualState
++{
++	// Engine singletons that must outlive main() (the browser main loop
++	// keeps running after main returns).
++	std::unique_ptr<ScriptEngine> scriptEngine;
++	std::unique_ptr<CXeromycesEngine> xeromycesEngine;
++	std::unique_ptr<Threading::TaskManager> taskManager;
++
++	// Replay stepping.
++	std::ifstream stream;
++	std::vector<SimulationCommand> commands;
++	u32 turn = 0;
++	u32 turnLength = 0;
++	int hashesOk = 0;
++	int hashesFailed = 0;
++	bool gameStarted = false;
++	bool replayDone = false;
++	bool summaryPrinted = false;
++	// -norender: replay under the async loop without touching SDL/GL.
++	// Used to verify simulation determinism in Node, where no browser
++	// screen/canvas exists.
++	bool noRender = false;
++
++	// Renderer.
++	bool rendererReady = false;
++	bool rendererFailed = false;
++	SDL_Window* window = nullptr;
++	std::unique_ptr<Renderer::Backend::IDevice> device;
++	std::unique_ptr<Renderer::Backend::ISwapChain> swapChain;
++	std::unique_ptr<Renderer::Backend::IDeviceCommandContext> commandContext;
++	std::unique_ptr<Renderer::Backend::IShaderProgram> shader;
++	std::unique_ptr<Renderer::Backend::IGraphicsPipelineState> pipelineState;
++	std::unique_ptr<Renderer::Backend::IVertexInputLayout> vertexInputLayout;
++	std::unique_ptr<Renderer::Backend::IBuffer> vertexBuffer;
++	std::unique_ptr<Renderer::Backend::IBuffer> indexBuffer;
++	std::unique_ptr<Renderer::Backend::ITexture> checkerTexture;
++	uint32_t indexCount = 0;
++	CMatrix3D viewProjection;
++	int framesRendered = 0;
++};
++
++VisualState* g_State = nullptr;
++
++void TestReplayHash(const std::string& replayHash)
++{
++	std::string hash;
++	ENSURE(g_Game->GetSimulation2()->ComputeStateHash(hash, false));
++	const std::string hexHash = Hexify(hash);
++	if (hexHash == replayHash)
++		++g_State->hashesOk;
++	else
++	{
++		++g_State->hashesFailed;
++		debug_printf("hash MISMATCH at turn %u (%s != %s)\n",
++			g_State->turn, hexHash.c_str(), replayHash.c_str());
++	}
++}
++
++void ReplayStartGame(const std::string& attribsStr)
++{
++	{
++		ScriptInterface scriptInterface("Engine", "Replay", g_ScriptContext);
++		ScriptRequest rq(scriptInterface);
++		JS::RootedValue attribs(rq.cx);
++		ENSURE(Script::ParseJSON(rq, attribsStr, &attribs));
++
++		std::vector<Mod::ModData> replayMods;
++		ENSURE(Script::GetProperty(rq, attribs, "mods", replayMods));
++		std::vector<CStr> mods;
++		for (const Mod::ModData& data : replayMods)
++			mods.emplace_back(data.m_Pathname);
++
++		g_Mods.UpdateAvailableMods(scriptInterface);
++		g_Mods.EnableMods(mods, false);
++		MountMods(Paths(g_CmdLineArgs), g_Mods.GetEnabledMods());
++	}
++
++	g_Game = new CGame(false, SimulationDebugOptions{});
++
++	ScriptRequest rq(g_Game->GetSimulation2()->GetScriptInterface());
++	JS::RootedValue attribs(rq.cx);
++	ENSURE(Script::ParseJSON(rq, attribsStr, &attribs));
++	g_Game->StartGame(&attribs, "");
++	PS::Loader::NonprogressiveLoad();
++	ENSURE(g_Game->ReallyStartGame() == PSRETURN_OK);
++
++	g_State->gameStarted = true;
++	debug_printf("Game started; terrain is available\n");
++}
++
++// Consumes replay tokens until one simulation-relevant step ("start" or
++// "end") has been executed. Returns false when the stream is exhausted.
++bool StepReplay()
++{
++	std::string type;
++	while (g_State->stream >> type)
++	{
++		if (type == "start")
++		{
++			std::string attribsStr;
++			std::getline(g_State->stream, attribsStr);
++			ReplayStartGame(attribsStr);
++			return true;
++		}
++		else if (type == "turn")
++		{
++			g_State->stream >> g_State->turn >> g_State->turnLength;
++		}
++		else if (type == "cmd")
++		{
++			player_id_t player;
++			g_State->stream >> player;
++			std::string line;
++			std::getline(g_State->stream, line);
++			ScriptRequest rq(g_Game->GetSimulation2()->GetScriptInterface());
++			JS::RootedValue data(rq.cx);
++			Script::ParseJSON(rq, line, &data);
++			Script::DeepFreezeObject(rq, data);
++			g_State->commands.emplace_back(SimulationCommand(player, rq.cx, data));
++		}
++		else if (type == "hash" || type == "hash-quick")
++		{
++			std::string replayHash;
++			g_State->stream >> replayHash;
++			if (type == "hash")
++				TestReplayHash(replayHash);
++		}
++		else if (type == "end")
++		{
++			g_Game->GetSimulation2()->Update(g_State->turnLength, g_State->commands);
++			g_State->commands.clear();
++			if (g_State->turn % 50 == 0)
++				debug_printf("Turn %u done (hashes ok so far: %d)\n",
++					g_State->turn, g_State->hashesOk);
++			return true;
++		}
++		else
++			debug_printf("Unrecognized replay token %s\n", type.c_str());
++	}
++	return false;
++}
++
++bool InitRenderer()
++{
++	using namespace Renderer::Backend;
++
++	if (SDL_Init(SDL_INIT_VIDEO) != 0)
++	{
++		debug_printf("SPIKE: SDL_Init failed: %s\n", SDL_GetError());
++		return false;
++	}
++
++	// Request a GLES 3.0 context: Emscripten maps it to WebGL2.
++	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
++	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
++	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
++	SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
++	SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
++
++	g_State->window = SDL_CreateWindow("0 A.D. WASM renderer spike",
++		SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
++		WINDOW_WIDTH, WINDOW_HEIGHT, SDL_WINDOW_OPENGL);
++	if (!g_State->window)
++	{
++		debug_printf("SPIKE: SDL_CreateWindow failed: %s\n", SDL_GetError());
++		return false;
++	}
++
++	// The GL device needs the config database (framebuffer invalidation
++	// option) and the shader XML validator that ShaderManager would
++	// normally have registered.
++	if (!CConfigDB::IsInitialised())
++		CConfigDB::Initialise();
++	if (!g_Xeromyces.AddValidator(g_VFS, "shader", "shaders/program.rng"))
++		debug_printf("SPIKE: could not register shader RelaxNG schema\n");
++
++	g_State->device = GL::CDevice::Create(g_State->window);
++	if (!g_State->device)
++	{
++		debug_printf("SPIKE: GL::CDevice::Create failed\n");
++		return false;
++	}
++	debug_printf("SPIKE: GL device created: %s | %s\n",
++		g_State->device->GetName().c_str(), g_State->device->GetVersion().c_str());
++
++	g_State->swapChain = g_State->device->CreateSwapChain(
++		"SpikeSwapChain", g_State->window, WINDOW_WIDTH, WINDOW_HEIGHT, true, nullptr);
++	if (!g_State->swapChain)
++	{
++		debug_printf("SPIKE: CreateSwapChain failed\n");
++		return false;
++	}
++
++	g_State->commandContext = g_State->device->CreateCommandContext();
++
++	// Stock minimal textured shader (mods/mod), GLSL 1.10 rewritten to
++	// GLSL ES 1.00 by the backend's CONFIG2_GLES path.
++	CShaderDefines defines;
++	defines.Add(CStrIntern("DEBUG_TEXTURED"), CStrIntern("1"));
++	g_State->shader = g_State->device->CreateShaderProgram("glsl/debug_overlay", defines);
++	if (!g_State->shader)
++	{
++		debug_printf("SPIKE: shader compilation/link FAILED (glsl/debug_overlay)\n");
++		return false;
++	}
++	debug_printf("SPIKE: shader compiled and linked OK\n");
++
++	SGraphicsPipelineStateDesc pipelineStateDesc = MakeDefaultGraphicsPipelineStateDesc();
++	pipelineStateDesc.shaderProgram = g_State->shader.get();
++	pipelineStateDesc.depthStencilState.depthTestEnabled = true;
++	pipelineStateDesc.rasterizationState.cullMode = CullMode::NONE;
++	g_State->pipelineState = g_State->device->CreateGraphicsPipelineState(pipelineStateDesc);
++
++	// One interleaved stream of positions; the uv0 stream aliases the
++	// positions (debug_overlay samples with a_uv0.xz, i.e. world XZ).
++	const SVertexAttributeFormat attributes[] = {
++		{VertexAttributeStream::POSITION, Format::R32G32B32_SFLOAT,
++			0, sizeof(float) * 3, VertexAttributeRate::PER_VERTEX, 0},
++		{VertexAttributeStream::UV0, Format::R32G32B32_SFLOAT,
++			0, sizeof(float) * 3, VertexAttributeRate::PER_VERTEX, 0},
++	};
++	g_State->vertexInputLayout = g_State->device->CreateVertexInputLayout(attributes);
++
++	// Terrain mesh from the generated random map. Indices are 16-bit
++	// (the GL backend draws with GL_UNSIGNED_SHORT), so decimate the
++	// grid until it fits.
++	const CTerrain& terrain = g_Game->GetWorld()->GetTerrain();
++	const ssize_t verticesPerSide = terrain.GetVerticesPerSide();
++	ssize_t step = 1;
++	while (((verticesPerSide - 1) / step + 1) * ((verticesPerSide - 1) / step + 1) > 65535)
++		++step;
++	const ssize_t gridSize = (verticesPerSide - 1) / step + 1;
++	debug_printf("SPIKE: terrain %zdx%zd vertices, mesh grid %zdx%zd (step %zd)\n",
++		verticesPerSide, verticesPerSide, gridSize, gridSize, step);
++
++	std::vector<float> vertices;
++	vertices.reserve(gridSize * gridSize * 3);
++	float minHeight = 1e9f, maxHeight = -1e9f;
++	for (ssize_t j = 0; j < gridSize; ++j)
++		for (ssize_t i = 0; i < gridSize; ++i)
++		{
++			CVector3D position;
++			terrain.CalcPosition(i * step, j * step, position);
++			vertices.push_back(position.X);
++			vertices.push_back(position.Y);
++			vertices.push_back(position.Z);
++			minHeight = std::min(minHeight, position.Y);
++			maxHeight = std::max(maxHeight, position.Y);
++		}
++
++	std::vector<u16> indices;
++	indices.reserve((gridSize - 1) * (gridSize - 1) * 6);
++	for (ssize_t j = 0; j + 1 < gridSize; ++j)
++		for (ssize_t i = 0; i + 1 < gridSize; ++i)
++		{
++			const u16 i00 = j * gridSize + i;
++			const u16 i10 = i00 + 1;
++			const u16 i01 = i00 + gridSize;
++			const u16 i11 = i01 + 1;
++			indices.push_back(i00); indices.push_back(i01); indices.push_back(i10);
++			indices.push_back(i10); indices.push_back(i01); indices.push_back(i11);
++		}
++	g_State->indexCount = indices.size();
++
++	g_State->vertexBuffer = g_State->device->CreateBuffer("SpikeTerrainVB",
++		IBuffer::Type::VERTEX, vertices.size() * sizeof(float), 0);
++	g_State->indexBuffer = g_State->device->CreateBuffer("SpikeTerrainIB",
++		IBuffer::Type::INDEX, indices.size() * sizeof(u16), 0);
++	g_State->commandContext->UploadBuffer(g_State->vertexBuffer.get(),
++		vertices.data(), vertices.size() * sizeof(float));
++	g_State->commandContext->UploadBuffer(g_State->indexBuffer.get(),
++		indices.data(), indices.size() * sizeof(u16));
++
++	// Procedural 8x8 checkerboard, repeated across the map.
++	constexpr uint32_t texSize = 8;
++	std::vector<u8> pixels(texSize * texSize * 4);
++	for (uint32_t y = 0; y < texSize; ++y)
++		for (uint32_t x = 0; x < texSize; ++x)
++		{
++			u8* p = &pixels[(y * texSize + x) * 4];
++			const bool dark = ((x ^ y) & 1) != 0;
++			p[0] = dark ? 32 : 96;
++			p[1] = dark ? 96 : 192;
++			p[2] = dark ? 32 : 96;
++			p[3] = 255;
++		}
++	g_State->checkerTexture = g_State->device->CreateTexture2D("SpikeChecker",
++		Renderer::Backend::ITexture::Usage::TRANSFER_DST | Renderer::Backend::ITexture::Usage::SAMPLED,
++		Format::R8G8B8A8_UNORM, texSize, texSize,
++		Sampler::MakeDefaultSampler(Sampler::Filter::NEAREST, Sampler::AddressMode::REPEAT));
++	g_State->commandContext->UploadTexture(g_State->checkerTexture.get(),
++		Format::R8G8B8A8_UNORM, pixels.data(), pixels.size());
++
++	g_State->commandContext->Flush();
++
++	// Fixed camera looking at the middle of the map from the south-west.
++	const float worldSize = (verticesPerSide - 1) * TERRAIN_TILE_SIZE;
++	const float midHeight = (minHeight + maxHeight) * 0.5f;
++	const CVector3D focus(worldSize * 0.5f, midHeight, worldSize * 0.5f);
++	const CVector3D eye(worldSize * 0.1f, maxHeight + worldSize * 0.35f, worldSize * 0.1f);
++	CCamera camera;
++	const SViewPort viewPort = {0, 0, WINDOW_WIDTH, WINDOW_HEIGHT};
++	camera.SetViewPort(viewPort);
++	camera.LookAt(eye, focus, CVector3D(0.0f, 1.0f, 0.0f));
++	camera.SetPerspectiveProjection(2.0f, worldSize * 4.0f, DEGTORAD(45.0f));
++	g_State->viewProjection = camera.GetViewProjection();
++
++	debug_printf("SPIKE: renderer initialized (%u indices)\n", g_State->indexCount);
++	return true;
++}
++
++void RenderFrame()
++{
++	using namespace Renderer::Backend;
++
++	if (!g_State->swapChain->AcquireNextBackbuffer())
++		return;
++
++	IFramebuffer* backbuffer = g_State->swapChain->GetCurrentBackbuffer(
++		AttachmentLoadOp::CLEAR, AttachmentStoreOp::STORE,
++		AttachmentLoadOp::CLEAR, AttachmentStoreOp::DONT_CARE);
++
++	IDeviceCommandContext* context = g_State->commandContext.get();
++	context->BeginFramebufferPass(backbuffer);
++	const IDeviceCommandContext::Rect viewport = {0, 0, WINDOW_WIDTH, WINDOW_HEIGHT};
++	context->SetViewports(1, &viewport);
++	context->SetGraphicsPipelineState(g_State->pipelineState.get());
++	context->BeginPass();
++	context->SetVertexInputLayout(g_State->vertexInputLayout.get());
++	context->SetVertexBuffer(0, g_State->vertexBuffer.get(), 0);
++	context->SetIndexBuffer(g_State->indexBuffer.get());
++	context->SetTexture(
++		g_State->shader->GetBindingSlot(CStrIntern("baseTex")), g_State->checkerTexture.get());
++	context->SetUniform(
++		g_State->shader->GetBindingSlot(CStrIntern("transform")),
++		g_State->viewProjection.AsFloatArray());
++	context->SetUniform(
++		g_State->shader->GetBindingSlot(CStrIntern("textureTransform")),
++		1.0f / 32.0f, 1.0f / 32.0f);
++	context->DrawIndexed(0, g_State->indexCount, 0);
++	context->EndPass();
++	context->EndFramebufferPass();
++	context->Flush();
++	g_State->swapChain->Present();
++
++	if (++g_State->framesRendered == 1)
++		debug_printf("SPIKE: first frame presented\n");
++}
++
++void MainLoopIteration()
++{
++	if (!g_State->replayDone)
++	{
++		const bool justStarted = !g_State->gameStarted;
++		if (!StepReplay())
++		{
++			g_State->replayDone = true;
++			if (!g_State->summaryPrinted)
++			{
++				g_State->summaryPrinted = true;
++				debug_printf("Replay complete: %d hashes ok, %d mismatches\n",
++					g_State->hashesOk, g_State->hashesFailed);
++			}
++			if (g_State->noRender)
++			{
++				const int exitCode = g_State->hashesFailed == 0 ? 0 : 1;
++				emscripten_cancel_main_loop();
++				emscripten_force_exit(exitCode);
++			}
++		}
++		if (justStarted && g_State->gameStarted && !g_State->noRender &&
++			!g_State->rendererReady && !g_State->rendererFailed)
++		{
++			if (InitRenderer())
++				g_State->rendererReady = true;
++			else
++			{
++				g_State->rendererFailed = true;
++				debug_printf("SPIKE: renderer initialization FAILED; simulation continues headless\n");
++			}
++		}
++	}
++
++	if (g_State->rendererReady)
++		RenderFrame();
++}
++
++} // anonymous namespace
++
++int main(int argc, char* argv[])
++{
++	debug_printf("0 A.D. WASM - visual spike entry\n");
++
++	EarlyInit();
++
++	const CmdLineArgs args({const_cast<const char* const*>(argv), static_cast<std::size_t>(argc)});
++	g_CmdLineArgs = args;
++
++	g_State = new VisualState();
++	g_State->noRender = args.Has("norender");
++	g_State->scriptEngine = std::make_unique<ScriptEngine>();
++	g_State->xeromycesEngine = std::make_unique<CXeromycesEngine>();
++	g_State->taskManager = std::make_unique<Threading::TaskManager>();
++
++	const OsPath replayFile(args.Has("replay") ? OsPath(args.Get("replay")) : OsPath("commands.txt"));
++	debug_printf("Loading replay: %s\n", replayFile.string8().c_str());
++
++	Paths paths(args);
++	CreateDirectories(paths.UserData()/"mods", 0700, false);
++	CreateDirectories(paths.Cache(), 0700, false);
++	CreateDirectories(paths.Config(), 0700, false);
++	if (psLogDir().empty())
++	{
++		CreateDirectories(paths.Logs(), 0700);
++		psSetLogDir(paths.Logs());
++	}
++
++	g_VFS = CreateVfs();
++	g_VFS->Mount(L"cache/", paths.Cache(), VFS_MOUNT_ARCHIVABLE, VFS_MAX_PRIORITY);
++
++	new CProfileViewer;
++	new CProfileManager;
++	g_ScriptStatsTable = new CScriptStatsTable;
++	g_ProfileViewer.AddRootTable(g_ScriptStatsTable);
++
++	const int contextSize = 384 * 1024 * 1024;
++	const int heapGrowthBytesGCTrigger = 12 * 1024 * 1024;
++	g_ScriptContext = std::make_shared<ScriptContext>(contextSize, heapGrowthBytesGCTrigger);
++
++	g_State->stream.open(OsString(replayFile).c_str());
++	if (!g_State->stream.good())
++	{
++		debug_printf("FATAL: cannot open replay file\n");
++		return 1;
++	}
++
++	// One iteration per browser frame (requestAnimationFrame); main()
++	// returns but the Emscripten runtime stays alive (EXIT_RUNTIME=0).
++	emscripten_set_main_loop(MainLoopIteration, 0, 0);
++	return 0;
++}
++
++#endif // OS_EMSCRIPTEN

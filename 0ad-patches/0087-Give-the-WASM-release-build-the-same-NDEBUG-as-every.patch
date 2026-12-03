@@ -1,0 +1,51 @@
+From 2824e91f1fe2903ee7b467c1a27659534e323991 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sun, 6 Sep 2026 21:43:32 -0300
+Subject: [PATCH 87/92] Give the WASM release build the same NDEBUG as every
+ other release
+
+The Emscripten targets were the only Release configuration in the tree that
+defined neither NDEBUG nor CONFIG_FINAL. The reason was caution rather than a
+finding: the golden hashes came out of wasm-libs/build_engine.sh, which never
+passed them, so the premake port mirrored that build exactly rather than risk
+the oracle.
+
+The caution was misplaced in a way worth writing down. The goldens themselves
+were produced by the NATIVE binary, and the native Release build has always
+defined both. So "WASM without NDEBUG matches the goldens byte for byte" was
+already evidence that these two defines do not reach the deterministic path --
+the two sides of that comparison disagreed about NDEBUG all along.
+
+Removing the exception rather than adding a second one leaves every target with
+the same release preprocessor state. What it buys in the browser is the check
+NDEBUG was written to remove: the post-swap glGetError in gl/SwapChain.cpp
+becomes opt-in via gl.checkerrorafterswap, and gl/Device.cpp stops forcing
+debug labels on. On top of the ogl_WarnIfError change the main menu goes from
+11.3 to 9.1 ms of CPU per frame and its main thread drops from 69% to 57%
+occupancy; the game setup page and a live session do not move beyond run to run
+noise.
+
+wasm-libs/build_engine.sh gets the same two defines in the wrapper repo, so the
+binary the gates run is the one being described. All four are green: 200/200,
+501/501, 60/60, 60/60.
+---
+ build/premake/premake5.lua | 6 +-----
+ 1 file changed, 1 insertion(+), 5 deletions(-)
+
+diff --git a/build/premake/premake5.lua b/build/premake/premake5.lua
+index 9bc5afc44c..8ad3d5ad56 100644
+--- a/build/premake/premake5.lua
++++ b/build/premake/premake5.lua
+@@ -277,11 +277,7 @@ function project_set_build_flags()
+ 		if _OPTIONS["with-lto"] then
+ 			linktimeoptimization("On")
+ 		end
+-		if not _OPTIONS["emscripten"] then
+-			-- The golden-verified WASM builds define neither (they mirror
+-			-- wasm-libs/build_engine.sh, which never passed them).
+-			defines { "NDEBUG", "CONFIG_FINAL=1" }
+-		end
++		defines { "NDEBUG", "CONFIG_FINAL=1" }
+ 
+ 	filter { }
+ 

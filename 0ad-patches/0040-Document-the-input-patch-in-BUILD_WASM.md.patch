@@ -1,0 +1,34 @@
+From da5c50e6d0ba4b9cf4c0915e3dabe9a1da0dd030 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Tue, 21 Jul 2026 22:05:58 -0400
+Subject: [PATCH 40/92] Document the input patch in BUILD_WASM.md
+
+---
+ BUILD_WASM.md | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/BUILD_WASM.md b/BUILD_WASM.md
+index ba69fd9ceb..01aa2ce8eb 100644
+--- a/BUILD_WASM.md
++++ b/BUILD_WASM.md
+@@ -84,6 +84,20 @@ este doc): ver
+   `-noguidraw`; los `CTextRenderer` nunca se solapan — el
+   ScopedLinearAllocator del frame es exclusivo). Ver
+   `../spikes/SPIKE_GUI.md`.
++- **Spike input (el botón OK responde al click, 2026-07-21):** el entry
++  point visual bombea la cola SDL (alimentada por el port SDL2 de
++  Emscripten desde los eventos del canvas) y la despacha por la cadena
++  nativa `in_dispatch_event` → `gui_handler` → `CGUIManager` → `CGUI`;
++  solo `gui_handler` se registra (cámara/hotkeys/consola/touch fuera de
++  alcance — ningún evento puede alcanzar el camino de comandos de
++  simulación). El despacho se guarda con `GetPageCount() != 0`:
++  `CGUIManager::top()` aserta con la pila vacía y el mouse-up del click
++  que cierra el msgbox la encontraría vacía (en nativo es inalcanzable:
++  main.cpp apaga el motor cuando `TickObjects` devuelve valor — no es
++  bug upstream, es contrato roto adrede por el spike). Probes JS one-shot
++  envuelven `onPress` y loguean enter/leave vía `print` (stdout). Hover
++  (`sprite_over` con `add_color`) y click verificados en Chrome headless;
++  goldens intactos. Ver `../spikes/SPIKE_INPUT.md`.
+ 
+ ## Cómo construir
+ 

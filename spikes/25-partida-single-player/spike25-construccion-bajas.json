@@ -1,0 +1,649 @@
+{
+  "fecha": "2026-11-27",
+  "wrapperBase": "091ccff1e5b21e3956d861700f122ca37eaf9fcf",
+  "motor": "ba9c0d3d0a7e83b2877497acc7a53323927f2186",
+  "chrome": "153.0.8010.36 headless",
+  "escenario": {
+    "settings": {
+      "Biome": "generic/temperate",
+      "Ceasefire": 0,
+      "CheatsEnabled": true,
+      "CircularMap": true,
+      "DisableSpies": false,
+      "DisableTreasures": false,
+      "LastManStanding": false,
+      "LockTeams": false,
+      "RevealMap": false,
+      "ExploreMap": false,
+      "AllyView": false,
+      "mapName": "Mainland",
+      "mapPreview": "cropped:0.78125,0.5859375:session/icons/mappreview/mainland.png",
+      "Size": 128,
+      "Nomad": false,
+      "PlayerData": [
+        {
+          "AI": false,
+          "Civ": "iber",
+          "Color": {
+            "r": 10,
+            "g": 10,
+            "b": 190
+          },
+          "Name": "web_user",
+          "Removed": false,
+          "Team": -1
+        },
+        {
+          "AI": "petra",
+          "AIDiff": 3,
+          "AIBehavior": "balanced",
+          "Civ": "gaul",
+          "Color": {
+            "r": 230,
+            "g": 10,
+            "b": 10
+          },
+          "Name": "Viridovix",
+          "Removed": false,
+          "Team": -1
+        }
+      ],
+      "PlayerPlacement": "circle",
+      "PopulationCapType": "player",
+      "PopulationCap": 300,
+      "Seed": 42,
+      "AISeed": 0,
+      "StartingResources": 300,
+      "TriggerScripts": [
+        "scripts/NonVisualTrigger.js",
+        "scripts/TriggerHelper.js",
+        "scripts/ConquestCommon.js",
+        "scripts/Conquest.js"
+      ],
+      "VictoryConditions": [
+        "conquest"
+      ]
+    },
+    "gameSpeed": 1,
+    "map": "maps/random/mainland",
+    "mapType": "random",
+    "script": "mainland.js",
+    "matchID": "A37CC31A3C87CD0A",
+    "timestamp": 1795793065,
+    "engine_serialization_version": "0.29.0",
+    "mods": [
+      {
+        "mod": "public",
+        "name": "0ad",
+        "version": "0.29.0",
+        "ignoreInCompatibilityChecks": false
+      }
+    ]
+  },
+  "gestos": {
+    "etxe": [
+      [
+        303,
+        414
+      ],
+      [
+        686,
+        626
+      ],
+      [
+        820,
+        516
+      ]
+    ],
+    "explorador": "Slash, Ctrl+1, clic derecho en minimapa (156, 658)",
+    "lienzo": [
+      1024,
+      768
+    ]
+  },
+  "contadoresBajas": "unitsLost.Unit y enemyUnitsKilled.Unit",
+  "headless": {
+    "verify_commands.txt": 200,
+    "verify2_commands.txt": 501,
+    "spike23_commands.txt": 60,
+    "spike24b_commands.txt": 60
+  },
+  "antes": {
+    "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "revision": "00af78830f100902af703f9d91e164ffb49ea8c97045b8cc094c73ee9f35b68f",
+    "perfiles": [
+      "session",
+      "gamesetup"
+    ],
+    "archivosPrecargados": 3903,
+    "vfsAntesDeIniciar": {
+      "simulation/templates/special/filter/preview.xml": 0,
+      "simulation/templates/special/filter/foundation.xml": 1,
+      "simulation/templates/special/filter/construction.xml": 1,
+      "simulation/templates/special/filter/corpse.xml": 0
+    },
+    "muestras": [
+      {
+        "utc": "2026-11-27T15:22:10.379Z",
+        "etapa": "base-previo",
+        "time": 9800,
+        "selection": [
+          151
+        ],
+        "scout": {
+          "id": 155,
+          "t": "units/iber/infantry_swordsman_b",
+          "hp": 100,
+          "max": 100,
+          "p": {
+            "x": 95.79901123046875,
+            "y": 22.999282836914062,
+            "z": 241.85784912109375
+          },
+          "state": "INDIVIDUAL.IDLE",
+          "orders": []
+        },
+        "house": [],
+        "players": [
+          {},
+          {
+            "built": 0
+          },
+          {
+            "built": 0
+          }
+        ]
+      },
+      {
+        "utc": "2026-11-27T15:22:37.197Z",
+        "etapa": "explorador-en-marcha",
+        "time": 27600,
+        "selection": [],
+        "scout": {
+          "id": 155,
+          "t": "units/iber/infantry_swordsman_b",
+          "hp": 100,
+          "max": 100,
+          "p": {
+            "x": 232.6413116455078,
+            "y": 23.000961303710938,
+            "z": 243.8935546875
+          },
+          "state": "INDIVIDUAL.WALKING",
+          "orders": [
+            {
+              "type": "Walk",
+              "data": {
+                "x": 415.04345703125,
+                "z": 280.4347839355469,
+                "force": true,
+                "relaxed": true
+              }
+            }
+          ]
+        },
+        "house": [],
+        "players": [
+          {},
+          {
+            "built": 0
+          },
+          {
+            "built": 0
+          }
+        ]
+      },
+      {
+        "utc": "2026-11-27T15:23:10.651Z",
+        "etapa": "explorador-tras-golpe-letal",
+        "time": 52800,
+        "selection": [
+          155
+        ],
+        "scout": {
+          "id": 155,
+          "t": "units/iber/infantry_swordsman_b",
+          "hp": 0,
+          "max": 100,
+          "p": {
+            "x": 414.30674743652344,
+            "y": 22.999282836914062,
+            "z": 274.41009521484375
+          },
+          "state": "INDIVIDUAL.COMBAT.ATTACKING",
+          "orders": [
+            {
+              "type": "Attack",
+              "data": {
+                "target": 187,
+                "force": false,
+                "attackType": "Melee",
+                "lastPos": {
+                  "x": 412.0779724121094,
+                  "y": 22.999282836914062,
+                  "z": 271.6431884765625
+                }
+              }
+            }
+          ]
+        },
+        "house": [],
+        "players": [
+          {},
+          {
+            "built": 0
+          },
+          {
+            "built": 1
+          }
+        ]
+      },
+      {
+        "utc": "2026-11-27T15:23:28.852Z",
+        "etapa": "explorador-sigue-activo",
+        "time": 59600,
+        "selection": [
+          155
+        ],
+        "scout": {
+          "id": 155,
+          "t": "units/iber/infantry_swordsman_b",
+          "hp": 0,
+          "max": 100,
+          "p": {
+            "x": 414.30674743652344,
+            "y": 22.999282836914062,
+            "z": 274.41009521484375
+          },
+          "state": "INDIVIDUAL.COMBAT.ATTACKING",
+          "orders": [
+            {
+              "type": "Attack",
+              "data": {
+                "target": 187,
+                "force": false,
+                "attackType": "Melee",
+                "lastPos": {
+                  "x": 412.0779724121094,
+                  "y": 22.999282836914062,
+                  "z": 271.6431884765625
+                }
+              }
+            }
+          ]
+        },
+        "house": [],
+        "players": [
+          {},
+          {
+            "built": 0
+          },
+          {
+            "built": 2
+          }
+        ]
+      }
+    ],
+    "consola": {
+      "cmpOwnership": {
+        "coincidencias": 9,
+        "primera": "2026-11-27T15:22:02.073Z cmpOwnership is null"
+      },
+      "cmpPositionCorpse": {
+        "coincidencias": 1,
+        "primera": "2026-11-27T15:23:06.681Z ERROR: Error in timer on entity 1, IID64, function Hit: TypeError: cmpPositionCorpse is null"
+      },
+      "preview": {
+        "coincidencias": 1,
+        "primera": "2026-11-27T15:22:02.019Z ERROR: Failed to load entity template 'preview|structures/iber/house'"
+      },
+      "corpse": {
+        "coincidencias": 1,
+        "primera": "2026-11-27T15:23:06.652Z ERROR: Failed to load entity template 'corpse|units/iber/infantry_swordsman_b'"
+      },
+      "actorEspadachin": {
+        "coincidencias": 2,
+        "primera": "2026-11-27T15:20:13.605Z ERROR: Invalid actor (actor 'art/actors/units/iberians/infantry_swordsman_b.xml')"
+      },
+      "varianteEspadachin": {
+        "coincidencias": 6,
+        "primera": "2026-11-27T15:20:13.518Z ERROR: CCacheLoader failed to find archived or source file for: \"art/variants/biped/carry_meat.xml\""
+      },
+      "obra": {
+        "coincidencias": 1,
+        "primera": "2026-11-27T15:22:52.433Z ERROR: Could not load animation 'art/animation/biped/citizen/build.dae'"
+      }
+    }
+  },
+  "despues": {
+    "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "revision": "9bbcce655f53d0e9511db4ce94328a147d85f857083ecd5a18128e04d9a01a3e",
+    "perfiles": [
+      "session",
+      "gamesetup"
+    ],
+    "archivosPrecargados": 3905,
+    "vfsAntesDeIniciar": {
+      "simulation/templates/special/filter/preview.xml": 1,
+      "simulation/templates/special/filter/foundation.xml": 1,
+      "simulation/templates/special/filter/construction.xml": 1,
+      "simulation/templates/special/filter/corpse.xml": 1
+    },
+    "muestras": [
+      {
+        "utc": "2026-11-27T15:26:00.990Z",
+        "etapa": "etxe-en-obra",
+        "time": 4800,
+        "selection": [
+          151
+        ],
+        "scout": {
+          "id": 155,
+          "t": "units/iber/infantry_swordsman_b",
+          "hp": 100,
+          "max": 100,
+          "p": {
+            "x": 95.79901123046875,
+            "y": 22.999282836914062,
+            "z": 241.85784912109375
+          },
+          "state": "INDIVIDUAL.IDLE",
+          "orders": []
+        },
+        "house": [
+          {
+            "id": 961,
+            "t": "foundation|structures/iber/house",
+            "hp": 1,
+            "max": 800,
+            "p": {
+              "x": 109.14874267578125,
+              "y": 22.999282836914062,
+              "z": 231.28436279296875
+            },
+            "foundation": {
+              "numBuilders": 0,
+              "buildTime": {
+                "timeRemaining": 0,
+                "timeRemainingNew": 29.962500000000002
+              }
+            }
+          }
+        ],
+        "players": [
+          {},
+          {
+            "built": 0
+          },
+          {
+            "built": 0
+          }
+        ]
+      },
+      {
+        "utc": "2026-11-27T15:26:26.265Z",
+        "etapa": "etxe-avance",
+        "time": 22200,
+        "selection": [
+          151
+        ],
+        "scout": {
+          "id": 155,
+          "t": "units/iber/infantry_swordsman_b",
+          "hp": 100,
+          "max": 100,
+          "p": {
+            "x": 95.79901123046875,
+            "y": 22.999282836914062,
+            "z": 241.85784912109375
+          },
+          "state": "INDIVIDUAL.IDLE",
+          "orders": []
+        },
+        "house": [
+          {
+            "id": 961,
+            "t": "foundation|structures/iber/house",
+            "hp": 161,
+            "max": 800,
+            "p": {
+              "x": 109.14874267578125,
+              "y": 22.999282836914062,
+              "z": 231.28436279296875
+            },
+            "foundation": {
+              "numBuilders": 1,
+              "buildTime": {
+                "timeRemaining": 23.9625,
+                "timeRemainingNew": 14.750649002388778
+              }
+            }
+          }
+        ],
+        "players": [
+          {},
+          {
+            "built": 0
+          },
+          {
+            "built": 0
+          }
+        ]
+      },
+      {
+        "utc": "2026-11-27T15:26:48.607Z",
+        "etapa": "explorador-en-marcha",
+        "time": 36600,
+        "selection": [],
+        "scout": {
+          "id": 155,
+          "t": "units/iber/infantry_swordsman_b",
+          "hp": 100,
+          "max": 100,
+          "p": {
+            "x": 196.5,
+            "y": 23,
+            "z": 240.44313049316406
+          },
+          "state": "INDIVIDUAL.WALKING",
+          "orders": [
+            {
+              "type": "Walk",
+              "data": {
+                "x": 415.04345703125,
+                "z": 280.4347839355469,
+                "force": true,
+                "relaxed": true
+              }
+            }
+          ]
+        },
+        "house": [
+          {
+            "id": 961,
+            "t": "foundation|structures/iber/house",
+            "hp": 561.0000000000001,
+            "max": 800,
+            "p": {
+              "x": 109.14874267578125,
+              "y": 22.999282836914062,
+              "z": 231.28436279296875
+            },
+            "foundation": {
+              "numBuilders": 1,
+              "buildTime": {
+                "timeRemaining": 8.962499999999995,
+                "timeRemainingNew": 5.517065902301903
+              }
+            }
+          }
+        ],
+        "players": [
+          {},
+          {
+            "built": 0
+          },
+          {
+            "built": 1
+          }
+        ]
+      },
+      {
+        "utc": "2026-11-27T15:27:38.368Z",
+        "etapa": "explorador-tras-combate",
+        "time": 76000,
+        "selection": [],
+        "scout": null,
+        "house": [
+          {
+            "id": 977,
+            "t": "structures/iber/house",
+            "hp": 800,
+            "max": 800,
+            "p": {
+              "x": 109.14874267578125,
+              "y": 22.999282836914062,
+              "z": 231.28436279296875
+            }
+          }
+        ],
+        "players": [
+          {},
+          {
+            "built": 1
+          },
+          {
+            "built": 2
+          }
+        ]
+      },
+      {
+        "utc": "2026-11-27T15:27:52.108Z",
+        "etapa": "baja-persiste",
+        "time": 87600,
+        "selection": [],
+        "scout": null,
+        "house": [
+          {
+            "id": 977,
+            "t": "structures/iber/house",
+            "hp": 800,
+            "max": 800,
+            "p": {
+              "x": 109.14874267578125,
+              "y": 22.999282836914062,
+              "z": 231.28436279296875
+            }
+          }
+        ],
+        "players": [
+          {},
+          {
+            "built": 1
+          },
+          {
+            "built": 2
+          }
+        ]
+      },
+      {
+        "utc": "2026-11-27T15:28:00.582Z",
+        "etapa": "etxe-terminada",
+        "time": 94000,
+        "selection": [],
+        "scout": null,
+        "house": [
+          {
+            "id": 977,
+            "t": "structures/iber/house",
+            "hp": 800,
+            "max": 800,
+            "p": {
+              "x": 109.14874267578125,
+              "y": 22.999282836914062,
+              "z": 231.28436279296875
+            }
+          }
+        ],
+        "players": [
+          {},
+          {
+            "built": 1
+          },
+          {
+            "built": 2
+          }
+        ]
+      },
+      {
+        "utc": "2026-11-27T15:28:30.404Z",
+        "etapa": "contadores-Unit",
+        "time": 119400,
+        "selection": [],
+        "scout": null,
+        "house": [
+          {
+            "id": 977,
+            "t": "structures/iber/house",
+            "hp": 800,
+            "max": 800,
+            "p": {
+              "x": 109.14874267578125,
+              "y": 22.999282836914062,
+              "z": 231.28436279296875
+            }
+          }
+        ],
+        "players": [
+          {},
+          {
+            "lost": 1,
+            "kills": 0,
+            "built": 1
+          },
+          {
+            "lost": 0,
+            "kills": 1,
+            "built": 3
+          }
+        ]
+      }
+    ],
+    "consola": {
+      "cmpOwnership": {
+        "coincidencias": 0,
+        "primera": null
+      },
+      "cmpPositionCorpse": {
+        "coincidencias": 0,
+        "primera": null
+      },
+      "preview": {
+        "coincidencias": 0,
+        "primera": null
+      },
+      "corpse": {
+        "coincidencias": 0,
+        "primera": null
+      },
+      "actorEtxe": {
+        "coincidencias": 2,
+        "primera": "2026-11-27T15:25:57.393Z ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/structures/iberians/house.xml\""
+      },
+      "actorEspadachin": {
+        "coincidencias": 2,
+        "primera": "2026-11-27T15:24:34.268Z ERROR: Invalid actor (actor 'art/actors/units/iberians/infantry_swordsman_b.xml')"
+      },
+      "varianteEspadachin": {
+        "coincidencias": 6,
+        "primera": "2026-11-27T15:24:34.254Z ERROR: CCacheLoader failed to find archived or source file for: \"art/variants/biped/carry_meat.xml\""
+      },
+      "obra": {
+        "coincidencias": 1,
+        "primera": "2026-11-27T15:26:07.744Z ERROR: Could not load animation 'art/animation/biped/citizen/build.dae'"
+      }
+    }
+  }
+}

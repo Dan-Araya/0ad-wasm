@@ -1,0 +1,63 @@
+{
+  "assetStats": {
+    "revision": "bf5454eb93f8b68ae64adb85c5e2d670ca6617dfb264faf7eb9ab2ff23042431",
+    "profiles": [
+      "replay",
+      "session"
+    ],
+    "startup": {
+      "label": "startup",
+      "files": 3043,
+      "networkBytes": 0,
+      "cacheBytes": 40286054,
+      "localBytes": 0,
+      "failures": [],
+      "ms": 996
+    },
+    "groups": {}
+  },
+  "sessionGroup": {
+    "files": 198,
+    "bytes": 647358
+  },
+  "page": "SPIKE: switched to page_session.xml (1 page(s) on the stack)",
+  "observers": "SPIKE: session gesture observers installed on page_session.xml (function/object/[])",
+  "paused": "SPIKE: command probe paused at current turn 50; awaiting a selection and an order from the session GUI",
+  "gesture": {
+    "selectionPixel": {
+      "x": 466,
+      "y": 354
+    },
+    "selectionPoint": {
+      "x": 586,
+      "y": 388
+    },
+    "selectionLog": "SPIKE: session selection is now [151]; the gesture chose entity 151 (this file only framed the camera on entity 151)",
+    "orderPixel": {
+      "x": 717,
+      "y": 445
+    },
+    "modCommand": "SPIKE: session action from the mod: {\"action\":\"move\",\"position\":{\"x\":54.670989990234375,\"y\":23,\"z\":234.4898681640625},\"selection\":[151],\"queued\":false,\"pushFront\":false}",
+    "accepted": "SPIKE: session command accepted current turn 50 execution turn 51 entity 151 from 50.544 251.207 action {\"action\":\"move\",\"position\":{\"x\":54.670989990234375,\"y\":23,\"z\":234.4898681640625},\"selection\":[151],\"queued\":false,\"pushFront\":false}"
+  },
+  "command": {
+    "type": "walk",
+    "entities": [
+      151
+    ],
+    "x": 54.670989990234375,
+    "z": 234.4898681640625,
+    "queued": false,
+    "pushFront": false,
+    "formation": "special/formations/box"
+  },
+  "movement": "SPIKE: human command observable at turn 52 entity 151 moved 1.657 units to 50.941 249.598",
+  "summary": "SPIKE: command probe captured 60 full hashes; command count 1; movement observed",
+  "replay": {
+    "sha256": "c18fa2e4ed4445f41e3bd5cd14a8b8b6918c578c92fdfb2b86df80d08b45867c",
+    "turns": 60,
+    "fullHashes": 60,
+    "commands": 1,
+    "hashesMatchingSpike23BeforeTheOrder": 50
+  }
+}

@@ -1,0 +1,3 @@
+bash wasm-libs/verify.sh spike24b_commands.txt 60
+REGRESSION OK (60/60)
+SPIKE33 VFS ca57ba18015622ddd348a27f423a5f473b37bd118cee56ff348d25e885f42785 /data/mods/public/simulation/ai/common-api/map-module.js

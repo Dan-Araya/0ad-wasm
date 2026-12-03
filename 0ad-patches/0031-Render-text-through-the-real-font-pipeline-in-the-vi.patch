@@ -1,0 +1,112 @@
+From 0b02ce17262b868e39d21c4815278c300d009ad5 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 18 Jul 2026 03:25:28 -0400
+Subject: [PATCH 31/92] Render text through the real font pipeline in the
+ visual entry point
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The WASM asset bundle ships no data/config, so the font keys
+(fonts.default, fonts.sans.regular) are set programmatically at renderer
+init — display-only values with no simulation impact. Each frame now
+draws a string and a live turn/hash counter through
+CCanvas2D + CTextRenderer inside the backbuffer pass, mirroring
+CRenderer::RenderFrame2D (canvas2d has depth test off, so text draws
+over the terrain), ending with UploadAtlasTexturesToGPU like the native
+frame does.
+---
+ source/main_wasm_visual.cpp | 49 +++++++++++++++++++++++++++++++------
+ 1 file changed, 42 insertions(+), 7 deletions(-)
+
+diff --git a/source/main_wasm_visual.cpp b/source/main_wasm_visual.cpp
+index ed56115c30..bc3396facb 100644
+--- a/source/main_wasm_visual.cpp
++++ b/source/main_wasm_visual.cpp
+@@ -18,12 +18,15 @@
+ // WebAssembly VISUAL spike entry point.
+ //
+ // Spike 07 proved the GL backend on WebGL2 by hand (IDevice + custom shader
+-// + procedural texture). This iteration (terrain spike) goes two levels up:
+-// it instantiates the real CRenderer (with CFontManager satisfied by the
+-// no-op FreeType stubs in lib/sysdep/os/emscripten/efreetype.cpp) and renders
+-// the replay's terrain through the real pipeline: CTerrainTextureManager
+-// entries -> CTextureManager (pre-generated .cached.dds) -> CSceneRenderer /
+-// TerrainRenderer / CPatchRData.
++// + procedural texture). The terrain iteration went two levels up:
++// it instantiates the real CRenderer and renders the replay's terrain
++// through the real pipeline: CTerrainTextureManager entries ->
++// CTextureManager (pre-generated .cached.dds) -> CSceneRenderer /
++// TerrainRenderer / CPatchRData. The text iteration replaces the no-op
++// FreeType stubs (lib/sysdep/os/emscripten/efreetype.cpp) with the real
++// Emscripten FreeType port (-sUSE_FREETYPE=1) and draws a string through
++// the real font pipeline (CFontManager/CFont atlas -> CTextRenderer ->
++// CCanvas2D canvas2d shader) over the terrain.
+ //
+ // The simulation stays byte-identical to the headless golden runs: CGame
+ // never gets a CGameView here (see the OS_EMSCRIPTEN guard in ps/Game.cpp),
+@@ -41,12 +44,16 @@
+ #if OS_EMSCRIPTEN
+ 
+ #include "graphics/Camera.h"
++#include "graphics/Canvas2D.h"
++#include "graphics/Color.h"
++#include "graphics/FontManager.h"
+ #include "graphics/LOSTexture.h"
+ #include "graphics/MiniMapTexture.h"
+ #include "graphics/Terrain.h"
+ #include "graphics/TerrainProperties.h"
+ #include "graphics/TerrainTextureManager.h"
+ #include "graphics/TerritoryTexture.h"
++#include "graphics/TextRenderer.h"
+ #include "graphics/TextureManager.h"
+ #include "lib/debug.h"
+ #include "lib/external_libraries/libsdl.h"
+@@ -340,11 +347,18 @@ bool InitEngineRenderer()
+ 	g_ConfigDB.SetValueBool(CFG_SYSTEM, "waterrefraction", false);
+ 	g_RenderingOptions.ReadConfigAndSetupHooks();
+ 
++	// The WASM asset bundle ships no data/config; the font pipeline reads
++	// these keys (display-only values, no simulation impact). "sans-XX"
++	// resolves via fonts.sans.regular; fonts.default is the mandatory
++	// fallback probed by CFontManager::LoadFont.
++	g_ConfigDB.SetValueString(CFG_COMMAND, "fonts.default", "LinBiolinum_Rah.ttf");
++	g_ConfigDB.SetValueString(CFG_COMMAND, "fonts.sans.regular", "LinBiolinum_Rah.ttf");
++
+ 	g_xres = WINDOW_WIDTH;
+ 	g_yres = WINDOW_HEIGHT;
+ 
+ 	new CRenderer(g_State->device.get());
+-	debug_printf("SPIKE: CRenderer initialized (FreeType stubbed)\n");
++	debug_printf("SPIKE: CRenderer initialized (real FreeType)\n");
+ 
+ 	LoadTerrainEntries();
+ 	return true;
+@@ -511,6 +525,27 @@ void RenderFrame()
+ 	const IDeviceCommandContext::Rect viewport = {0, 0, WINDOW_WIDTH, WINDOW_HEIGHT};
+ 	dcc->SetViewports(1, &viewport);
+ 	sceneRenderer.RenderScene(dcc);
++
++	// Text spike: a real string through the real font pipeline (FreeType
++	// rasterizes glyphs into the runtime atlas -> canvas2d shader ->
++	// WebGL2), inside the same backbuffer pass, mirroring
++	// CRenderer::RenderFrame2D (canvas2d has depth test off, so text draws
++	// over the terrain).
++	{
++		CCanvas2D canvas(WINDOW_WIDTH, WINDOW_HEIGHT, 1.0f, dcc);
++		CTextRenderer textRenderer;
++		textRenderer.SetCurrentFont(CStrIntern("sans-24"), CStrIntern{});
++		textRenderer.SetCurrentColor(CColor(1.0f, 1.0f, 1.0f, 1.0f));
++		textRenderer.Put(20.0f, 30.0f, "0 A.D. WASM - real text via FreeType");
++		textRenderer.PrintfAt(20.0f, 60.0f, L"turn %u - hashes ok %d",
++			g_State->turn, g_State->hashesOk);
++		canvas.DrawText(textRenderer);
++		// Native order (CRenderer::RenderFrame2D): upload the dirty glyph
++		// atlases after the draws; glyphs rasterized this frame become
++		// visible on the next one.
++		g_Renderer.GetFontManager().UploadAtlasTexturesToGPU(dcc);
++	}
++
+ 	dcc->EndFramebufferPass();
+ 
+ 	g_Renderer.EndFrame();

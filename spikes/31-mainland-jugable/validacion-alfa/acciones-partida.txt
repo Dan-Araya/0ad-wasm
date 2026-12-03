@@ -1,0 +1,8 @@
+await click(35,667,"left","centrar base íbera"); await sleep(500)
+await click(823,487,"left","seleccionar Etxe completa"); await sleep(500); await shot("09-etxe-completa"); return record("Etxe completa seleccionada",await turn())
+const since=logs.length; await click(744,465,"left","seleccionar constructor junto a Etxe"); return await until("selection is now [155]",since,3500)
+await shot("10-ezpatari-seleccionado"); const since=logs.length; await click(156,658,"right","enviar Ezpatari al centro galo"); return await until("session command accepted",since,6000)
+globalThis.speed = async (rate,y,name) => { await click(756,18,"left","control de velocidad"); await sleep(300); await click(778,53,"left","abrir lista de velocidades"); await sleep(300); await click(701,y,"left","elegir " + rate); await sleep(350); const mark=record("velocidad "+rate,await turn()); await shot(name); await click(756,18,"left","cerrar control de velocidad"); return mark; };
+await speed("2×",282,"13-velocidad-2x")
+await click(105,661,"left","cámara sobre el camino a la base gala"); await sleep(650); await shot("14-camino"); return record("camino hacia los galos",await turn())
+await key("`","Backquote",192); await sleep(450); await shot("15-combate"); return record("cámara tras aviso de ataque",await turn())

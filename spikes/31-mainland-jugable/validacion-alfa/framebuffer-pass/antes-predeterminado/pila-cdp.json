@@ -1,0 +1,235 @@
+{
+  "callFrames": [
+    {
+      "functionName": "append",
+      "scriptId": "3",
+      "url": "http://127.0.0.1:18196/index.html?arg=-gamesetup&arg=-session-gui",
+      "lineNumber": 45,
+      "columnNumber": 12
+    },
+    {
+      "functionName": "put_char",
+      "scriptId": "4",
+      "url": "http://127.0.0.1:18196/pyrogenesis.js",
+      "lineNumber": 0,
+      "columnNumber": 22546
+    },
+    {
+      "functionName": "write",
+      "scriptId": "4",
+      "url": "http://127.0.0.1:18196/pyrogenesis.js",
+      "lineNumber": 0,
+      "columnNumber": 22300
+    },
+    {
+      "functionName": "write",
+      "scriptId": "4",
+      "url": "http://127.0.0.1:18196/pyrogenesis.js",
+      "lineNumber": 0,
+      "columnNumber": 56127
+    },
+    {
+      "functionName": "doWritev",
+      "scriptId": "4",
+      "url": "http://127.0.0.1:18196/pyrogenesis.js",
+      "lineNumber": 0,
+      "columnNumber": 208065
+    },
+    {
+      "functionName": "_fd_write",
+      "scriptId": "4",
+      "url": "http://127.0.0.1:18196/pyrogenesis.js",
+      "lineNumber": 0,
+      "columnNumber": 208296
+    },
+    {
+      "functionName": "$func19693",
+      "scriptId": "5",
+      "url": "http://127.0.0.1:18196/pyrogenesis.wasm",
+      "lineNumber": 0,
+      "columnNumber": 11759090
+    },
+    {
+      "functionName": "$func19719",
+      "scriptId": "5",
+      "url": "http://127.0.0.1:18196/pyrogenesis.wasm",
+      "lineNumber": 0,
+      "columnNumber": 11762159
+    },
+    {
+      "functionName": "$func19856",
+      "scriptId": "5",
+      "url": "http://127.0.0.1:18196/pyrogenesis.wasm",
+      "lineNumber": 0,
+      "columnNumber": 11805210
+    },
+    {
+      "functionName": "$func19855",
+      "scriptId": "5",
+      "url": "http://127.0.0.1:18196/pyrogenesis.wasm",
+      "lineNumber": 0,
+      "columnNumber": 11805118
+    },
+    {
+      "functionName": "$func19854",
+      "scriptId": "5",
+      "url": "http://127.0.0.1:18196/pyrogenesis.wasm",
+      "lineNumber": 0,
+      "columnNumber": 11802595
+    },
+    {
+      "functionName": "$func19864",
+      "scriptId": "5",
+      "url": "http://127.0.0.1:18196/pyrogenesis.wasm",
+      "lineNumber": 0,
+      "columnNumber": 11809316
+    },
+    {
+      "functionName": "$func19770",
+      "scriptId": "5",
+      "url": "http://127.0.0.1:18196/pyrogenesis.wasm",
+      "lineNumber": 0,
+      "columnNumber": 11774364
+    },
+    {
+      "functionName": "$func14597",
+      "scriptId": "5",
+      "url": "http://127.0.0.1:18196/pyrogenesis.wasm",
+      "lineNumber": 0,
+      "columnNumber": 9618114
+    },
+    {
+      "functionName": "invoke_vii",
+      "scriptId": "4",
+      "url": "http://127.0.0.1:18196/pyrogenesis.js",
+      "lineNumber": 0,
+      "columnNumber": 246025
+    },
+    {
+      "functionName": "$func14717",
+      "scriptId": "5",
+      "url": "http://127.0.0.1:18196/pyrogenesis.wasm",
+      "lineNumber": 0,
+      "columnNumber": 9671305
+    },
+    {
+      "functionName": "$func14595",
+      "scriptId": "5",
+      "url": "http://127.0.0.1:18196/pyrogenesis.wasm",
+      "lineNumber": 0,
+      "columnNumber": 9616612
+    },
+    {
+      "functionName": "$func14599",
+      "scriptId": "5",
+      "url": "http://127.0.0.1:18196/pyrogenesis.wasm",
+      "lineNumber": 0,
+      "columnNumber": 9618311
+    },
+    {
+      "functionName": "$func11806",
+      "scriptId": "5",
+      "url": "http://127.0.0.1:18196/pyrogenesis.wasm",
+      "lineNumber": 0,
+      "columnNumber": 7510819
+    },
+    {
+      "functionName": "$func11845",
+      "scriptId": "5",
+      "url": "http://127.0.0.1:18196/pyrogenesis.wasm",
+      "lineNumber": 0,
+      "columnNumber": 7523016
+    },
+    {
+      "functionName": "$func12901",
+      "scriptId": "5",
+      "url": "http://127.0.0.1:18196/pyrogenesis.wasm",
+      "lineNumber": 0,
+      "columnNumber": 8385293
+    },
+    {
+      "functionName": "invoke_viii",
+      "scriptId": "4",
+      "url": "http://127.0.0.1:18196/pyrogenesis.js",
+      "lineNumber": 0,
+      "columnNumber": 246771
+    },
+    {
+      "functionName": "$func12701",
+      "scriptId": "5",
+      "url": "http://127.0.0.1:18196/pyrogenesis.wasm",
+      "lineNumber": 0,
+      "columnNumber": 8284920
+    },
+    {
+      "functionName": "invoke_viiiiiii",
+      "scriptId": "4",
+      "url": "http://127.0.0.1:18196/pyrogenesis.js",
+      "lineNumber": 0,
+      "columnNumber": 251474
+    },
+    {
+      "functionName": "$func12953",
+      "scriptId": "5",
+      "url": "http://127.0.0.1:18196/pyrogenesis.wasm",
+      "lineNumber": 0,
+      "columnNumber": 8424766
+    },
+    {
+      "functionName": "invoke_viiiiii",
+      "scriptId": "4",
+      "url": "http://127.0.0.1:18196/pyrogenesis.js",
+      "lineNumber": 0,
+      "columnNumber": 251293
+    },
+    {
+      "functionName": "$func12142",
+      "scriptId": "5",
+      "url": "http://127.0.0.1:18196/pyrogenesis.wasm",
+      "lineNumber": 0,
+      "columnNumber": 7812947
+    },
+    {
+      "functionName": "invoke_vii",
+      "scriptId": "4",
+      "url": "http://127.0.0.1:18196/pyrogenesis.js",
+      "lineNumber": 0,
+      "columnNumber": 246025
+    },
+    {
+      "functionName": "$func12731",
+      "scriptId": "5",
+      "url": "http://127.0.0.1:18196/pyrogenesis.wasm",
+      "lineNumber": 0,
+      "columnNumber": 8327008
+    },
+    {
+      "functionName": "$func585",
+      "scriptId": "5",
+      "url": "http://127.0.0.1:18196/pyrogenesis.wasm",
+      "lineNumber": 0,
+      "columnNumber": 189718
+    },
+    {
+      "functionName": "callUserCallback",
+      "scriptId": "4",
+      "url": "http://127.0.0.1:18196/pyrogenesis.js",
+      "lineNumber": 0,
+      "columnNumber": 84737
+    },
+    {
+      "functionName": "runIter",
+      "scriptId": "4",
+      "url": "http://127.0.0.1:18196/pyrogenesis.js",
+      "lineNumber": 0,
+      "columnNumber": 110218
+    },
+    {
+      "functionName": "MainLoop_runner",
+      "scriptId": "4",
+      "url": "http://127.0.0.1:18196/pyrogenesis.js",
+      "lineNumber": 0,
+      "columnNumber": 108839
+    }
+  ]
+}

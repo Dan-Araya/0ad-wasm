@@ -1,0 +1,8 @@
+HEAD /assets/data/mods/public/art/textures/ui/global/button/button_stone_unselected.png.cached.dds?v=6129c5db1aac1d37c97e10bffed6869674bb3a1567b2a48e7653972a6808318b
+HTTP/1.1 200 OK
+Server: SimpleHTTP/0.6 Python/3.13.9
+Date: Mon, 30 Nov 2026 01:40:47 GMT
+Content-type: application/octet-stream
+Content-Length: 11152
+Last-Modified: Sat, 08 Aug 2026 18:59:20 GMT
+Cache-Control: public, max-age=31536000, immutable

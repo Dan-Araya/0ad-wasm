@@ -1,0 +1,87 @@
+From f2e455131ed71668da013219f1d331a23a16f4d0 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 5 Sep 2026 11:54:39 -0400
+Subject: [PATCH 75/92] Emscripten: opt-in default game-view device
+
+The headless and visual Emscripten entry points share CGame, and the headless
+one links neither CRenderer nor g_VideoMode, so GetDefaultGameViewDevice()
+returned nullptr unconditionally under OS_EMSCRIPTEN. That was correct while
+the only creator of games in the visual target passed its device explicitly,
+but a CGame created from the GUI -- Engine.StartGame, out of the mod's own
+gamesetup page -- would silently get no CGameView at all: no scene, no camera.
+
+Make the default an opt-in pointer instead. The visual entry point sets it
+right after InitGraphics; the headless one never calls it and keeps nullptr,
+without linking anything new.
+---
+ source/ps/Game.cpp | 22 ++++++++++++++++++----
+ source/ps/Game.h   | 14 ++++++++++++++
+ 2 files changed, 32 insertions(+), 4 deletions(-)
+
+diff --git a/source/ps/Game.cpp b/source/ps/Game.cpp
+index d3a77195fa..c2fd5b95f6 100644
+--- a/source/ps/Game.cpp
++++ b/source/ps/Game.cpp
+@@ -79,19 +79,33 @@ const CStr CGame::EventNameSimulationUpdate = "SimulationUpdate";
+  **/
+ namespace
+ {
++#if OS_EMSCRIPTEN
++// The headless and visual Emscripten entry points share CGame, and the
++// headless one links neither CRenderer nor g_VideoMode: the default has to
++// stay nullptr until a caller that has a device says otherwise.  The visual
++// entry point does that after InitGraphics, which is what lets a game created
++// from the GUI (Engine.StartGame, from the mod's own gamesetup page) get a
++// CGameView instead of silently running blind.
++Renderer::Backend::IDevice* g_DefaultGameViewDevice = nullptr;
++#endif
++
+ Renderer::Backend::IDevice* GetDefaultGameViewDevice()
+ {
+ #if OS_EMSCRIPTEN
+-	// The headless and visual Emscripten entry points share CGame.  Keep the
+-	// default headless-safe; the visual entry point opts in explicitly through
+-	// the device-taking constructor below.
+-	return nullptr;
++	return g_DefaultGameViewDevice;
+ #else
+ 	return CRenderer::IsInitialised() ? g_VideoMode.GetBackendDevice() : nullptr;
+ #endif
+ }
+ }
+ 
++#if OS_EMSCRIPTEN
++void CGame::SetDefaultGameViewDevice(Renderer::Backend::IDevice* device)
++{
++	g_DefaultGameViewDevice = device;
++}
++#endif
++
+ CGame::CGame(bool replayLog, const SimulationDebugOptions debugOptions):
+ 	CGame(replayLog, debugOptions, GetDefaultGameViewDevice())
+ {
+diff --git a/source/ps/Game.h b/source/ps/Game.h
+index 1c9f814cde..42494391ae 100644
+--- a/source/ps/Game.h
++++ b/source/ps/Game.h
+@@ -95,6 +95,20 @@ public:
+ 		Renderer::Backend::IDevice* gameViewDevice);
+ 	~CGame();
+ 
++#if OS_EMSCRIPTEN
++	/**
++	 * The device the two-argument constructor hands to CGameView when the
++	 * caller cannot name one itself.
++	 *
++	 * Natively that device comes from CRenderer::IsInitialised() and
++	 * g_VideoMode, but the headless Emscripten target links neither, so the
++	 * default has to be nullptr there. The visual entry point calls this right
++	 * after InitGraphics so that a game created from the GUI — Engine.StartGame
++	 * out of the mod's own gamesetup page — still gets a CGameView.
++	 */
++	static void SetDefaultGameViewDevice(Renderer::Backend::IDevice* device);
++#endif
++
+ 	/**
+ 	 * the game is paused and no updates will be performed if true.
+ 	 **/

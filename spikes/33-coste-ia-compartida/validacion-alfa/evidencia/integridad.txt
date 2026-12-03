@@ -1,0 +1,32 @@
+Wrapper de partida 0a02a18e40d1de7150062034ce459bd6e58aff7d
+Motor wasm-port ea2e55f63e74ed92b6e3ea0029a0e9ba7cf593ed
+Alfa base documentada
+index.html: OK
+pyrogenesis-corregido.js: OK
+pyrogenesis-corregido.wasm: OK
+asset-index.json: OK
+Diferencias con la alfa base
+Files build-premake-wasm/alpha-interna/asset-index.json and build-premake-wasm/alpha-interna-spike33/asset-index.json differ
+Files build-premake-wasm/alpha-interna/assets/data/mods/public/simulation/ai/common-api/map-module.js and build-premake-wasm/alpha-interna-spike33/assets/data/mods/public/simulation/ai/common-api/map-module.js differ
+Coincidencia del árbol completo con el candidato de Spike 33
+Goldens antes de la prueba
+wasm-libs/hash-comparison/GOLDEN2_native.txt: OK
+wasm-libs/hash-comparison/GOLDEN_native.txt: OK
+build-premake-wasm/alpha-interna 27db7235cc433b2348f45d6954c4c5840677ed9a1c63f5b179fc489fb1153a6e 4794 assets verificados
+build-premake-wasm/alpha-interna-spike33 fdf7d2011114b6a40405f4dff4287f4fe6cdfc2ac5e50d4816cfaa90d1f7da66 4794 assets verificados
+Entregable después de la medición
+index.html: OK
+pyrogenesis-corregido.js: OK
+pyrogenesis-corregido.wasm: OK
+asset-index.json: OK
+assets/data/mods/public/simulation/ai/common-api/map-module.js: OK
+assets/data/mods/public/simulation/ai/common-api/shared.js: OK
+Alfa anterior después de la medición
+index.html: OK
+pyrogenesis-corregido.js: OK
+pyrogenesis-corregido.wasm: OK
+asset-index.json: OK
+Goldens después de la medición
+wasm-libs/hash-comparison/GOLDEN2_native.txt: OK
+wasm-libs/hash-comparison/GOLDEN_native.txt: OK
+Manifiesto de arranque idéntico a ambos candidatos medidos

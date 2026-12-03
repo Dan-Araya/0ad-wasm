@@ -1,0 +1,70 @@
+From 42fb9c19f17d854da841711e23dc537398ed2556 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sun, 6 Sep 2026 22:14:49 -0300
+Subject: [PATCH 88/92] Optimise the Emscripten objects, like every other
+ release build
+
+--minimal-flags exists to trim the warning and hardening flags that the native
+*nix build adds, and as a side effect it also drops optimize "Speed". The
+Emscripten workspace passes it, so every object of the engine was compiled with
+no -O at all -- a release build in every other respect, shipping -O0 code to a
+browser.
+
+Nothing about the target asked for that; it followed from a flag borrowed for
+its other half. Letting the Emscripten build opt back into optimize "Speed"
+gives it -O3, which is exactly what the native binary that produced the golden
+hashes is compiled with, so the goldens now judge both sides at the same
+optimisation level. They do: 200/200, 501/501, 60/60 and 60/60 are unchanged,
+which is the interesting half of the result -- had -O3 moved a hash it would
+have meant undefined behaviour somewhere on the deterministic path.
+
+In the browser this is the big one, and not where the profile pointed. With
+glGetError already gone, a live session was still spending 198 ms of CPU per
+frame; at -O3 it spends 6.0 and runs at 55.8 fps instead of 4.4. The two menu
+scenes were already capped at 60 fps and now reach it with the main thread
+nearly idle: the main menu goes from 57% to 19% occupancy and the game setup
+page from 94% to 16%. The deterministic replay gets faster too, by the same
+method spike 28 used to separate startup from steady state: startup 25.6 -> 17.6
+s and 47.8 -> 34.3 ms per turn.
+
+wasm-libs/build_engine.sh, the manual headless build the gates actually run,
+gets -O3 in the wrapper repo for the same reason.
+---
+ build/premake/emscripten5.lua | 6 ++++--
+ build/premake/premake5.lua    | 6 +++++-
+ 2 files changed, 9 insertions(+), 3 deletions(-)
+
+diff --git a/build/premake/emscripten5.lua b/build/premake/emscripten5.lua
+index 04c2402f3e..f3105c715d 100644
+--- a/build/premake/emscripten5.lua
++++ b/build/premake/emscripten5.lua
+@@ -59,8 +59,10 @@ function emscripten_setup_main_exe()
+ 
+ 	linkoptions {
+ 		"-fexceptions",
+-		-- Objects are compiled -O0 (--minimal-flags); -O2 here runs the
+-		-- binaryen post-link optimizer, same as the manual scripts.
++		-- -O2 here runs the binaryen post-link optimizer, same as the manual
++		-- scripts. The objects themselves are compiled -O3 by premake5.lua's
++		-- Release filter, which is what the native binary that produced the
++		-- golden hashes uses too.
+ 		"-O2",
+ 		"-sUSE_SDL=2",
+ 		"-sUSE_LIBPNG",
+diff --git a/build/premake/premake5.lua b/build/premake/premake5.lua
+index 8ad3d5ad56..8861bb2dec 100644
+--- a/build/premake/premake5.lua
++++ b/build/premake/premake5.lua
+@@ -271,7 +271,11 @@ function project_set_build_flags()
+ 		defines { "DEBUG" }
+ 
+ 	filter "Release"
+-		if os.istarget("windows") or not _OPTIONS["minimal-flags"] then
++		-- --minimal-flags otherwise leaves the objects at -O0. That is fine for
++		-- the flag set it is there to trim, but not for the Emscripten build,
++		-- which is a release build in every other sense and pays for -O0 in the
++		-- browser's frame budget.
++		if os.istarget("windows") or _OPTIONS["emscripten"] or not _OPTIONS["minimal-flags"] then
+ 			optimize "Speed"
+ 		end
+ 		if _OPTIONS["with-lto"] then

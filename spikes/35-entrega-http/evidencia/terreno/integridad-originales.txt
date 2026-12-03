@@ -1,0 +1,14 @@
+alpha-interna-spike33 fdf7d2011114b6a40405f4dff4287f4fe6cdfc2ac5e50d4816cfaa90d1f7da66 4794 entradas verificadas 0 diferencias
+alpha-mainland-arte-v2 6129c5db1aac1d37c97e10bffed6869674bb3a1567b2a48e7653972a6808318b 6962 entradas verificadas 0 diferencias
+index.html: OK
+pyrogenesis-corregido.js: OK
+pyrogenesis-corregido.wasm: OK
+asset-index.json: OK
+assets/data/mods/public/simulation/ai/common-api/map-module.js: OK
+assets/data/mods/public/simulation/ai/common-api/shared.js: OK
+index.html: OK
+pyrogenesis-corregido.js: OK
+pyrogenesis-corregido.wasm: OK
+asset-index.json: OK
+wasm-libs/hash-comparison/GOLDEN2_native.txt: OK
+wasm-libs/hash-comparison/GOLDEN_native.txt: OK

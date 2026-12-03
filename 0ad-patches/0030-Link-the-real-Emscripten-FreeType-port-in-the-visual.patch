@@ -1,0 +1,181 @@
+From 21383b4537ddcca65068dfb62fe7c80273d17a75 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 18 Jul 2026 03:25:11 -0400
+Subject: [PATCH 30/92] Link the real Emscripten FreeType port in the visual
+ WASM build
+
+-sUSE_FREETYPE=1 (FreeType 2.13.3, the same 2.13 family as the native
+oracle's system freetype) provides both the headers and the real wasm32
+library, replacing the no-op efreetype.cpp stubs in the visual link. The
+stub stays in the headless lowlevel project, which has no FT consumers;
+removing it from the visual lowlevel project matters because a static-lib
+object would shadow the port archive.
+
+TextRenderer.cpp rejoins the visual graphics project (FontMetrics.cpp
+stays out of every WASM build: GUI layout only). The visual asset overlay
+is now emitted before the frozen base bundle: file_packager sorts by
+target path and keeps the first occurrence of each duplicate target, so
+command-line-first wins and the overlay's real .ttf defeat the base
+bundle's Git-LFS pointer copies. Headless object and link sets are
+unchanged.
+---
+ build/premake/emscripten5.lua | 66 +++++++++++++++++++++++------------
+ build/premake/premake5.lua    | 30 +++++++++-------
+ 2 files changed, 61 insertions(+), 35 deletions(-)
+
+diff --git a/build/premake/emscripten5.lua b/build/premake/emscripten5.lua
+index 4df94c2dd2..82beeb3dee 100644
+--- a/build/premake/emscripten5.lua
++++ b/build/premake/emscripten5.lua
+@@ -68,23 +68,31 @@ function emscripten_setup_main_exe()
+ 		"-sSTACK_SIZE=8388608",
+ 		"-sINITIAL_MEMORY=536870912",
+ 		"-sALLOW_MEMORY_GROWTH=1",
+-		-- icu/curl/enet/sodium/freetype symbols stay undefined by design
+-		-- (header-only, unreached in the replay). A *forgotten source
+-		-- file* is caught by premake's computed file list instead.
++		-- icu/curl/enet/sodium symbols stay undefined by design
++		-- (header-only, unreached in the replay; freetype is real in
++		-- visual mode). A *forgotten source file* is caught by premake's
++		-- computed file list instead.
+ 		"-sERROR_ON_UNDEFINED_SYMBOLS=0",
+-		"--preload-file " .. path.getabsolute(wasm_assets) .. "@/",
+ 	}
+ 	if _OPTIONS["emscripten"] == "visual" then
+ 		linkoptions { "-sMIN_WEBGL_VERSION=2", "-sMAX_WEBGL_VERSION=2" }
+-		-- Terrain spike: public-mod art the visual build needs on top of
+-		-- the (frozen) headless asset bundle — terrain XMLs, alphamaps and
+-		-- pre-generated .cached.dds. Optional so the target still links
+-		-- before the overlay is populated.
++		-- Terrain/text spikes: public-mod art and the fonts the visual
++		-- build needs on top of the (frozen) headless asset bundle —
++		-- terrain XMLs, alphamaps, pre-generated .cached.dds, real .ttf.
++		-- Emitted BEFORE the base bundle on purpose: file_packager sorts
++		-- by target path and keeps the FIRST occurrence of each duplicate
++		-- target (stable sort, so command-line order breaks ties), which
++		-- makes this a true overlay — its real .ttf win over the base
++		-- bundle's Git-LFS pointer copies. Optional so the target still
++		-- links before the overlay is populated.
+ 		local visual_assets = wasm_libs.."/visual-assets"
+ 		if os.isdir(visual_assets) then
+ 			linkoptions { "--preload-file " .. path.getabsolute(visual_assets) .. "@/" }
+ 		end
+ 	end
++	linkoptions {
++		"--preload-file " .. path.getabsolute(wasm_assets) .. "@/",
++	}
+ end
+ 
+ -- extern_lib_defs overrides -------------------------------------------------
+@@ -164,22 +172,34 @@ extern_lib_defs.vorbis = {}    -- CONFIG2_AUDIO=0
+ extern_lib_defs.miniupnpc = {} -- CONFIG2_MINIUPNPC=0
+ extern_lib_defs.valgrind = {}
+ 
+--- Headers only (arch-independent), from the persistent native sysroot of
+--- spike 09 (rebuild-native-env.sh regenerates it). There is no wasm32
+--- FreeType library: the visual build resolves the FT_* symbols with the
+--- no-op stubs in lib/sysdep/os/emscripten/efreetype.cpp (only
+--- FT_Init_FreeType is reached; no text is rendered). HWDetect.cpp remains
+--- excluded in premake5.lua.
++-- FreeType. Visual: the official Emscripten port (-sUSE_FREETYPE=1 →
++-- FreeType 2.13.3, the same family as the native oracle's system freetype)
++-- provides both the headers and the real wasm32 library; it rasterizes
++-- glyphs for CFont/CFontManager/CTextRenderer at runtime. Headless compiles
++-- no FT consumer at all (Font*.cpp, TextRenderer.cpp, HWDetect.cpp and the
++-- efreetype.cpp stub are excluded in premake5.lua), so it keeps the
++-- headers-only definition: the port would be dead weight there.
+ extern_lib_defs.freetype = {
+ 	compile_settings = function()
+-		-- ft-include must come first: its freetype/config/ftconfig.h
+-		-- replaces the Fedora biarch wrapper (which needs the glibc-only
+-		-- <bits/wordsize.h> plus a ftconfig-32.h the x86_64 RPM doesn't
+-		-- ship) with a direct include of the generic size-deducing
+-		-- ftconfig-64.h. Everything else resolves in the sysroot.
+-		externalincludedirs {
+-			wasm_libs.."/ft-include",
+-			wasm_wrapper_root.."/native-sysroot/usr/include/freetype2",
+-		}
++		if _OPTIONS["emscripten"] == "visual" then
++			-- The port's own headers (-isystem) are the only ones seen:
++			-- never mix with the native-sysroot/ft-include headers.
++			buildoptions { "-sUSE_FREETYPE=1" }
++		else
++			-- ft-include must come first: its freetype/config/ftconfig.h
++			-- replaces the Fedora biarch wrapper (which needs the glibc-only
++			-- <bits/wordsize.h> plus a ftconfig-32.h the x86_64 RPM doesn't
++			-- ship) with a direct include of the generic size-deducing
++			-- ftconfig-64.h. Everything else resolves in the sysroot.
++			externalincludedirs {
++				wasm_libs.."/ft-include",
++				wasm_wrapper_root.."/native-sysroot/usr/include/freetype2",
++			}
++		end
++	end,
++	link_settings = function()
++		if _OPTIONS["emscripten"] == "visual" then
++			linkoptions { "-sUSE_FREETYPE=1" }
++		end
+ 	end,
+ }
+diff --git a/build/premake/premake5.lua b/build/premake/premake5.lua
+index 63ff2f745a..e960885ac2 100644
+--- a/build/premake/premake5.lua
++++ b/build/premake/premake5.lua
+@@ -959,24 +959,22 @@ function setup_all_libs ()
+ 	setup_static_lib_project("graphics", source_dirs, extern_libs, {})
+ 
+ 	if _OPTIONS["emscripten"] then
+-		-- Text rendering stays out of every WASM build for now (GUI phase).
+-		removefiles {
+-			source_root.."graphics/FontMetrics.cpp",
+-			source_root.."graphics/TextRenderer.cpp",
+-		}
++		-- FontMetrics.cpp is GUI-layout only and stays out of every WASM
++		-- build. TextRenderer.cpp joins the visual build for the real-text
++		-- spike; headless keeps the golden-verified object set: no CRenderer,
++		-- no fonts, no <ft2build.h> anywhere.
++		removefiles { source_root.."graphics/FontMetrics.cpp" }
+ 		if _OPTIONS["emscripten"] ~= "visual" then
+-			-- Headless keeps the golden-verified object set: no CRenderer,
+-			-- no fonts, no <ft2build.h> anywhere.
+ 			removefiles {
++				source_root.."graphics/TextRenderer.cpp",
+ 				source_root.."graphics/Font.cpp",
+ 				source_root.."graphics/FontManager.cpp",
+ 				source_root.."renderer/Renderer.cpp",
+ 			}
+ 		end
+-		-- In visual mode the real CRenderer (which contains CFontManager by
+-		-- value) links against the no-op FT_* stubs from
+-		-- lib/sysdep/os/emscripten/efreetype.cpp; only FT_Init_FreeType is
+-		-- ever reached (terrain spike: no text is drawn).
++		-- In visual mode the real CRenderer renders text through
++		-- CFontManager/CFont, linked against the Emscripten FreeType port
++		-- (-sUSE_FREETYPE=1, see emscripten5.lua).
+ 	end
+ 
+ 	source_dirs = {
+@@ -1049,7 +1047,9 @@ function setup_all_libs ()
+ 
+ 	if _OPTIONS["emscripten"] then
+ 		-- lib/sysdep/os/emscripten/efreetype.cpp (no-op FT_* stubs for the
+-		-- visual CRenderer link) compiles against the FreeType headers.
++		-- visual CRenderer link) compiles against the FreeType headers; the
++		-- visual build itself removes it again below in favor of the real
++		-- Emscripten FreeType port.
+ 		table.insert(extern_libs, "freetype")
+ 	end
+ 
+@@ -1121,6 +1121,12 @@ function setup_all_libs ()
+ 		-- (sysconf-based); lib/sysdep/os/emscripten provides only what
+ 		-- differs. Matches the object set of the verified manual build.
+ 		files { source_root.."lib/sysdep/os/linux/lcpu.cpp" }
++		if _OPTIONS["emscripten"] == "visual" then
++			-- The visual build links the real Emscripten FreeType port; the
++			-- no-op FT_* stubs in efreetype.cpp must leave the link or the
++			-- static-lib object would shadow the port archive.
++			removefiles { source_root.."lib/sysdep/os/emscripten/efreetype.cpp" }
++		end
+ 	end
+ 
+ 	extern_libs = { "glad" }

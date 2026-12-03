@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<!--
+  0 A.D. WASM — arnés de MEDIDA (Spike 28).
+
+  Es index-sinlog.html —mismo documento, mismo CSS, mismo anclaje de canvas del
+  spike 26— con un cronómetro encima. Dos cosas lo distinguen:
+
+  1. Envuelve `requestAnimationFrame` ANTES de cargar pyrogenesis.js. El bucle
+     del motor es `emscripten_set_main_loop(MainLoopIteration, 0, 0)`, que en el
+     navegador es un rAF: envolver el callback mide la iteración entera del
+     motor sin tocar una sola línea de C++. `t0` da la cadencia (el periodo
+     entre frames) y `dur` el trabajo de CPU de ese frame.
+  2. No hay espejo de log: ni `logDiv.textContent +=` (que es O(n^2)) ni un
+     console.log por línea. Sólo las líneas HITO llegan a la consola, que son
+     decenas en toda la corrida, para que el driver CDP pueda esperarlas igual
+     que espera las de index.html.
+
+  El resto de las líneas del motor va a un anillo en memoria: volcarLog().
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>0 A.D. WASM — medida de frame</title>
+<style>
+  /* La barra de desplazamiento vertical, siempre reservada: sin esto aparece y
+     desaparece con el alto del documento, y cada aparición cambia 15 px el
+     ancho útil de la página. */
+  html { overflow-y: scroll; }
+  body { background: #111; color: #ccc; font-family: monospace; margin: 0; }
+  /* outline, no border: el port SDL de Emscripten resuelve SDL_GetWindowSize
+     por offsetWidth/offsetHeight, que incluyen el borde. Con border:1px el
+     motor arrancaba a 1026x770 (CVideoMode fija g_xres/g_yres desde ahí). */
+  /* margin fijo, no `auto`: un canvas centrado tiene su origen en
+     (ancho_útil - 1024) / 2, así que cualquier cambio del ancho útil lo mueve
+     media barra de desplazamiento. El port SDL2 de Emscripten traduce cada
+     evento con `clientX - rect.left` leído en ese instante, de modo que un
+     arnés que lee el rect antes del clic y lo entrega después mide 7 px de
+     desfase fantasma (Spike 26, fase 0). Anclado a la izquierda el origen es
+     8 y no depende del ancho del viewport. */
+  #canvas { display: block; margin: 8px; outline: 1px solid #444;
+            background: black; width: 1024px; height: 768px; }
+  #status { padding: 4px 12px; color: #8c8; }
+  #log { height: 220px; overflow-y: scroll; white-space: pre; padding: 4px 12px;
+         font-size: 11px; color: #999; border-top: 1px solid #333; }
+</style>
+</head>
+<body>
+<div id="status">cargando…</div>
+<canvas id="canvas" width="1024" height="768" oncontextmenu="event.preventDefault()"></canvas>
+<div id="log"></div>
+<script>
+  const statusDiv = document.getElementById('status');
+
+  // ---- El cronómetro ------------------------------------------------------
+  // `origen` es el instante en que la página empezó a ejecutar este script;
+  // todos los tiempos del arnés se cuentan desde ahí para que el driver pueda
+  // sumarlos a su propio reloj sin depender de la sincronía de dos relojes.
+  const MEDIDA = {
+    origen: performance.now(),
+    timeOrigin: performance.timeOrigin,
+    frames: [],        // {n, t, dur} por iteración del bucle del motor
+    hitos: [],         // {t, linea} de las líneas que el driver espera
+    longtasks: [],     // {t, dur} del PerformanceObserver
+    lineas: 0,         // cuántas líneas ha emitido el motor en total
+  };
+  window.MEDIDA = MEDIDA;
+
+  // Sin límite superior no hay medida larga posible; con uno, la corrida no
+  // puede quedarse sin memoria por su propio instrumento.
+  const MAX_FRAMES = 60000;
+
+  const rafOriginal = window.requestAnimationFrame.bind(window);
+  let nFrame = 0;
+  window.requestAnimationFrame = function(cb) {
+    return rafOriginal(function(ts) {
+      const t0 = performance.now();
+      try {
+        cb(ts);
+      } finally {
+        const t1 = performance.now();
+        if (MEDIDA.frames.length < MAX_FRAMES)
+          MEDIDA.frames.push({ n: nFrame++, t: t0 - MEDIDA.origen, dur: t1 - t0 });
+      }
+    });
+  };
+
+  // Las tareas largas del hilo principal. Miden lo mismo que el envoltorio de
+  // rAF cuando el frame es el único inquilino de la tarea, y algo distinto
+  // cuando no lo es (carga de assets, callbacks de fetch, GC): la diferencia
+  // entre ambas series es justamente el trabajo que NO es el bucle del motor.
+  try {
+    new PerformanceObserver(list => {
+      for (const e of list.getEntries())
+        MEDIDA.longtasks.push({ t: e.startTime - MEDIDA.origen, dur: e.duration });
+    }).observe({ entryTypes: ['longtask'] });
+  } catch (e) { /* sin soporte, la serie queda vacía */ }
+
+  // ---- El camino GL --------------------------------------------------------
+  // No vive aquí, y es deliberado: lo inyecta el driver
+  // (spikes/28-presupuesto-de-frame/instrumento.mjs) con
+  // Page.addScriptToEvaluateOnNewDocument, para que los tres arneses de la
+  // fase A se midan con el mismo instrumento y la comparación no acabe
+  // midiendo las diferencias entre cronómetros.
+  //
+  // Aquí hubo una primera versión que envolvía el contexto en un
+  // Object.create(ctx). Con ella el motor no llegaba a arrancar: el glue de
+  // Emscripten guarda su contexto, le añade propiedades y lo compara consigo
+  // mismo, y un objeto derivado deja de ser el mismo objeto (P3 de la
+  // bitácora del spike 28). La versión buena parchea los métodos en
+  // WebGL2RenderingContext.prototype.
+
+  // ---- El log -------------------------------------------------------------
+  const ring = [];
+  // Sólo estas líneas llegan a la consola: son las que el driver CDP espera
+  // para saber en qué escena está. Todo lo demás se queda en memoria.
+  const HITO = /^(SPIKE:|Replay complete|Game started|FATAL:|Aborted|CCacheLoader failed)/;
+  function append(text) {
+    MEDIDA.lineas++;
+    ring.push(text);
+    if (ring.length > 2000) ring.shift();
+    if (HITO.test(text)) {
+      MEDIDA.hitos.push({ t: performance.now() - MEDIDA.origen, linea: text });
+      console.log(text);
+      if (text.startsWith('SPIKE:')) statusDiv.textContent = text;
+    }
+  }
+  window.volcarLog = () => ring.join('\n');
+
+  // ---- Estadística, calculada en la página --------------------------------
+  // El driver pide resúmenes, no series: mover 20.000 objetos por CDP cuesta
+  // más que el frame que se está midiendo.
+  window.resumenFrames = function(desde = 0, hasta = Infinity) {
+    const sel = MEDIDA.frames.filter(f => f.t >= desde && f.t <= hasta);
+    if (sel.length < 2) return { n: sel.length };
+    const dur = sel.map(f => f.dur).sort((a, b) => a - b);
+    const per = [];
+    for (let i = 1; i < sel.length; ++i) per.push(sel[i].t - sel[i - 1].t);
+    per.sort((a, b) => a - b);
+    const pct = (a, p) => a[Math.min(a.length - 1, Math.floor(a.length * p))];
+    const suma = a => a.reduce((x, y) => x + y, 0);
+    return {
+      n: sel.length,
+      ventanaMs: sel.at(-1).t - sel[0].t,
+      fps: (sel.length - 1) / ((sel.at(-1).t - sel[0].t) / 1000),
+      cpuFrameMs: { p50: pct(dur, 0.5), p95: pct(dur, 0.95), max: dur.at(-1),
+                    media: suma(dur) / dur.length },
+      periodoMs: { p50: pct(per, 0.5), p95: pct(per, 0.95), max: per.at(-1),
+                   media: suma(per) / per.length },
+      // Qué fracción del tiempo de pared se va dentro del bucle del motor. Si
+      // es baja, el frame espera por algo que no es este bucle.
+      ocupacion: suma(dur) / (sel.at(-1).t - sel[0].t),
+    };
+  };
+
+  var Module = {
+    canvas: document.getElementById('canvas'),
+    arguments: [],
+    print: append,
+    printErr: append,
+    onRuntimeInitialized: () => {
+      MEDIDA.hitos.push({ t: performance.now() - MEDIDA.origen,
+                          linea: 'MEDIDA: runtime inicializado' });
+      console.log('MEDIDA: runtime inicializado');
+      statusDiv.textContent = 'runtime inicializado';
+    },
+  };
+  const params = new URLSearchParams(location.search);
+  Module.arguments.push(...params.getAll('arg'));
+
+  // ?res=512x384 — el lienzo a otra resolución, para separar el relleno de
+  // píxeles del número de llamadas. Se aplica ANTES de cargar el módulo
+  // porque el motor fija g_xres/g_yres una sola vez, al arrancar: CVideoMode
+  // los toma de SDL_GetWindowSize, que el port SDL2 de Emscripten resuelve
+  // por offsetWidth/offsetHeight. Por eso hay que mover el CSS y no sólo los
+  // atributos width/height del canvas.
+  const res = params.get('res');
+  if (res) {
+    const [w, h] = res.split('x').map(Number);
+    const c = Module.canvas;
+    c.width = w; c.height = h;
+    c.style.width = w + 'px'; c.style.height = h + 'px';
+    MEDIDA.hitos.push({ t: 0, linea: `MEDIDA: lienzo forzado a ${w}x${h}` });
+  }
+
+  // ?modulo=pyrogenesis-perfil.js — el mismo build enlazado con la tabla de
+  // nombres de función (spikes/28-presupuesto-de-frame/enlaza_con_simbolos.sh),
+  // para que el perfilador de Chrome pueda nombrar lo que mide. Por defecto,
+  // el binario de siempre: las puertas visuales no cambian de ejecutable.
+  const script = document.createElement('script');
+  script.src = params.get('modulo') || 'pyrogenesis.js';
+  document.body.appendChild(script);
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+From ac1af58bc3baaa3b30edab9c588f6486ddcc23e8 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 8 Aug 2026 19:38:20 -0400
+Subject: [PATCH 56/92] Document the real-startup patches in BUILD_WASM.md
+
+Record what the visual target now does at startup (InitVfs, Init,
+InitGraphics, InitPs opening the main menu with no simulation), where the
+replay moved (-replay, with -norender implying it), the five paths guarded
+out of GameSetup, and why the CGameView guard in Game.cpp had to become
+explicit. Also refresh the pending list: the startup is no longer the open
+item, the frame loop and starting a game are.
+---
+ BUILD_WASM.md | 33 +++++++++++++++++++++++++++++++--
+ 1 file changed, 31 insertions(+), 2 deletions(-)
+
+diff --git a/BUILD_WASM.md b/BUILD_WASM.md
+index 6b49e2aa20..cfe8c18412 100644
+--- a/BUILD_WASM.md
++++ b/BUILD_WASM.md
+@@ -154,6 +154,31 @@ este doc): ver
+   network, que `GuiScriptingInit` volvió código vivo: deuda para cuando
+   entren lobby, gamesetup multijugador o mod.io. Goldens intactos. Ver
+   `../spikes/SPIKE_MENU_PRINCIPAL.md`.
++- **Spike arranque real (el motor arranca solo, 2026-08-08):** el entry
++  point visual deja de reimplementar `GameSetup.cpp` y llama a la
++  secuencia real, en el orden de `main.cpp`: `InitVfs` (monta `cache/`,
++  las dos capas de `config/`, `screenshots/`, `saves/` y `l10n/`; ningún
++  mount pide `VFS_MOUNT_MUST_EXIST`, así que `VFS::Mount` crea lo que
++  falte en MEMFS), `InitIcuData`, `Init(args, INIT_MODS)` (config,
++  profilers, `ScriptContext`, los mods de `mod.enabledmods` con su
++  `MountMods`, y `L10n`) e `InitGraphics` (SDL, `CVideoMode` con ventana,
++  device WebGL2 y swap chain, `CRenderer`, `InitInput` y `InitPs`
++  abriendo `page_pregame.xml`). **Sin argumentos el módulo llega al menú
++  principal por el camino del motor, sin simulación ninguna**; como
++  `InitPs` pasa `isStartup`, el mod abre `page_splashscreen.xml` en el
++  primer tick: la primera página hija la pide el mod, no el arnés. El
++  replay pasa a `-replay` (`-norender` lo implica y conserva la puerta de
++  determinismo en Node). Cinco caminos que el navegador no puede ejecutar
++  quedan guardados en `GameSetup.cpp` (`CNetHost`, curl + `UserReport`,
++  el HTTP del profiler, `RunHardwareDetection` y `game_view_handler`), y
++  el guard de `CGameView` en `Game.cpp` se hace **explícito**: dependía
++  de que `g_VideoMode.GetBackendDevice()` fuera nulo, cosa que solo era
++  cierta mientras el entry point creaba el device a espaldas de
++  `CVideoMode`; con el arranque real ese puntero es válido y la
++  simulación empezó a cargar actores. Verificado en Chrome (menú, splash,
++  hover, página hija abierta y cerrada), `-replay` dibujando su terreno y
++  `-norender` saliendo 0 en Node. Goldens intactos (200/200 y 501/501).
++  Ver `../spikes/SPIKE_ARRANQUE_REAL.md`.
+ 
+ ## Cómo construir
+ 
+@@ -227,8 +252,12 @@ Goldens congelados en `../wasm-libs/hash-comparison/GOLDEN*_native.txt`
+ 
+ ## Pendiente (fuera del alcance headless)
+ 
+-- Convertir el arnés visual actual (terreno + msgbox traducido e input)
+-  en el main loop completo y cargar el GUI normal del juego/mod `public`.
++- Cerrar lo que queda del arnés visual: el bucle de frame propio
++  (`RenderFrame` + `LiteScene`) sigue existiendo porque `CGameView` no se
++  crea; con actores y cámara pasaría a ser `g_Renderer.RenderFrame(true)`
++  y `Frame()` de `main.cpp`. El arranque ya es el del motor.
++- Partida nueva desde el menú: nada de lo que hace el usuario llega al
++  `TurnManager` todavía.
+ - Threads (`-pthread` + SharedArrayBuffer, incluye rebuild de SpiderMonkey).
+ - Reactivar `-sERROR_ON_UNDEFINED_SYMBOLS` (=1) cuando icu/curl/enet/sodium
+   dejen de ser header-only.

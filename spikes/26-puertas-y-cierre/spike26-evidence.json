@@ -1,0 +1,308 @@
+{
+	"stages": [
+		{
+			"stage": "match-primera",
+			"setup": {
+				"left": 860,
+				"top": 714,
+				"right": 1000,
+				"bottom": 746,
+				"map": "maps/random/mainland",
+				"mapType": "random",
+				"players": 2,
+				"civs": "iber,gaul"
+			},
+			"startPixel": {
+				"x": 930,
+				"y": 730
+			},
+			"started": "SPIKE: live match started from the mod's gamesetup page"
+		},
+		{
+			"stage": "selection-primera",
+			"entity": 151,
+			"pixel": {
+				"x": 303,
+				"y": 424
+			},
+			"list": "151"
+		},
+		{
+			"stage": "exit-menu",
+			"menuButton": "Menu",
+			"pressed": "Exit",
+			"buttons": [
+				{
+					"name": "menuButton",
+					"caption": "Menu",
+					"x": 941,
+					"y": 18
+				},
+				{
+					"name": "__internal(228)",
+					"caption": "Manual",
+					"x": 942,
+					"y": 50
+				},
+				{
+					"name": "__internal(229)",
+					"caption": "Chat",
+					"x": 942,
+					"y": 82
+				},
+				{
+					"name": "__internal(230)",
+					"caption": "Guardar",
+					"x": 942,
+					"y": 114
+				},
+				{
+					"name": "__internal(231)",
+					"caption": "Summary",
+					"x": 942,
+					"y": 146
+				},
+				{
+					"name": "__internal(233)",
+					"caption": "Opciones",
+					"x": 942,
+					"y": 210
+				},
+				{
+					"name": "__internal(234)",
+					"caption": "Hotkeys",
+					"x": 942,
+					"y": 242
+				},
+				{
+					"name": "__internal(235)",
+					"caption": "Pause",
+					"x": 942,
+					"y": 274
+				},
+				{
+					"name": "__internal(236)",
+					"caption": "Resign",
+					"x": 942,
+					"y": 306
+				},
+				{
+					"name": "__internal(237)",
+					"caption": "Exit",
+					"x": 942,
+					"y": 338
+				}
+			]
+		},
+		{
+			"stage": "quit-confirmation",
+			"pressed": "mbButton2",
+			"caption": "Quit and View Summary",
+			"buttons": [
+				{
+					"name": "mbButton1",
+					"caption": "Stay",
+					"x": 318,
+					"y": 452
+				},
+				{
+					"name": "mbButton2",
+					"caption": "Quit and View Summary",
+					"x": 509,
+					"y": 452
+				},
+				{
+					"name": "mbButton3",
+					"caption": "Quit",
+					"x": 704,
+					"y": 452
+				}
+			]
+		},
+		{
+			"stage": "endgame",
+			"log": "SPIKE: match closed; g_Game destroyed (1 closed so far)"
+		},
+		{
+			"stage": "summary",
+			"button": {
+				"name": "continueButton",
+				"caption": "Continue",
+				"x": 914,
+				"y": 734,
+				"siblings": [
+					{
+						"name": "continueButton",
+						"caption": "Continue",
+						"x": 914,
+						"y": 734
+					}
+				]
+			}
+		},
+		{
+			"stage": "match-segunda",
+			"setup": {
+				"left": 860,
+				"top": 714,
+				"right": 1000,
+				"bottom": 746,
+				"map": "maps/random/mainland",
+				"mapType": "random",
+				"players": 2,
+				"civs": "iber,gaul"
+			},
+			"startPixel": {
+				"x": 930,
+				"y": 730
+			},
+			"started": "SPIKE: live match started from the mod's gamesetup page"
+		},
+		{
+			"stage": "selection-segunda",
+			"entity": 151,
+			"pixel": {
+				"x": 303,
+				"y": 424
+			},
+			"list": "151"
+		}
+	],
+	"matchesClosed": [
+		"SPIKE: match closed; g_Game destroyed (1 closed so far)"
+	],
+	"logsSpike": [
+		"SPIKE: ICU common data initialized (1338016 bytes)",
+		"SPIKE: Init() done (locale 'es_419', 1 dictionary loaded)",
+		"SPIKE: InitGraphics() done (1024x768, 1 page(s) on the stack)",
+		"SPIKE: 25 terrain texture entries loaded",
+		"SPIKE: gamesetup mode; the match will be started from the menu",
+		"SPIKE: GUI page stack depth is now 2",
+		"SPIKE: first native CRenderer frame presented",
+		"SPIKE: GUI page stack depth is now 1",
+		"SPIKE: gamesetup page ready; startGameButton {\"left\":860,\"top\":714,\"right\":1000,\"bottom\":746,\"map\":\"maps/random/mainland\",\"mapType\":\"random\",\"players\":2,\"civs\":\"iber,gaul\"}",
+		"SPIKE: live match started from the mod's gamesetup page",
+		"SPIKE: live match unit 151 of player 1 template units/iber/support_civilian projects to 303 424",
+		"SPIKE: session gesture observers installed on page_session.xml (function/object/[])",
+		"SPIKE: exit path buttons [{\"name\":\"menuButton\",\"caption\":\"Menu\",\"x\":941,\"y\":18},{\"name\":\"__internal(228)\",\"caption\":\"Manual\",\"x\":942,\"y\":-306},{\"name\":\"__internal(229)\",\"caption\":\"Chat\",\"x\":942,\"y\":-274},{\"name\":\"__internal(230)\",\"caption\":\"Guardar\",\"x\":942,\"y\":-242},{\"name\":\"__internal(231)\",\"caption\":\"Summary\",\"x\":942,\"y\":-210},{\"name\":\"__internal(233)\",\"caption\":\"Opciones\",\"x\":942,\"y\":-146},{\"name\":\"__internal(234)\",\"caption\":\"Hotkeys\",\"x\":942,\"y\":-114},{\"name\":\"__internal(235)\",\"caption\":\"Pause\",\"x\":942,\"y\":-82},{\"name\":\"__internal(236)\",\"caption\":\"Resign\",\"x\":942,\"y\":-50},{\"name\":\"__internal(237)\",\"caption\":\"Exit\",\"x\":942,\"y\":-18}]",
+		"SPIKE: live match unit 151 of player 1 template units/iber/support_civilian projects to 303 424",
+		"SPIKE: session selection is now [151]; the gesture chose entity 151 (this file only framed the camera on entity 0)",
+		"SPIKE: exit path buttons [{\"name\":\"menuButton\",\"caption\":\"Menu\",\"x\":941,\"y\":18},{\"name\":\"__internal(228)\",\"caption\":\"Manual\",\"x\":942,\"y\":-305},{\"name\":\"__internal(229)\",\"caption\":\"Chat\",\"x\":942,\"y\":-273},{\"name\":\"__internal(230)\",\"caption\":\"Guardar\",\"x\":942,\"y\":-241},{\"name\":\"__internal(231)\",\"caption\":\"Summary\",\"x\":942,\"y\":-209},{\"name\":\"__internal(233)\",\"caption\":\"Opciones\",\"x\":942,\"y\":-145},{\"name\":\"__internal(234)\",\"caption\":\"Hotkeys\",\"x\":942,\"y\":-113},{\"name\":\"__internal(235)\",\"caption\":\"Pause\",\"x\":942,\"y\":-81},{\"name\":\"__internal(236)\",\"caption\":\"Resign\",\"x\":942,\"y\":-49},{\"name\":\"__internal(237)\",\"caption\":\"Exit\",\"x\":942,\"y\":-17}]",
+		"SPIKE: exit path buttons [{\"name\":\"menuButton\",\"caption\":\"Menu\",\"x\":941,\"y\":18},{\"name\":\"__internal(228)\",\"caption\":\"Manual\",\"x\":942,\"y\":50},{\"name\":\"__internal(229)\",\"caption\":\"Chat\",\"x\":942,\"y\":82},{\"name\":\"__internal(230)\",\"caption\":\"Guardar\",\"x\":942,\"y\":114},{\"name\":\"__internal(231)\",\"caption\":\"Summary\",\"x\":942,\"y\":146},{\"name\":\"__internal(233)\",\"caption\":\"Opciones\",\"x\":942,\"y\":210},{\"name\":\"__internal(234)\",\"caption\":\"Hotkeys\",\"x\":942,\"y\":242},{\"name\":\"__internal(235)\",\"caption\":\"Pause\",\"x\":942,\"y\":274},{\"name\":\"__internal(236)\",\"caption\":\"Resign\",\"x\":942,\"y\":306},{\"name\":\"__internal(237)\",\"caption\":\"Exit\",\"x\":942,\"y\":338}]",
+		"SPIKE: session selection is now []; the gesture chose entity 0 (this file only framed the camera on entity 0)",
+		"SPIKE: GUI page stack depth is now 2",
+		"SPIKE: exit path buttons [{\"name\":\"mbButton1\",\"caption\":\"Stay\",\"x\":318,\"y\":452},{\"name\":\"mbButton2\",\"caption\":\"Quit and View Summary\",\"x\":509,\"y\":452},{\"name\":\"mbButton3\",\"caption\":\"Quit\",\"x\":704,\"y\":452}]",
+		"SPIKE: GUI page stack depth is now 1",
+		"SPIKE: match closed; g_Game destroyed (1 closed so far)",
+		"SPIKE: exit path buttons [{\"name\":\"continueButton\",\"caption\":\"Continue\",\"x\":914,\"y\":734}]",
+		"SPIKE: gamesetup page ready; startGameButton {\"left\":860,\"top\":714,\"right\":1000,\"bottom\":746,\"map\":\"maps/random/mainland\",\"mapType\":\"random\",\"players\":2,\"civs\":\"iber,gaul\"}",
+		"SPIKE: live match started from the mod's gamesetup page",
+		"SPIKE: live match unit 151 of player 1 template units/iber/support_civilian projects to 303 424",
+		"SPIKE: session gesture observers installed on page_session.xml (function/object/[])",
+		"SPIKE: exit path buttons [{\"name\":\"menuButton\",\"caption\":\"Menu\",\"x\":941,\"y\":18},{\"name\":\"__internal(228)\",\"caption\":\"Manual\",\"x\":942,\"y\":-306},{\"name\":\"__internal(229)\",\"caption\":\"Chat\",\"x\":942,\"y\":-274},{\"name\":\"__internal(230)\",\"caption\":\"Guardar\",\"x\":942,\"y\":-242},{\"name\":\"__internal(231)\",\"caption\":\"Summary\",\"x\":942,\"y\":-210},{\"name\":\"__internal(233)\",\"caption\":\"Opciones\",\"x\":942,\"y\":-146},{\"name\":\"__internal(234)\",\"caption\":\"Hotkeys\",\"x\":942,\"y\":-114},{\"name\":\"__internal(235)\",\"caption\":\"Pause\",\"x\":942,\"y\":-82},{\"name\":\"__internal(236)\",\"caption\":\"Resign\",\"x\":942,\"y\":-50},{\"name\":\"__internal(237)\",\"caption\":\"Exit\",\"x\":942,\"y\":-18}]",
+		"SPIKE: live match unit 151 of player 1 template units/iber/support_civilian projects to 303 424",
+		"SPIKE: session selection is now [151]; the gesture chose entity 151 (this file only framed the camera on entity 0)"
+	],
+	"errores": [
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/textures/animated/water/default/diffuse51.dds\"",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/textures/animated/water/ocean/normal0002.png\"",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/textures/animated/water/default/diffuse53.dds\"",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/textures/animated/water/ocean/normal0023.png\"",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/textures/animated/water/default/diffuse34.dds\"",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/textures/animated/water/ocean/normal0006.png\"",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/textures/animated/water/ocean/normal0004.png\"",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/textures/animated/water/ocean/normal0055.png\"",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/textures/animated/water/default/diffuse56.dds\"",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/textures/animated/water/ocean/normal0022.png\"",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/textures/animated/water/default/diffuse15.dds\"",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/textures/animated/water/ocean/normal0015.png\"",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/textures/animated/water/default/diffuse37.dds\"",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/textures/animated/water/ocean/normal0060.png\"",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/textures/animated/water/default/diffuse23.dds\"",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/textures/animated/water/ocean/normal0010.png\"",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/textures/animated/water/ocean/normal0053.png\"",
+		"ERROR: Could not create shape for: texture:tipdisplay/button_mask_left.png",
+		"ERROR: Could not create shape for: texture:tipdisplay/button_mask_right.png",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/textures/ui/tips/regicide.png\"",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/structures/iberians/civic_center.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'structures/iberians/civic_center.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/props/units/shuttle_basket_back.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'props/units/shuttle_basket_back.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/props/units/shuttle_meat_female.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'props/units/shuttle_meat_female.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/props/units/shuttle_wood.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'props/units/shuttle_wood.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/props/units/shuttle_stone.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'props/units/shuttle_stone.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/props/units/shuttle_metal.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'props/units/shuttle_metal.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/props/units/tools/axe.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'props/units/tools/axe.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/props/units/tools/hoe.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'props/units/tools/hoe.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/props/units/weapons/dagger.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'props/units/weapons/dagger.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/props/units/tools/pick.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'props/units/tools/pick.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/props/units/blood_01.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'props/units/blood_01.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/props/units/tools/basket_berries.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'props/units/tools/basket_berries.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/props/units/tools/mallet.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'props/units/tools/mallet.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/units/iberians/citizen_male.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'units/iberians/citizen_male.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/units/iberians/infantry_swordsman_b.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'units/iberians/infantry_swordsman_b.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/units/iberians/infantry_javelinist_b.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'units/iberians/infantry_javelinist_b.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/units/iberians/cavalry_javelinist_b_m.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'units/iberians/cavalry_javelinist_b_m.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/flora/trees/oak.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'flora/trees/oak.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/geology/metal_temperate_round.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'geology/metal_temperate_round.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/geology/stonemine_temperate_quarry_01.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'geology/stonemine_temperate_quarry_01.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/props/flora/berry_bush.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'props/flora/berry_bush.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/fauna/chicken.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'fauna/chicken.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/structures/gauls/civic_centre.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'structures/gauls/civic_centre.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/units/celts/citizen_female.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'units/celts/citizen_female.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/units/celts/citizen_male.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'units/celts/citizen_male.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/units/gauls/infantry_spearman_b.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'units/gauls/infantry_spearman_b.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/units/gauls/infantry_javelinist_b.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'units/gauls/infantry_javelinist_b.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/units/gauls/cavalry_javelinist_b_m.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'units/gauls/cavalry_javelinist_b_m.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/geology/metal_temperate_small.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'geology/metal_temperate_small.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/geology/stonemine_granite.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'geology/stonemine_granite.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/geology/stone_granite_small.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'geology/stone_granite_small.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/geology/stone_granite_med.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'geology/stone_granite_med.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/props/flora/grass_soft_large_tall.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'props/flora/grass_soft_large_tall.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/flora/trees/temperate_bush_biome.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'flora/trees/temperate_bush_biome.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/props/flora/bush_medit_sm.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'props/flora/bush_medit_sm.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/fauna/deer.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'fauna/deer.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/flora/trees/oak_hungarian.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'flora/trees/oak_hungarian.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/flora/trees/pine_maritime.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'flora/trees/pine_maritime.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/flora/trees/apple_bloom.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'flora/trees/apple_bloom.xml'",
+		"ERROR: CCacheLoader failed to find archived or source file for: \"art/actors/structures/fndn_3x3.xml\"",
+		"ERROR: CObjectManager::FindActorDef(): Cannot find actor 'structures/fndn_3x3.xml'"
+	]
+}

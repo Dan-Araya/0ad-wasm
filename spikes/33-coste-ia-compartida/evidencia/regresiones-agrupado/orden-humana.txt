@@ -1,0 +1,3 @@
+bash wasm-libs/verify.sh spike23_commands.txt 60
+REGRESSION OK (60/60)
+SPIKE33 VFS e18c11fae0dd8f2b99cfab4b2d50b586d6b7c92c68273ca26ac3275c8035a1ef /data/mods/public/simulation/ai/common-api/shared.js

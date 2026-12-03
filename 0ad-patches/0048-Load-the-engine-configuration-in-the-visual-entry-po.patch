@@ -1,0 +1,40 @@
+From 2dcd129f090b5153516913ef3c431c57887ded3f Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 8 Aug 2026 15:16:16 -0400
+Subject: [PATCH 48/92] Load the engine configuration in the visual entry point
+
+The spike's entry point built the config database by hand, with just the
+handful of keys the renderer needed. The public mod's GUI queries it from
+JS (Engine.ConfigDB_GetValue) for the splash screen, the user report and
+the hotkeys, so it now mounts config/ and calls CONFIG_Init, mirroring
+InitVfs and Init in GameSetup.cpp.
+
+The hand-set values still apply: they use CFG_SYSTEM and CFG_COMMAND,
+which outrank CFG_DEFAULT in EConfigNamespace.
+---
+ source/main_wasm_visual.cpp | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/source/main_wasm_visual.cpp b/source/main_wasm_visual.cpp
+index 6ba43241e3..ae1d8498d1 100644
+--- a/source/main_wasm_visual.cpp
++++ b/source/main_wasm_visual.cpp
+@@ -888,6 +888,18 @@ int main(int argc, char* argv[])
+ 	g_VFS = CreateVfs();
+ 	g_VFS->Mount(L"cache/", paths.Cache(), VFS_MOUNT_ARCHIVABLE, VFS_MAX_PRIORITY);
+ 
++	// The public mod's GUI reads the config database from JS
++	// (Engine.ConfigDB_GetValue: splash screen, user report, hotkeys), so the
++	// spike stops hand-building it: config/ is mounted and CONFIG_Init loads
++	// config/default.cfg, mirroring InitVfs + Init in GameSetup.cpp. The
++	// values this file sets by hand further down still win — CFG_SYSTEM and
++	// CFG_COMMAND both outrank CFG_DEFAULT in EConfigNamespace.
++	const OsPath readonlyConfig = paths.RData()/"config"/"";
++	if (DirectoryExists(readonlyConfig))
++		g_VFS->Mount(L"config/", readonlyConfig, 0, VFS_MAX_PRIORITY-1);
++	g_VFS->Mount(L"config/", paths.Config(), 0, VFS_MAX_PRIORITY);
++	CONFIG_Init(args);
++
+ 	new CProfileViewer;
+ 	new CProfileManager;
+ 	g_ScriptStatsTable = new CScriptStatsTable;

@@ -1,0 +1,40 @@
+From a25a6ed9607a1f00c67224c95786dfedde468ce9 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sun, 12 Jul 2026 03:37:09 -0400
+Subject: [PATCH 14/92] Guard GLAD_GL_ARB_texture_float for GLES builds
+
+The float texture-format checks in CDevice::IsTextureFormatSupported and
+IsFramebufferFormatSupported reference GLAD_GL_ARB_texture_float, which
+only exists in the desktop glad loader (glad/gl.h). Under CONFIG2_GLES
+(glad/gles2.h) the identifier is undefined and the file does not compile.
+Report the formats as unsupported there, matching the pre-glad behaviour.
+---
+ source/renderer/backend/gl/Device.cpp | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/source/renderer/backend/gl/Device.cpp b/source/renderer/backend/gl/Device.cpp
+index 3a7c63c3d1..aed22df7b5 100644
+--- a/source/renderer/backend/gl/Device.cpp
++++ b/source/renderer/backend/gl/Device.cpp
+@@ -920,7 +920,10 @@ bool CDevice::IsTextureFormatSupported(const Format format) const
+ 
+ 	case Format::R16G16B16A16_SFLOAT:
+ 	case Format::R32G32B32A32_SFLOAT:
++#if !CONFIG2_GLES
++		// GLAD_GL_ARB_texture_float only exists in the desktop glad loader.
+ 		supported = m_Capabilities.computeShaders && m_Capabilities.storage && GLAD_GL_ARB_texture_float;
++#endif
+ 		break;
+ 
+ 	default:
+@@ -942,7 +945,10 @@ bool CDevice::IsFramebufferFormatSupported(const Format format) const
+ 		break;
+ 	case Format::R16G16B16A16_SFLOAT:
+ 	case Format::R32G32B32A32_SFLOAT:
++#if !CONFIG2_GLES
++		// GLAD_GL_ARB_texture_float only exists in the desktop glad loader.
+ 		supported = m_Capabilities.computeShaders && m_Capabilities.storage && GLAD_GL_ARB_texture_float;
++#endif
+ 		break;
+ #endif
+ 	case Format::R8G8B8A8_UNORM:

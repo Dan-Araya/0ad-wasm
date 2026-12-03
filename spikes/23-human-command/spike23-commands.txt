@@ -1,0 +1,182 @@
+start {"settings":{"Biome":"generic/temperate","Ceasefire":0,"CheatsEnabled":true,"CircularMap":true,"DisableSpies":false,"DisableTreasures":false,"LastManStanding":false,"LockTeams":false,"RevealMap":false,"ExploreMap":false,"AllyView":false,"mapName":"Mainland","mapPreview":"cropped:0.78125,0.5859375:session/icons/mappreview/mainland.png","Size":128,"Nomad":false,"PlayerData":[{"AI":"petra","AIDiff":3,"AIBehavior":"balanced","Civ":"iber","Color":{"r":10,"g":10,"b":190},"Name":"anonymous","Removed":false,"Team":-1},{"AI":"petra","AIDiff":3,"AIBehavior":"balanced","Civ":"gaul","Color":{"r":230,"g":10,"b":10},"Name":"Cativolcus","Removed":false,"Team":-1}],"PlayerPlacement":"circle","PopulationCapType":"player","PopulationCap":300,"Seed":42,"AISeed":0,"StartingResources":300,"TriggerScripts":["scripts/NonVisualTrigger.js","scripts/TriggerHelper.js","scripts/ConquestCommon.js","scripts/Conquest.js"],"VictoryConditions":["conquest"]},"gameSpeed":1,"map":"maps/random/mainland","mapType":"random","script":"mainland.js","matchID":"83C64730500DBCE9","timestamp":1787633625,"engine_serialization_version":"0.29.0","mods":[{"mod":"public","name":"0ad","version":"0.29.0","ignoreInCompatibilityChecks":false}]}
+turn 0 200
+end
+hash ab2d513462b51b0b5e4ac4b297cd2427
+turn 1 200
+end
+hash e7766faa60b7966f2ffeb53dc3bc07c6
+turn 2 200
+end
+hash 80682c6cd3e933cf95342c08bbde6099
+turn 3 200
+end
+hash 8ed7ddc35d7be064d50408e9c6d3de6f
+turn 4 200
+end
+hash bdb45dfd914391e326963f14fec40bc5
+turn 5 200
+end
+hash e9472df64f4965a75b93f45b4cccef7e
+turn 6 200
+end
+hash eeb6674652f5ca5cf4c5f3f6074361df
+turn 7 200
+end
+hash 54e4cff6dd10120dc1d672efca5516a0
+turn 8 200
+end
+hash 59c41e83756ac7fcf3ae0dd8fd19284a
+turn 9 200
+end
+hash 38d83dd46fdcafb2c1a112c1ea24c94f
+turn 10 200
+end
+hash 150e919e140de28c6bc72104fd15d7fc
+turn 11 200
+end
+hash 9fe2d0aa461b02c53adc8103715ff259
+turn 12 200
+end
+hash 747159349b81c39c8cb583fe70538e43
+turn 13 200
+end
+hash 93ff39f5dc2545339815d0cab3107b40
+turn 14 200
+end
+hash b4afa244378100b996b6c5f3667f6454
+turn 15 200
+end
+hash 5d97d77da7655a818b318c906d07829e
+turn 16 200
+end
+hash a398eb323866a42c12ef029908e70c29
+turn 17 200
+end
+hash 7a9964f87e59ea2a23112d7f409708aa
+turn 18 200
+end
+hash 45321fe5e28ac9df23487dbf5c9a0cba
+turn 19 200
+end
+hash 1219d0d8378b8b21381647fc683f4d1f
+turn 20 200
+end
+hash 71067dca503b0f8ddbf6e3a924292172
+turn 21 200
+end
+hash bee9d909347e1f8011fb2e090fd4e9c7
+turn 22 200
+end
+hash 61c2b50df2f82ac8b14d77e8aed7acf6
+turn 23 200
+end
+hash bdff7406bf4d7f0326f69769afec0364
+turn 24 200
+end
+hash 00f77d53d01b978e9e6ba1cd75c4a554
+turn 25 200
+end
+hash 5bd0f6db06ef53c7c9c808b7d556e9ee
+turn 26 200
+end
+hash b95056a32266bfe5e991ede8e133ead3
+turn 27 200
+end
+hash a2756fc69c11f5ca559e2c618fd8b9e7
+turn 28 200
+end
+hash 10a8c88e8500409d02fd008568f8aeb2
+turn 29 200
+end
+hash df4ca2bf3cfe6cfc4822734e33a1c932
+turn 30 200
+end
+hash feebac25e5d1eeaa17903195e51a3570
+turn 31 200
+end
+hash c8a80c67cd2298d60b984778282f12ca
+turn 32 200
+end
+hash e449103465b1c2c4ec4b160ae65ae340
+turn 33 200
+end
+hash 8bab258b4780080a69a8061cc554ada2
+turn 34 200
+end
+hash f42d69d0da959cf623e951f5bc2b3eea
+turn 35 200
+end
+hash abcae3fb014ecc15d8f161b4b66b856a
+turn 36 200
+end
+hash 0b91c7a9da76661dd5f4f236fa42e6aa
+turn 37 200
+end
+hash b25e79d234708e1ef90d65fcb65bf25c
+turn 38 200
+end
+hash 2070531601460a180b2234b4000174a7
+turn 39 200
+end
+hash 9ec85fb806a249e436ae7bc3677be3eb
+turn 40 200
+end
+hash 532a9cfdf9cc45eac267b9b7ec567bdf
+turn 41 200
+end
+hash 8e0059266c7f2971ef31af2e216ebe7f
+turn 42 200
+end
+hash 775fc52489070ae941ffb1b9ec4bd9e5
+turn 43 200
+end
+hash 5d7b3ea545bb6c8d8f4ea8572b9479e5
+turn 44 200
+end
+hash 2a79ecd8daf2f4811f9ba74a7d75e897
+turn 45 200
+end
+hash 4ee6ce7111447956ff0963c2e5ceb052
+turn 46 200
+end
+hash 75c0bfb0c4345357c44aad23ff8f3ba4
+turn 47 200
+end
+hash 924c4876fadafab27b57bd9c2d0e2d9d
+turn 48 200
+end
+hash 9079c67a49455e1127609fc270f133f7
+turn 49 200
+end
+hash af44d6c17ef8212e5e99048b1670526e
+turn 50 200
+cmd 1 {"type":"walk","entities":[151],"x":54.6875,"z":234.5,"queued":false,"pushFront":false,"formation":null,"spike23":"human-command-v1"}
+end
+hash c515cf645d9d82217b64b49944c2fde2
+turn 51 200
+end
+hash 60f4cc5e163c42a0dfdeaed8843c062f
+turn 52 200
+end
+hash 08fc0046fdcd0d99c56995d9c3e0213a
+turn 53 200
+end
+hash 7d095e8b498f2c4ad70dd1ee9ddda326
+turn 54 200
+end
+hash ff6909e644cfe3923b5a170836420673
+turn 55 200
+end
+hash 5ee24c77b4ba328c25100e0804e98656
+turn 56 200
+end
+hash ff7f64a1e03f2ecba3a0620823d0ffa1
+turn 57 200
+end
+hash 1399e75d36a5e836750d62dc7dd4517d
+turn 58 200
+end
+hash 9ecc90cee747f8aee250282c6a741a3e
+turn 59 200
+end
+hash 2737e26d685628a00097d3b06cbb967f

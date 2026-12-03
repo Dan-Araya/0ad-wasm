@@ -1,0 +1,418 @@
+From 4b84cb209671795b0673edd08b239990f2bfb61b Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 5 Sep 2026 01:16:35 -0400
+Subject: [PATCH 73/92] Select and order a unit through the session GUI under
+ Emscripten
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Spike 23 carried a real right click to the TurnManager and Spike 24A gave the
+commanded entity a body, but in both this entry point chose the entity itself
+in C++. The opt-in -session-gui flag (which requires -command-probe) retires
+that reservation: once the live session has started, it opens page_session.xml
+of the `public` mod with the minimum initData a local single-player game gets,
+and stops intercepting the gesture. From then on the ordered entity comes back
+from Engine.PickEntityAtPoint/g_Selection inside the mod's own
+handleInputBeforeGui, and the order from unit_actions.js["move"].execute ->
+Engine.PostNetworkCommand -> ICmpCommandQueue.
+
+C++ only observes, and it has to observe from the mod's side: FunctionWrapper
+registers every Engine.* function with JSPROP_READONLY | JSPROP_PERMANENT, so
+they can be neither assigned nor redefined. The probe therefore wraps
+g_UnitActions — the mod's own plain-object dispatch table — records what it
+decided and always delegates to the original function. Every frame it re-reads
+g_Selection and releases the turn-50 barrier when the mod publishes.
+
+The same handler also carries a passive diagnostic that never consumes the
+event: on every mouse-up it prints the pixel the SDL port actually delivered,
+what the engine's picker sees there and where the framed entity projects. A
+browser-side driver cannot know any of that, and without it a click that
+produces nothing is indistinguishable from a click aimed at the wrong pixel.
+It lives inside the existing handler on purpose: in_add_handler has ten slots
+and InitInput already fills them, so the probe may add exactly one.
+
+The HTTP asset loader gains a `session` profile so only the runs that open the
+page pay for its script closure.
+
+Result: with the page open, its scripts ticking and a unit selected, the fifty
+hashes before the order are byte-identical to the Spike 23 oracle — the session
+GUI is inert for the simulation. The recorded replay reproduces 60/60 on the
+native x86_64 binary as well as on WASM.
+---
+ .../sysdep/os/emscripten/http_asset_loader.js |   4 +
+ source/main_wasm_visual.cpp                   | 244 +++++++++++++++++-
+ 2 files changed, 239 insertions(+), 9 deletions(-)
+
+diff --git a/source/lib/sysdep/os/emscripten/http_asset_loader.js b/source/lib/sysdep/os/emscripten/http_asset_loader.js
+index 421168ca62..d145310136 100644
+--- a/source/lib/sysdep/os/emscripten/http_asset_loader.js
++++ b/source/lib/sysdep/os/emscripten/http_asset_loader.js
+@@ -123,6 +123,10 @@ function wasmRequestedProfiles(index)
+ 		(typeof arguments_ === "undefined" ? [] : arguments_);
+ 	if (args.some(arg => arg === "-replay" || arg.startsWith("-replay=")))
+ 		profiles.push("replay");
++	// The session page's script closure is only worth fetching for the runs
++	// that actually open it.
++	if (args.some(arg => arg === "-session-gui"))
++		profiles.push("session");
+ 	return profiles.filter(profile => index.profiles[profile]);
+ }
+ 
+diff --git a/source/main_wasm_visual.cpp b/source/main_wasm_visual.cpp
+index 9e7a679c42..5c5dcacb0a 100644
+--- a/source/main_wasm_visual.cpp
++++ b/source/main_wasm_visual.cpp
+@@ -78,6 +78,7 @@
+ #include "lib/utf8.h"
+ #include "maths/MathUtil.h"
+ #include "maths/Matrix3D.h"
++#include "maths/Vector2D.h"
+ #include "maths/Vector3D.h"
+ #include "ps/CStr.h"
+ #include "ps/CStrIntern.h"
+@@ -116,9 +117,11 @@
+ #include "simulation2/components/ICmpIdentity.h"
+ #include "simulation2/components/ICmpOwnership.h"
+ #include "simulation2/components/ICmpPosition.h"
++#include "simulation2/components/ICmpSelectable.h"
+ #include "simulation2/components/ICmpTemplateManager.h"
+ #include "simulation2/components/ICmpUnitMotion.h"
+ #include "simulation2/components/ICmpVisual.h"
++#include "simulation2/helpers/Selection.h"
+ #include "simulation2/helpers/SimulationCommand.h"
+ #include "simulation2/system/CmpPtr.h"
+ #include "simulation2/system/TurnManager.h"
+@@ -131,6 +134,7 @@
+ #include <cstdint>
+ #include <cmath>
+ #include <cstdio>
++#include <cstdlib>
+ #include <fstream>
+ #include <memory>
+ #include <string>
+@@ -145,6 +149,12 @@ constexpr u32 COMMAND_PROBE_CAPTURE_TURN = 50;
+ constexpr u32 COMMAND_PROBE_FINAL_TURN = 60;
+ constexpr player_id_t COMMAND_PROBE_PLAYER = 1;
+ constexpr const char* COMMAND_PROBE_OUTPUT = "/spike23-command-replay.txt";
++// The session GUI decides both the selection and the order, so the gesture
++// evidence comes from the page's own globals instead of from this file.
++constexpr const char* SESSION_SELECTION_QUERY =
++	"globalThis.spike24b ? globalThis.spike24b.selection() : ''";
++constexpr const char* SESSION_COMMAND_QUERY =
++	"globalThis.spike24b ? globalThis.spike24b.posted() : ''";
+ 
+ struct VisualState
+ {
+@@ -210,6 +220,15 @@ struct VisualState
+ 	CVector3D commandProbePositionAtPost;
+ 	OsPath commandProbeRecordedReplay;
+ 	std::string commandProbeAnimation;
++	// Spike 24B: the same live session, but page_session.xml of the public mod
++	// is on top of it and owns the gesture.  This file no longer picks the
++	// entity or builds the command: the mod's own selection.js/input.js/
++	// unit_actions.js do, and these fields only observe what they decided.
++	bool sessionGui = false;
++	bool sessionProbesInstalled = false;
++	entity_id_t sessionSelectedEntity = INVALID_ENTITY;
++	std::string sessionSelection;
++	std::string sessionPostedCommand;
+ };
+ 
+ VisualState* g_State = nullptr;
+@@ -326,9 +345,56 @@ void LogCommandProbeVisual()
+ 	LogCommandProbeAnimation(true);
+ }
+ 
++// Passive: it only prints. The input handler stack has ten slots and InitInput
++// already fills them, so the probe may add exactly one handler; this diagnostic
++// therefore lives inside it instead of registering a second one.
++void LogCommandProbeGesture(const SDL_Event& ev)
++{
++	if (!g_State->gameStarted || !g_Game || !g_Game->GetView())
++		return;
++
++	CSimulation2& simulation = *g_Game->GetSimulation2();
++	const CCamera& camera = *g_Game->GetView()->GetCamera();
++	const entity_id_t picked = EntitySelection::PickEntityAtPoint(
++		simulation, camera, ev.button.x, ev.button.y, g_Game->GetViewedPlayerID(), false);
++
++	// Where the framed unit actually projects, so a click that picks nothing can
++	// be told apart from a click aimed at the wrong pixel.
++	CVector2D framedPixel(-1.0f, -1.0f);
++	bool framedSelectable = false;
++	CmpPtr<ICmpPosition> framed(simulation, g_State->commandProbeEntity);
++	if (framed && framed->IsInWorld())
++	{
++		const CFixedVector3D position = framed->GetPosition();
++		framedPixel = camera.GetScreenCoordinates(CVector3D(position.X.ToFloat(),
++			position.Y.ToFloat(), position.Z.ToFloat()));
++		CmpPtr<ICmpSelectable> selectable(simulation, g_State->commandProbeEntity);
++		framedSelectable = static_cast<bool>(selectable);
++	}
++	debug_printf(
++		"SPIKE: gesture button %u up at %d %d; the engine picker sees entity %u "
++		"(viewed player %d, entity %u projects to %.0f %.0f, selectable %s)\n",
++		ev.button.button, ev.button.x, ev.button.y, picked, g_Game->GetViewedPlayerID(),
++		g_State->commandProbeEntity, framedPixel.X, framedPixel.Y,
++		framedSelectable ? "yes" : "no");
++}
++
+ InReaction CommandProbeInputHandler(const SDL_Event& ev)
+ {
+-	if (!g_State || !g_State->commandProbe || !g_State->commandProbeAwaitingInput ||
++	if (!g_State || !g_State->commandProbe)
++		return IN_PASS;
++
++	// Diagnostic first, and for every button: it reports two things no
++	// browser-side driver can know on its own — which pixel the SDL port
++	// actually delivered (the CDP page coordinate and the SDL one differ by a
++	// canvas offset that moves with the page layout) and whether the engine's
++	// own picker sees an entity under it.  It never consumes the event.
++	if (ev.type == SDL_MOUSEBUTTONUP)
++		LogCommandProbeGesture(ev);
++
++	// With the session GUI on top, the gesture belongs to the mod: this handler
++	// must not intercept anything.
++	if (g_State->sessionGui || !g_State->commandProbeAwaitingInput ||
+ 		g_State->commandProbePosted || !g_Game || !g_Game->GetView() ||
+ 		ev.type != SDL_MOUSEBUTTONUP || ev.button.button != SDL_BUTTON_RIGHT)
+ 		return IN_PASS;
+@@ -709,6 +775,147 @@ void InstallInputProbes()
+ 	}
+ }
+ 
++// Spike 24B: page_session.xml of the public mod, opened on top of the live
++// session the command probe drives. The page is the real one the engine opens
++// after loading a game (gui/loading/loading.js), and initData carries the same
++// minimum a local single-player game hands it; everything else it needs it asks
++// the running simulation for through GuiInterface.
++void SwitchToSessionPage()
++{
++	ScriptRequest rq(*g_State->guiScriptInterface);
++	JS::RootedValue initData(rq.cx);
++	ENSURE(Script::ParseJSON(rq,
++		"{\"playerAssignments\":{\"local\":{\"player\":1,\"name\":\"WASM\"}}}",
++		&initData));
++	g_GUI->SwitchPage(L"page_session.xml", g_State->guiScriptInterface.get(), initData);
++	debug_printf("SPIKE: switched to page_session.xml (%zu page(s) on the stack)\n",
++		g_GUI->GetPageCount());
++}
++
++// The entity whose order and movement this file observes. With the session GUI
++// on top, that is whatever the gesture selected through
++// Engine.PickEntityAtPoint/g_Selection; without it, the entity this file picked
++// itself (the Spike 23 reservation).
++entity_id_t CommandProbeOrderedEntity()
++{
++	return g_State->sessionGui ? g_State->sessionSelectedEntity :
++		g_State->commandProbeEntity;
++}
++
++// Observers, not drivers. Each wrapper records what the mod decided and then
++// calls the mod's own original function, so the order still travels the real
++// input.js -> unit_actions.js -> Engine.PostNetworkCommand -> ICmpCommandQueue
++// path untouched. Same technique as the msgbox probes of Spike 13.
++//
++// The engine bindings themselves cannot be wrapped: FunctionWrapper registers
++// every Engine.* function with JSPROP_READONLY | JSPROP_PERMANENT. The hook
++// therefore goes one level up, on g_UnitActions — the mod's own plain-object
++// dispatch table, whose "execute" is what finally calls the binding.
++void InstallSessionProbes()
++{
++	bool hooked = false;
++	if (!g_GUI->GetActiveGUI()->GetScriptInterface()->Eval(
++		"(function() {"
++		" if (globalThis.spike24b) return true;"
++		" if (typeof g_Selection === 'undefined' || typeof g_UnitActions === 'undefined')"
++		"  return false;"
++		" const executed = [];"
++		" for (const name of Object.keys(g_UnitActions)) {"
++		"  const action = g_UnitActions[name];"
++		"  if (typeof action.execute !== 'function') continue;"
++		"  const original = action.execute;"
++		"  action.execute = function(position, info, selection, queued, pushFront) {"
++		"   const record = JSON.stringify({ action: name, position, selection,"
++		"    queued, pushFront });"
++		"   executed.push(record);"
++		"   print('SPIKE: session action from the mod: ' + record + '\\n');"
++		"   return original.apply(this, arguments);"
++		"  };"
++		" }"
++		" globalThis.spike24b = {"
++		"  selection: () => g_Selection.toList().join(','),"
++		"  posted: () => executed.length ? executed[executed.length - 1] : '',"
++		"  count: () => executed.length"
++		" };"
++		" return true;"
++		"})()", hooked) || !hooked)
++		return;
++
++	g_State->sessionProbesInstalled = true;
++	std::string surface;
++	g_GUI->GetActiveGUI()->GetScriptInterface()->Eval(
++		"typeof handleInputBeforeGui + '/' + typeof g_UnitActions + '/[' +"
++		" globalThis.spike24b.selection() + ']'", surface);
++	debug_printf(
++		"SPIKE: session gesture observers installed on page_session.xml (%s)\n",
++		surface.c_str());
++}
++
++// Read back, once per frame, what the session page decided: which entities
++// g_Selection holds and whether the mod posted a synchronized command. Runs
++// after input dispatch and before AdvanceCommandProbe, so a command accepted
++// at the capture barrier is still queued while CurrentTurn is exactly 50.
++void PollSessionGesture()
++{
++	if (!g_State->sessionGui || !g_State->gameStarted || !g_Game || !g_GUI ||
++		g_GUI->GetPageCount() == 0)
++		return;
++
++	if (!g_State->sessionProbesInstalled)
++	{
++		InstallSessionProbes();
++		if (!g_State->sessionProbesInstalled)
++			return;
++	}
++
++	const std::shared_ptr<ScriptInterface> pageScript =
++		g_GUI->GetActiveGUI()->GetScriptInterface();
++
++	std::string selection;
++	if (pageScript->Eval(SESSION_SELECTION_QUERY, selection) &&
++		selection != g_State->sessionSelection)
++	{
++		g_State->sessionSelection = selection;
++		g_State->sessionSelectedEntity = selection.empty() ? INVALID_ENTITY :
++			static_cast<entity_id_t>(std::strtoul(selection.c_str(), nullptr, 10));
++		debug_printf(
++			"SPIKE: session selection is now [%s]; the gesture chose entity %u "
++			"(this file only framed the camera on entity %u)\n",
++			selection.c_str(), g_State->sessionSelectedEntity,
++			g_State->commandProbeEntity);
++	}
++
++	if (g_State->commandProbePosted)
++		return;
++
++	std::string command;
++	if (!pageScript->Eval(SESSION_COMMAND_QUERY, command) || command.empty())
++		return;
++
++	g_State->sessionPostedCommand = command;
++	g_State->commandProbePosted = true;
++	g_State->commandProbeAwaitingInput = false;
++
++	const entity_id_t ordered = CommandProbeOrderedEntity();
++	CmpPtr<ICmpPosition> positionAtPost(*g_Game->GetSimulation2(), ordered);
++	if (positionAtPost && positionAtPost->IsInWorld())
++	{
++		const CFixedVector3D fixedPositionAtPost = positionAtPost->GetPosition();
++		g_State->commandProbePositionAtPost = CVector3D(
++			fixedPositionAtPost.X.ToFloat(), fixedPositionAtPost.Y.ToFloat(),
++			fixedPositionAtPost.Z.ToFloat());
++	}
++
++	CTurnManager* turnManager = g_Game->GetTurnManager();
++	debug_printf(
++		"SPIKE: session command accepted current turn %u execution turn %u entity %u "
++		"from %.3f %.3f action %s\n",
++		turnManager ? turnManager->GetCurrentTurn() : 0,
++		turnManager ? turnManager->GetCurrentTurn() + COMMAND_DELAY_SP : 0, ordered,
++		g_State->commandProbePositionAtPost.X, g_State->commandProbePositionAtPost.Z,
++		command.c_str());
++}
++
+ void ReplayStartGame(const std::string& attribsStr)
+ {
+ 	{
+@@ -822,6 +1029,11 @@ void ReplayStartGame(const std::string& attribsStr)
+ 			debug_printf(
+ 				"SPIKE: command probe live session armed; capture turn %u final turn %u\n",
+ 				COMMAND_PROBE_CAPTURE_TURN, COMMAND_PROBE_FINAL_TURN);
++		// The session page reads the running game through GuiInterface, so it
++		// can only be opened once the simulation is started and its first
++		// state exists.
++		if (g_State->sessionGui)
++			SwitchToSessionPage();
+ 		if (g_CmdLineArgs.Has("camera-probe"))
+ 			LogCameraState("initial");
+ 	}
+@@ -842,8 +1054,9 @@ void AdvanceCommandProbe()
+ 		{
+ 			g_State->commandProbeAwaitingInput = true;
+ 			debug_printf(
+-				"SPIKE: command probe paused at current turn %u; awaiting right click\n",
+-				currentTurn);
++				"SPIKE: command probe paused at current turn %u; awaiting %s\n",
++				currentTurn, g_State->sessionGui ?
++					"a selection and an order from the session GUI" : "right click");
+ 		}
+ 		return;
+ 	}
+@@ -868,8 +1081,8 @@ void AdvanceCommandProbe()
+ 
+ 	if (g_State->commandProbePosted && !g_State->commandProbeMoved)
+ 	{
+-		CmpPtr<ICmpPosition> position(
+-			*g_Game->GetSimulation2(), g_State->commandProbeEntity);
++		const entity_id_t ordered = CommandProbeOrderedEntity();
++		CmpPtr<ICmpPosition> position(*g_Game->GetSimulation2(), ordered);
+ 		if (position && position->IsInWorld())
+ 		{
+ 			const CFixedVector3D fixedPosition = position->GetPosition();
+@@ -883,7 +1096,7 @@ void AdvanceCommandProbe()
+ 				g_State->commandProbeMoved = true;
+ 				debug_printf(
+ 					"SPIKE: human command observable at turn %u entity %u moved %.3f units to %.3f %.3f\n",
+-					advancedTurn, g_State->commandProbeEntity, distance,
++					advancedTurn, ordered, distance,
+ 					currentPosition.X, currentPosition.Z);
+ 			}
+ 		}
+@@ -1030,6 +1243,9 @@ void MainLoopIteration()
+ 	// The live command probe runs after input so the click accepted at the
+ 	// capture barrier is queued while CurrentTurn is still exactly 50, then
+ 	// advances on this same frame through the ordinary local turn manager.
++	// With the session GUI on top, the click was already consumed by the
++	// mod's handleInputBeforeGui; this reads back what it decided.
++	PollSessionGesture();
+ 	AdvanceCommandProbe();
+ 
+ 	// Per-frame GUI upkeep (incremental GC, object ticks, promise jobs).
+@@ -1141,11 +1357,17 @@ int main(int argc, char* argv[])
+ 	g_State = new VisualState();
+ 	g_State->noRender = args.Has("norender");
+ 	g_State->commandProbe = args.Has("command-probe");
++	g_State->sessionGui = args.Has("session-gui");
+ 	if (g_State->commandProbe && g_State->noRender)
+ 	{
+ 		debug_printf("FATAL: -command-probe requires the browser renderer and input\n");
+ 		return 1;
+ 	}
++	if (g_State->sessionGui && !g_State->commandProbe)
++	{
++		debug_printf("FATAL: -session-gui needs the live session of -command-probe\n");
++		return 1;
++	}
+ 	g_State->scriptEngine = std::make_unique<ScriptEngine>();
+ 	g_State->xeromycesEngine = std::make_unique<CXeromycesEngine>();
+ 	g_State->taskManager = std::make_unique<Threading::TaskManager>();
+@@ -1202,10 +1424,14 @@ int main(int argc, char* argv[])
+ 			SwitchToMsgboxPage();
+ 		if (g_State->commandProbe)
+ 		{
+-			// Registered last, this opt-in handler sees the right-click first and
+-			// passes every unrelated event to the normal GUI/camera chain.
++			// Registered last, this opt-in handler sees the mouse-up first and
++			// passes every unrelated event to the normal GUI/camera chain. With
++			// -session-gui it only observes: the right click has to reach the
++			// session page's own handleInputBeforeGui untouched.
+ 			in_add_handler(CommandProbeInputHandler);
+-			debug_printf("SPIKE: native command-probe input handler registered\n");
++			debug_printf(g_State->sessionGui ?
++				"SPIKE: session GUI owns the gesture; the probe handler only observes\n" :
++				"SPIKE: native command-probe input handler registered\n");
+ 		}
+ 	}
+ 

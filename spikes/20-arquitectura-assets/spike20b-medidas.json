@@ -1,0 +1,66 @@
+{
+  "primera": {
+    "etiqueta": "primera visita (cache limpia)",
+    "red": 21026376,
+    "peticiones": 227,
+    "stats": {
+      "red": 5540704,
+      "cache": 0,
+      "archivos": 223,
+      "fallos": [],
+      "ms": 717,
+      "diferidos": [
+        {
+          "path": "/data/mods/public/art/textures/ui/pregame/backgrounds/kush1_1.png.cached.dds",
+          "size": 2796368
+        },
+        {
+          "path": "/data/mods/public/art/textures/ui/pregame/backgrounds/kush1_2.png.cached.dds",
+          "size": 2796368
+        },
+        {
+          "path": "/data/mods/public/art/textures/ui/pregame/backgrounds/kush1_3.png.cached.dds",
+          "size": 2796368
+        },
+        {
+          "path": "/data/mods/public/art/textures/ui/pregame/backgrounds/kush1_4.png.cached.dds",
+          "size": 2796368
+        }
+      ],
+      "base": "assets"
+    },
+    "ms": 2055
+  },
+  "segunda": {
+    "etiqueta": "segunda visita (Cache Storage)",
+    "red": 104,
+    "peticiones": 4,
+    "stats": {
+      "red": 0,
+      "cache": 5540704,
+      "archivos": 223,
+      "fallos": [],
+      "ms": 125,
+      "diferidos": [
+        {
+          "path": "/data/mods/public/art/textures/ui/pregame/backgrounds/kush1_1.png.cached.dds",
+          "size": 2796368
+        },
+        {
+          "path": "/data/mods/public/art/textures/ui/pregame/backgrounds/kush1_2.png.cached.dds",
+          "size": 2796368
+        },
+        {
+          "path": "/data/mods/public/art/textures/ui/pregame/backgrounds/kush1_3.png.cached.dds",
+          "size": 2796368
+        },
+        {
+          "path": "/data/mods/public/art/textures/ui/pregame/backgrounds/kush1_4.png.cached.dds",
+          "size": 2796368
+        }
+      ],
+      "base": "assets"
+    },
+    "ms": 1705
+  }
+}

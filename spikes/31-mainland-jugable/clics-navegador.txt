@@ -1,0 +1,24 @@
+SPIKE: gamesetup page ready; startGameButton {"left":860,"top":714,"right":1000,"bottom":746,"map":"maps/random/mainland","mapType":"random","players":2,"civs":"iber,gaul"}
+SPIKE: live match started from the mod's gamesetup page
+SPIKE: session selection is now [167]; the gesture chose entity 167 (this file only framed the camera on entity 0)
+SPIKE: session selection is now [927]; the gesture chose entity 927 (this file only framed the camera on entity 0)
+SPIKE: session selection is now [150]; the gesture chose entity 150 (this file only framed the camera on entity 0)
+SPIKE: session selection is now [151]; the gesture chose entity 151 (this file only framed the camera on entity 0)
+SPIKE: session action from the mod: {"action":"gather","position":{"x":116.95498657226562,"y":23,"z":295.6254577636719},"selection":[151],"queued":false,"pushFront":false}
+SPIKE: session command accepted current turn 66 execution turn 67 entity 151 from 50.544 247.515 action {"action":"gather","position":{"x":116.95498657226562,"y":23,"z":295.6254577636719},"selection":[151],"queued":false,"pushFront":false}
+SPIKE: session selection is now [152]; the gesture chose entity 152 (this file only framed the camera on entity 0)
+SPIKE: session action from the mod: {"action":"gather","position":{"x":145.43875122070312,"y":23,"z":287.27716064453125},"selection":[152],"queued":false,"pushFront":false}
+SPIKE: session command accepted current turn 70 execution turn 71 entity 152 from 56.201 241.858 action {"action":"gather","position":{"x":145.43875122070312,"y":23,"z":287.27716064453125},"selection":[152],"queued":false,"pushFront":false}
+SPIKE: session selection is now [155]; the gesture chose entity 155 (this file only framed the camera on entity 0)
+SPIKE: session selection is now [968]; the gesture chose entity 968 (this file only framed the camera on entity 0)
+SPIKE: session selection is now [155]; the gesture chose entity 155 (this file only framed the camera on entity 0)
+SPIKE: session action from the mod: {"action":"move","position":{"z":280.4347839355469,"x":415.04345703125},"selection":[155],"queued":false,"pushFront":false}
+SPIKE: session command accepted current turn 212 execution turn 213 entity 155 from 101.603 236.051 action {"action":"move","position":{"z":280.4347839355469,"x":415.04345703125},"selection":[155],"queued":false,"pushFront":false}
+SPIKE: session selection is now []; the gesture chose entity 0 (this file only framed the camera on entity 0)
+SPIKE: session selection is now [156]; the gesture chose entity 156 (this file only framed the camera on entity 0)
+SPIKE: session action from the mod: {"action":"repair","position":{"x":109.5377197265625,"y":23,"z":234.544677734375},"selection":[156],"queued":false,"pushFront":false}
+SPIKE: session command accepted current turn 674 execution turn 675 entity 156 from 90.142 236.201 action {"action":"repair","position":{"x":109.5377197265625,"y":23,"z":234.544677734375},"selection":[156],"queued":false,"pushFront":false}
+SPIKE: session selection is now [968]; the gesture chose entity 968 (this file only framed the camera on entity 0)
+SPIKE: session selection is now [1006]; the gesture chose entity 1006 (this file only framed the camera on entity 0)
+SPIKE: session selection is now []; the gesture chose entity 0 (this file only framed the camera on entity 0)
+SPIKE: session selection is now [1006]; the gesture chose entity 1006 (this file only framed the camera on entity 0)

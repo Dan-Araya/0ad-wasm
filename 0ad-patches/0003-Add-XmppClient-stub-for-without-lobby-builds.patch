@@ -1,0 +1,95 @@
+From 3db02d3fd999cd2bb968e8d9c93e5e7b40344521 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 11 Jul 2026 21:59:53 -0400
+Subject: [PATCH 03/92] Add XmppClient stub for --without-lobby builds
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The linker requires the XmppClient symbols referenced from scripting
+even when gloox/XMPP support is compiled out with --without-lobby; this
+translation unit provides inert definitions.
+
+Local patch from spike 01 (BUILD_LESSONS.md §5). Backed up as
+0ad-patches/0003-xmppclient-stub-without-lobby.patch in the wrapper
+repo.
+---
+ source/lobby/scripting/XmppClientStub.cpp | 69 +++++++++++++++++++++++
+ 1 file changed, 69 insertions(+)
+ create mode 100644 source/lobby/scripting/XmppClientStub.cpp
+
+diff --git a/source/lobby/scripting/XmppClientStub.cpp b/source/lobby/scripting/XmppClientStub.cpp
+new file mode 100644
+index 0000000000..266a35ad06
+--- /dev/null
++++ b/source/lobby/scripting/XmppClientStub.cpp
+@@ -0,0 +1,69 @@
++/* Copyright (C) 2026 Wildfire Games.
++ * This file is part of 0 A.D.
++ *
++ * 0 A.D. is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 2 of the License, or
++ * (at your option) any later version.
++ *
++ * 0 A.D. is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with 0 A.D.  If not, see <http://www.gnu.org/licenses/>.
++ */
++
++#include "precompiled.h"
++
++#include "lobby/XmppClient.h"
++
++#include "lib/types.h"
++
++class XmppClient::Impl
++{
++};
++
++XmppClient::XmppClient(const ScriptInterface*, const std::string&, const std::string&,
++	const std::string&, const std::string&, const int, bool)
++{
++}
++
++XmppClient::~XmppClient()
++{
++}
++
++void XmppClient::connect()
++{
++}
++
++void XmppClient::disconnect()
++{
++}
++
++bool XmppClient::isConnected()
++{
++	return false;
++}
++
++void XmppClient::recv()
++{
++}
++
++void XmppClient::SendIqGetConnectionData(const std::string&, const std::string&, const std::string&, bool)
++{
++}
++
++void XmppClient::SendIqLobbyAuth(const std::string&, const std::string&)
++{
++}
++
++std::string XmppClient::GetJID()
++{
++	return {};
++}
++
++void XmppClient::SendStunEndpointToHost(const std::string&, u16, const std::string&)
++{
++}

@@ -1,0 +1,122 @@
+From aaf933bc42863ea2baf6e3b7711d3d1010eee20d Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 18 Jul 2026 03:24:28 -0400
+Subject: [PATCH 28/92] Stage client-side vertex and index data in GL buffers
+ under Emscripten
+
+WebGL2 has no client-side vertex or index arrays: glVertexAttribPointer
+and glDrawElements with a CPU pointer and no bound buffer generate
+GL_INVALID_OPERATION. The whole 2D path uses these entry points
+(CTextRenderer, CCanvas2D, debug overlays), so text rendering hit this
+as soon as a font loaded.
+
+Under OS_EMSCRIPTEN, SetVertexBufferData/SetIndexBufferData now stage
+their uploads in per-slot dynamic GL buffers (orphan + glBufferSubData
+through the existing Emscripten-safe upload path) and hand GL byte
+offsets, mirroring the upload rings of the Vulkan backend, which has no
+client-side arrays either. Buffers are grown on demand and orphaned +
+rewritten per call, matching the semantics of the desktop path. Native
+behavior is unchanged.
+---
+ .../backend/gl/DeviceCommandContext.cpp       | 45 ++++++++++++++++++-
+ .../backend/gl/DeviceCommandContext.h         | 10 +++++
+ 2 files changed, 54 insertions(+), 1 deletion(-)
+
+diff --git a/source/renderer/backend/gl/DeviceCommandContext.cpp b/source/renderer/backend/gl/DeviceCommandContext.cpp
+index 1836b36c5d..6c036cf441 100644
+--- a/source/renderer/backend/gl/DeviceCommandContext.cpp
++++ b/source/renderer/backend/gl/DeviceCommandContext.cpp
+@@ -1095,7 +1095,32 @@ void CDeviceCommandContext::SetVertexBufferData(
+ 	ENSURE(data);
+ 	ENSURE(m_ShaderProgram);
+ 	ENSURE(dataSize > 0);
++#if OS_EMSCRIPTEN
++	// WebGL has no client-side vertex arrays: glVertexAttribPointer with a
++	// CPU pointer and no bound buffer generates GL_INVALID_OPERATION.
++	// Stage the data in a dynamic per-slot buffer and point the attributes
++	// at it (mirrors the upload ring of the Vulkan backend, which has no
++	// client-side arrays either). The buffer stays bound so the
++	// glVertexAttribPointer calls below capture it.
++	if (bindingSlot >= m_StreamVertexBuffers.size())
++	{
++		LOGERROR("SetVertexBufferData: binding slot %u out of range", bindingSlot);
++		return;
++	}
++	std::unique_ptr<IBuffer>& streamBuffer{m_StreamVertexBuffers[bindingSlot]};
++	if (!streamBuffer || streamBuffer->GetSize() < dataSize)
++	{
++		streamBuffer = m_Device->CreateBuffer("stream vertex buffer",
++			IBuffer::Type::VERTEX, dataSize, IBuffer::Usage::DYNAMIC);
++	}
++	BindBuffer(CBuffer::Type::VERTEX, streamBuffer->As<CBuffer>());
++	UploadDynamicBufferRegionImpl(GL_ARRAY_BUFFER, streamBuffer->GetSize(), 0, dataSize,
++		[data, dataSize](u8* mappedData) { std::memcpy(mappedData, data, dataSize); });
++	const void* attributeData{nullptr};
++#else
+ 	BindBuffer(CBuffer::Type::VERTEX, nullptr);
++	const void* attributeData{data};
++#endif
+ 	for (size_t index = 0; index < m_VertexAttributeFormat.size(); ++index)
+ 	{
+ 		if (!m_VertexAttributeFormat[index].active || m_VertexAttributeFormat[index].bindingSlot != bindingSlot)
+@@ -1110,7 +1135,7 @@ void CDeviceCommandContext::SetVertexBufferData(
+ 			m_VertexAttributeFormat[index].offset,
+ 			m_VertexAttributeFormat[index].stride,
+ 			m_VertexAttributeFormat[index].rate,
+-			data);
++			attributeData);
+ 	}
+ }
+ 
+@@ -1125,12 +1150,30 @@ void CDeviceCommandContext::SetIndexBuffer(IBuffer* buffer)
+ void CDeviceCommandContext::SetIndexBufferData(const void* data, const uint32_t dataSize)
+ {
+ 	ENSURE(dataSize > 0);
++#if OS_EMSCRIPTEN
++	// WebGL has no client-side index arrays either: glDrawElements with a
++	// CPU pointer and no bound element buffer generates
++	// GL_INVALID_OPERATION. Stage into a dynamic buffer as above; the draw
++	// then receives a byte offset into it instead of a pointer.
++	ENSURE(data);
++	if (!m_StreamIndexBuffer || m_StreamIndexBuffer->GetSize() < dataSize)
++	{
++		m_StreamIndexBuffer = m_Device->CreateBuffer("stream index buffer",
++			IBuffer::Type::INDEX, dataSize, IBuffer::Usage::DYNAMIC);
++	}
++	m_IndexBuffer = m_StreamIndexBuffer->As<CBuffer>();
++	m_IndexBufferData = nullptr;
++	BindBuffer(CBuffer::Type::INDEX, m_IndexBuffer);
++	UploadDynamicBufferRegionImpl(GL_ELEMENT_ARRAY_BUFFER, m_StreamIndexBuffer->GetSize(), 0, dataSize,
++		[data, dataSize](u8* mappedData) { std::memcpy(mappedData, data, dataSize); });
++#else
+ 	if (m_IndexBuffer)
+ 	{
+ 		BindBuffer(CBuffer::Type::INDEX, nullptr);
+ 		m_IndexBuffer = nullptr;
+ 	}
+ 	m_IndexBufferData = data;
++#endif
+ }
+ 
+ void CDeviceCommandContext::BeginPass()
+diff --git a/source/renderer/backend/gl/DeviceCommandContext.h b/source/renderer/backend/gl/DeviceCommandContext.h
+index c96cd79aea..90ec2d76e5 100644
+--- a/source/renderer/backend/gl/DeviceCommandContext.h
++++ b/source/renderer/backend/gl/DeviceCommandContext.h
+@@ -204,6 +204,16 @@ private:
+ 	CBuffer* m_IndexBuffer = nullptr;
+ 	const void* m_IndexBufferData = nullptr;
+ 
++#if OS_EMSCRIPTEN
++	// WebGL has no client-side vertex or index arrays: the *Data entry
++	// points below stage their uploads in these dynamic buffers instead of
++	// pointing GL at CPU memory (see DeviceCommandContext.cpp). One buffer
++	// per vertex binding slot plus one for indices; grown on demand,
++	// orphaned + rewritten on every call.
++	std::array<std::unique_ptr<IBuffer>, 16> m_StreamVertexBuffers;
++	std::unique_ptr<IBuffer> m_StreamIndexBuffer;
++#endif
++
+ 	bool m_InsideFramebufferPass = false;
+ 	bool m_InsidePass = false;
+ 	bool m_InsideComputePass = false;

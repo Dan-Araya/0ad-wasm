@@ -1,0 +1,54 @@
+From 2e49eb0920de6910e6be8fd5ddb6b1fb0f2ac8e4 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sun, 6 Sep 2026 23:06:17 -0300
+Subject: [PATCH 89/92] Keep the WebGL staging buffer between uploads
+
+The Emscripten path of UploadDynamicBufferRegionImpl allocated a
+std::vector<u8> per upload, and there are several per model per frame. Keeping
+one buffer around removes that allocation; the target is single-threaded with a
+single command context, so a function-local static is the whole of the lifetime
+question.
+
+It is deliberately not cleared. uploadFunction may legitimately write only part
+of the region -- CVertexBuffer copies just the chunks it needs and says in a
+comment that the rest is undefined -- and leaving it undefined is exactly what
+the mapped-pointer path does on every other platform. Until now the Emscripten
+path was quietly stricter than the rest, because a freshly constructed vector
+happens to be zeroed.
+
+Honest about the size of it: a live session goes from 6.0 to 5.7 ms of CPU per
+frame, which is inside the run-to-run dispersion of these measurements and is
+not claimed as a speedup. The spike 28 profile that asked for this change put
+the function at 64.4% of the session, but that profile was taken with the
+engine at -O0; re-profiled at -O3 it is 1.5% of self time and what remains
+under it is bufferSubData, which is the upload itself. The change stays because
+it removes an allocation from a hot path and the load will change again with
+more units on screen, not because the measurement asked for it.
+---
+ source/renderer/backend/gl/DeviceCommandContext.cpp | 13 ++++++++++++-
+ 1 file changed, 12 insertions(+), 1 deletion(-)
+
+diff --git a/source/renderer/backend/gl/DeviceCommandContext.cpp b/source/renderer/backend/gl/DeviceCommandContext.cpp
+index 6c036cf441..edca133e35 100644
+--- a/source/renderer/backend/gl/DeviceCommandContext.cpp
++++ b/source/renderer/backend/gl/DeviceCommandContext.cpp
+@@ -141,7 +141,18 @@ void UploadDynamicBufferRegionImpl(
+ 	// WebGL has no buffer mapping at all (GLAD resolves glMapBuffer to a
+ 	// null pointer), so stage the region in memory and upload it with
+ 	// glBufferSubData; the orphaning glBufferData above is kept.
+-	std::vector<u8> staging(dataSize);
++	//
++	// The staging buffer is kept between calls rather than allocated per
++	// upload: this runs several times per model per frame, and there is only
++	// ever one command context on this target (single-threaded, no worker
++	// pthreads), so a function-local static is the whole of the lifetime
++	// question. Note that it is deliberately not cleared -- uploadFunction
++	// may legitimately write only part of the region (CVertexBuffer only
++	// copies the chunks it needs), and leaving the rest undefined is exactly
++	// what the mapped-pointer path above does on every other platform.
++	static std::vector<u8> staging;
++	if (staging.size() < dataSize)
++		staging.resize(dataSize);
+ 	uploadFunction(staging.data());
+ 	glBufferSubDataARB(target, dataOffset, dataSize, staging.data());
+ 	ogl_WarnIfError();

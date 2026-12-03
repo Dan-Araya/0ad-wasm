@@ -1,0 +1,307 @@
+[
+  {
+    "name": "partida-01-ventana-pequena",
+    "state": {
+      "canvas": [
+        716,
+        494
+      ],
+      "webgl": [
+        716,
+        494
+      ],
+      "rect": {
+        "x": 0,
+        "y": 36.2890625,
+        "width": 716.25,
+        "height": 493.7109375,
+        "top": 36.2890625,
+        "right": 716.25,
+        "bottom": 530,
+        "left": 0
+      },
+      "view": {
+        "x": 0,
+        "y": 36.2890625,
+        "width": 716.25,
+        "height": 493.7109375,
+        "top": 36.2890625,
+        "right": 716.25,
+        "bottom": 530,
+        "left": 0
+      },
+      "window": [
+        716,
+        530
+      ],
+      "screen": [
+        1707,
+        960
+      ],
+      "scroll": [
+        0,
+        0
+      ],
+      "dpr": 0.800000011920929,
+      "fullscreen": null,
+      "button": "Pantalla completa"
+    },
+    "entity": 159,
+    "selection": "SPIKE: session selection is now [159]; the gesture chose entity 159 (this file only framed the camera on entity 0)",
+    "sdl": [
+      474,
+      286
+    ],
+    "terrain": {
+      "x": 97.36090087890625,
+      "y": 23,
+      "z": 243.53167724609375
+    },
+    "accepted": "SPIKE: session command accepted current turn 45 execution turn 46 entity 159 from 59.029 272.971 action {\"action\":\"move\",\"position\":{\"x\":97.36090087890625,\"y\":23,\"z\":243.53167724609375},\"selection\":[159],\"queued\":false,\"pushFront\":false}",
+    "replayLine": "cmd 1 {\"type\":\"walk\",\"entities\":[159],\"x\":97.36090087890625,\"z\":243.53167724609375,\"queued\":false,\"pushFront\":false,\"formation\":\"special/formations/box\"}"
+  },
+  {
+    "name": "partida-02-ventana-panoramica",
+    "state": {
+      "canvas": [
+        1396,
+        594
+      ],
+      "webgl": [
+        1396,
+        594
+      ],
+      "rect": {
+        "x": 0,
+        "y": 36.2890625,
+        "width": 1396.25,
+        "height": 593.7109375,
+        "top": 36.2890625,
+        "right": 1396.25,
+        "bottom": 630,
+        "left": 0
+      },
+      "view": {
+        "x": 0,
+        "y": 36.2890625,
+        "width": 1396.25,
+        "height": 593.7109375,
+        "top": 36.2890625,
+        "right": 1396.25,
+        "bottom": 630,
+        "left": 0
+      },
+      "window": [
+        1396,
+        630
+      ],
+      "screen": [
+        1707,
+        960
+      ],
+      "scroll": [
+        0,
+        0
+      ],
+      "dpr": 0.800000011920929,
+      "fullscreen": null,
+      "button": "Pantalla completa"
+    },
+    "entity": 158,
+    "selection": "SPIKE: session selection is now [158]; the gesture chose entity 158 (this file only framed the camera on entity 0)",
+    "sdl": [
+      906,
+      344
+    ],
+    "terrain": {
+      "x": 107.84800720214844,
+      "y": 23,
+      "z": 243.5059814453125
+    },
+    "accepted": "SPIKE: session command accepted current turn 96 execution turn 97 entity 158 from 90.142 275.799 action {\"action\":\"move\",\"position\":{\"x\":107.84800720214844,\"y\":23,\"z\":243.5059814453125},\"selection\":[158],\"queued\":false,\"pushFront\":false}",
+    "replayLine": "cmd 1 {\"type\":\"walk\",\"entities\":[158],\"x\":107.84800720214844,\"z\":243.5059814453125,\"queued\":false,\"pushFront\":false,\"formation\":\"special/formations/box\"}"
+  },
+  {
+    "name": "partida-03-pantalla-completa",
+    "state": {
+      "canvas": [
+        1709,
+        924
+      ],
+      "webgl": [
+        1709,
+        924
+      ],
+      "rect": {
+        "x": 0,
+        "y": 36.2890625,
+        "width": 1708.75,
+        "height": 923.7109375,
+        "top": 36.2890625,
+        "right": 1708.75,
+        "bottom": 960,
+        "left": 0
+      },
+      "view": {
+        "x": 0,
+        "y": 36.2890625,
+        "width": 1708.75,
+        "height": 923.7109375,
+        "top": 36.2890625,
+        "right": 1708.75,
+        "bottom": 960,
+        "left": 0
+      },
+      "window": [
+        1708,
+        960
+      ],
+      "screen": [
+        1707,
+        960
+      ],
+      "scroll": [
+        0,
+        0
+      ],
+      "dpr": 0.800000011920929,
+      "fullscreen": "game",
+      "button": "Salir de pantalla completa"
+    },
+    "entity": 157,
+    "selection": "SPIKE: session selection is now [157]; the gesture chose entity 157 (this file only framed the camera on entity 0)",
+    "sdl": [
+      1110,
+      535
+    ],
+    "terrain": {
+      "x": 101.15248107910156,
+      "y": 23,
+      "z": 243.52340698242188
+    },
+    "accepted": "SPIKE: session command accepted current turn 151 execution turn 152 entity 157 from 95.799 270.142 action {\"action\":\"move\",\"position\":{\"x\":101.15248107910156,\"y\":23,\"z\":243.52340698242188},\"selection\":[157],\"queued\":false,\"pushFront\":false}",
+    "replayLine": "cmd 1 {\"type\":\"walk\",\"entities\":[157],\"x\":101.15248107910156,\"z\":243.52340698242188,\"queued\":false,\"pushFront\":false,\"formation\":\"special/formations/box\"}"
+  },
+  {
+    "name": "partida-04-salida-boton",
+    "state": {
+      "canvas": [
+        1396,
+        594
+      ],
+      "webgl": [
+        1396,
+        594
+      ],
+      "rect": {
+        "x": 0,
+        "y": 36.2890625,
+        "width": 1396.25,
+        "height": 593.7109375,
+        "top": 36.2890625,
+        "right": 1396.25,
+        "bottom": 630,
+        "left": 0
+      },
+      "view": {
+        "x": 0,
+        "y": 36.2890625,
+        "width": 1396.25,
+        "height": 593.7109375,
+        "top": 36.2890625,
+        "right": 1396.25,
+        "bottom": 630,
+        "left": 0
+      },
+      "window": [
+        1396,
+        630
+      ],
+      "screen": [
+        1707,
+        960
+      ],
+      "scroll": [
+        0,
+        0
+      ],
+      "dpr": 0.800000011920929,
+      "fullscreen": null,
+      "button": "Pantalla completa"
+    },
+    "entity": 152,
+    "selection": "SPIKE: session selection is now [152]; the gesture chose entity 152 (this file only framed the camera on entity 0)",
+    "sdl": [
+      916,
+      344
+    ],
+    "terrain": {
+      "x": 109.379150390625,
+      "y": 23,
+      "z": 243.50595092773438
+    },
+    "accepted": "SPIKE: session command accepted current turn 205 execution turn 206 entity 152 from 56.201 241.858 action {\"action\":\"move\",\"position\":{\"x\":109.379150390625,\"y\":23,\"z\":243.50595092773438},\"selection\":[152],\"queued\":false,\"pushFront\":false}",
+    "replayLine": "cmd 1 {\"type\":\"walk\",\"entities\":[152],\"x\":109.379150390625,\"z\":243.50595092773438,\"queued\":false,\"pushFront\":false,\"formation\":\"special/formations/box\"}"
+  },
+  {
+    "name": "partida-05-salida-escape",
+    "state": {
+      "canvas": [
+        1396,
+        594
+      ],
+      "webgl": [
+        1396,
+        594
+      ],
+      "rect": {
+        "x": 0,
+        "y": 36.2890625,
+        "width": 1396.25,
+        "height": 593.7109375,
+        "top": 36.2890625,
+        "right": 1396.25,
+        "bottom": 630,
+        "left": 0
+      },
+      "view": {
+        "x": 0,
+        "y": 36.2890625,
+        "width": 1396.25,
+        "height": 593.7109375,
+        "top": 36.2890625,
+        "right": 1396.25,
+        "bottom": 630,
+        "left": 0
+      },
+      "window": [
+        1396,
+        630
+      ],
+      "screen": [
+        1707,
+        960
+      ],
+      "scroll": [
+        0,
+        0
+      ],
+      "dpr": 0.800000011920929,
+      "fullscreen": null,
+      "button": "Pantalla completa"
+    },
+    "entity": 155,
+    "selection": "SPIKE: session selection is now [155]; the gesture chose entity 155 (this file only framed the camera on entity 0)",
+    "sdl": [
+      921,
+      344
+    ],
+    "terrain": {
+      "x": 110.14472961425781,
+      "y": 23,
+      "z": 243.5059814453125
+    },
+    "accepted": "SPIKE: session command accepted current turn 263 execution turn 264 entity 155 from 95.799 241.858 action {\"action\":\"move\",\"position\":{\"x\":110.14472961425781,\"y\":23,\"z\":243.5059814453125},\"selection\":[155],\"queued\":false,\"pushFront\":false}",
+    "replayLine": "cmd 1 {\"type\":\"walk\",\"entities\":[155],\"x\":110.14472961425781,\"z\":243.5059814453125,\"queued\":false,\"pushFront\":false,\"formation\":\"special/formations/box\"}"
+  }
+]

@@ -1,0 +1,5 @@
+Índice idéntico, SHA-256 de 6962 assets verificados
+build-premake-wasm/alpha-mainland-carga/index.html: OK
+build-premake-wasm/alpha-mainland-carga/asset-index.json: OK
+build-premake-wasm/alpha-mainland-carga/pyrogenesis-corregido.js: OK
+build-premake-wasm/alpha-mainland-carga/pyrogenesis-corregido.wasm: OK

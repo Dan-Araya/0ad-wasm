@@ -1,0 +1,45 @@
+# ICU 68.2 common-data items required by the visual WASM target.
+#
+# Locales packaged by the spike: en_US (built-in source strings) and es
+# (the test translation catalog). Keep each locale's parent chain when adding
+# another language. The host-side icupkg dependency check rejects incomplete
+# resource bundles, and the browser probe exercises every L10n family below.
+
+# Locale enumeration, date/number patterns and their shared dependencies.
+root.res
+res_index.res
+pool.res
+en.res
+en_US.res
+es.res
+supplementalData.res
+numberingSystems.res
+zoneinfo64.res
+likelySubtags.res
+
+# DecimalFormatSymbols opens the currency tree even for UNUM_DECIMAL.
+curr/root.res
+curr/res_index.res
+curr/pool.res
+curr/en.res
+curr/es.res
+curr/supplementalData.res
+
+# Self-localized language and region names for the language selector.
+lang/root.res
+lang/res_index.res
+lang/pool.res
+lang/en.res
+lang/es.res
+region/root.res
+region/res_index.res
+region/pool.res
+region/en.res
+region/es.res
+
+# Full/long LocalizeDateTime styles eagerly resolve time-zone names.
+zone/root.res
+zone/res_index.res
+zone/pool.res
+zone/en.res
+zone/es.res

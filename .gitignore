@@ -1,0 +1,129 @@
+# ── El árbol upstream de 0 A.D. es su PROPIO repo git (ver CLAUDE.md) ──────
+/0ad/
+
+# Ajustes locales de Claude Code
+/.claude/
+
+# ── Artefactos grandes o regenerables (cómo reconstruirlos: spikes/*/GUIA_*.md) ──
+
+# Spike 02 — SpiderMonkey: árbol fuente (1.6 GB), tarball (150 MB) y
+# binarios del build (sm_full.a 369 MB, test_sm.wasm 163 MB). Se regeneran
+# con spikes/04-port/GUIA_SPIDERMONKEY_WASM.md.
+/spikes/02-sm-compilacion/mozjs-128.13.0/
+/spikes/02-sm-compilacion/mozjs-128.13.0.tar.xz
+/spikes/02-sm-compilacion/sm_full.a
+/spikes/02-sm-compilacion/test_sm.wasm
+/spikes/02-sm-compilacion/test_sm.js
+
+# Spike 03 — sysroot extraído de RPMs (203 MB), build antiguo y datos de
+# assets (rsync desde 0ad/binaries/data, guía del spike 05 §6).
+# Se conservan: commands*.txt (el replay grabado, único) y system/ (dummy).
+/spikes/03-integracion/sysroot/
+/spikes/03-integracion/build/
+/spikes/03-integracion/assets/data/
+/spikes/03-integracion/assets/cache/
+
+# Audios de sesiones (88 MB)
+/spikes/audios/
+
+# sysroot del build nativo (rebuild-native-env.sh lo regenera)
+/native-sysroot/
+
+# wasm-libs — objetos y salidas de build (build_engine.sh los regenera),
+# árbol extraído de libxml2 (el tarball pinneado SÍ se versiona en downloads/)
+# y la instalación derivada (guía del spike 05 §3).
+/wasm-libs/obj/
+/wasm-libs/obj-full/
+/wasm-libs/errors/
+/wasm-libs/libxml2-2.12.10/
+/wasm-libs/install/
+/wasm-libs/compile_jobs.txt
+/wasm-libs/compile_cmds.txt
+/wasm-libs/build/*
+!/wasm-libs/build/runner_ooslog.js
+# spike 07 (renderer): objetos GLES y salida (build_visual.sh los regenera)
+/wasm-libs/obj-visual/
+/wasm-libs/compile_cmds_visual.txt
+/wasm-libs/build-visual/
+# spike terreno real: parte binaria del overlay visual — alphamaps (pull LFS
+# selectivo) y .cached.dds (gen_terrain_cache.sh los regenera con el binario
+# nativo). Los XML de terrenos del overlay SÍ se versionan.
+/wasm-libs/visual-assets/data/mods/public/art/textures/
+# spikes CGameView/actor y unidad animada: copias XML y caches PMD/PSA
+# regenerables; gen_actor_assets.sh y gen_unit_151_assets.sh producen los
+# dos cierres medidos.
+/wasm-libs/visual-assets/data/mods/mod/art/actors/
+/wasm-libs/visual-assets/data/mods/public/art/actors/
+/wasm-libs/visual-assets/data/mods/public/art/animation/
+/wasm-libs/visual-assets/data/mods/public/art/materials/
+/wasm-libs/visual-assets/data/mods/public/art/meshes/
+/wasm-libs/visual-assets/data/mods/public/art/variants/
+/wasm-libs/visual-assets/data/mods/public/shaders/
+# Cierre de Mainland Tiny regenerado por mainland_art.py.
+/wasm-libs/visual-assets/data/mods/mod/art/materials/
+/wasm-libs/visual-assets/data/mods/mod/shaders/
+/wasm-libs/visual-assets/data/mods/public/art/particles/
+/wasm-libs/visual-assets/data/mods/public/simulation/templates/rubble/rubble_gaul_cc.xml
+/wasm-libs/visual-assets/data/mods/public/simulation/templates/rubble/rubble_iber_cc.xml
+/wasm-libs/visual-assets/data/mods/public/simulation/templates/rubble/rubble_stone_2x2.xml
+/wasm-libs/visual-assets/data/mods/public/simulation/templates/special/actor.xml
+/wasm-libs/visual-assets/data/mods/public/simulation/templates/special/filter/decay.xml
+/wasm-libs/visual-assets/data/mods/public/simulation/templates/special/filter/mirage.xml
+/wasm-libs/visual-assets/data/mods/public/simulation/templates/special/formations/
+/wasm-libs/visual-assets/data/mods/public/simulation/templates/special/rallypoint.xml
+/wasm-libs/visual-assets/data/mods/public/simulation/templates/special/rallypoints/iber.xml
+/wasm-libs/visual-assets/data/mods/public/simulation/templates/special/target_marker.xml
+/wasm-libs/visual-assets/data/mods/public/simulation/templates/template_formation.xml
+/wasm-libs/visual-assets/data/mods/public/simulation/templates/template_rubble.xml
+# spike GUI: .cached.dds DXT5 de las texturas UI del mod base — se
+# regeneran con el pull LFS selectivo de los 16 PNG (lista en
+# spikes/SPIKE_GUI.md §7) + wasm-libs/gen_ui_cache.sh (ImageMagick).
+/wasm-libs/visual-assets/data/mods/mod/art/textures/
+# spike texto real: .ttf del overlay visual — se regeneran con
+# git lfs pull --include="binaries/data/mods/mod/fonts/*.ttf" en 0ad/ + cp
+# (ver 0ad/BUILD_WASM.md "Cómo construir" y spikes/SPIKE_REAL_TEXT.md).
+/wasm-libs/visual-assets/data/mods/mod/fonts/
+# spike ICU: symlink a los headers del port de ICU del emsdk local (ruta
+# absoluta, no portable). Se recrea con:
+#   mkdir -p wasm-libs/icu-include && ln -sfn \
+#     ~/emsdk/upstream/emscripten/cache/sysroot/include/unicode \
+#     wasm-libs/icu-include/unicode
+# (ver spikes/14-icu-l10n/GUIA_REPRODUCIBILIDAD.md §B). El .po sintético del
+# overlay SÍ se versiona.
+/wasm-libs/icu-include/
+# spikes menú principal/idioma-opciones: copias literales del árbol GUI del
+# mod public y de la configuración por defecto — las regeneran
+# wasm-libs/gen_pregame_assets.sh y gen_settings_assets.sh desde
+# 0ad/binaries/data/. Las .cached.dds caen bajo las reglas de art/textures/;
+# gen_pregame_cache.sh y gen_ui_cache.sh las reconstruyen tras los pulls LFS
+# selectivos (guías de los spikes 16 y 19).
+/wasm-libs/visual-assets/data/mods/public/gui/
+/wasm-libs/visual-assets/data/config/
+# spike 25: el cierre del camino menú→partida. gamesettings/ es el árbol de
+# scripts que <script directory="gamesettings/"> carga desde la raíz del mod, y
+# maps/random/*.json son los metadatos que el desplegable de mapas lee para
+# listar el catálogo aleatorio. Los copia wasm-libs/gen_gamesetup_assets.sh
+# desde 0ad/binaries/data/, igual que los anteriores; ese mismo script deriva
+# data/config/matchsettings.json de la cabecera del golden Mainland.
+/wasm-libs/visual-assets/data/mods/public/gamesettings/
+/wasm-libs/visual-assets/data/mods/public/maps/
+# spike ICU data: native host-tool build plus the filtered 68.2 common-data
+# archive (gen_icu_data.sh; versioned manifest: icu-data-files.txt).
+/wasm-libs/icu-host-build/
+/wasm-libs/visual-assets/icu/icudt68l.dat
+/wasm-libs/native-shim/*.so
+/wasm-libs/test_libxml2.js
+/wasm-libs/test_libxml2.wasm
+
+# Workspaces WASM generados por premake (spike buildsystem): se regeneran
+# con premake --emscripten (ver spikes/SPIKE_BUILDSYSTEM.md §2.2) y se
+# compilan con emmake. Solo makefiles, objetos y artefactos .js/.wasm/.data.
+/build-premake-wasm/
+
+# Caches locales de herramientas Python.
+__pycache__/
+
+# Credenciales locales de pruebas HTTP y revisión privada de publicación.
+.netrc
+*.netrc
+/.publicacion-privada/

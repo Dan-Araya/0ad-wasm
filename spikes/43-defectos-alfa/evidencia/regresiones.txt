@@ -1,0 +1,12 @@
+wasm-libs/hash-comparison/GOLDEN2_native.txt: OK
+wasm-libs/hash-comparison/GOLDEN_native.txt: OK
+verify_commands.txt
+REGRESSION OK (200/200)
+verify2_commands.txt
+REGRESSION OK (501/501)
+spike23_commands.txt
+REGRESSION OK (60/60)
+spike24b_commands.txt
+REGRESSION OK (60/60)
+wasm-libs/hash-comparison/GOLDEN2_native.txt: OK
+wasm-libs/hash-comparison/GOLDEN_native.txt: OK

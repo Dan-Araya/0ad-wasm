@@ -1,0 +1,299 @@
+From 594d8de23fdca9ff33b2803350b2b5a44ab709d1 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 5 Sep 2026 17:10:01 -0400
+Subject: [PATCH 81/92] Record the paths the VFS failed to find, under
+ Emscripten
+
+The browser build serves a measured subset of the game data over HTTP, and
+every subset so far was computed by walking declarations: XML includes, actor
+references, script imports. A declared closure only sees what it declares, so
+it misses both the directories a script reads by name and the pages opened
+through a string argument to Engine.OpenChildPage. Twice now the only symptom
+of such a hole was a single CCacheLoader line lost among hundreds of others.
+
+The VFS, though, knows exactly which paths it failed to find. This records
+them: each miss is filed once, tagged with the scene that was on screen when it
+happened, so that whoever drives the game can walk it and collect what is
+really absent instead of guessing.
+
+Three call sites, and they are not worth the same. A failed LoadFile is always
+a real hole -- the engine was about to read the file. A failed
+GetDirectoryEntries is the blind spot a declared closure cannot have. A failed
+GetFileInfo is usually nothing at all: every texture asks whether it has a
+loose cache entry and the answer is normally no. Kinds keep them apart instead
+of a filter throwing away the interesting ones.
+
+Recorded, not printed: a browser mirrors its log line by line to the devtools
+console, and publishing several hundred paths at the moment they are missed
+costs far more than the misses do. Off by default, so the headless replay keeps
+its output byte for byte and a probe nobody enabled costs one branch per
+lookup.
+---
+ source/lib/file/vfs/vfs.cpp | 127 ++++++++++++++++++++++++++++++++++++
+ source/lib/file/vfs/vfs.h   |  73 +++++++++++++++++++++
+ 2 files changed, 200 insertions(+)
+
+diff --git a/source/lib/file/vfs/vfs.cpp b/source/lib/file/vfs/vfs.cpp
+index 2c2a0b6db9..2e194d5a5c 100644
+--- a/source/lib/file/vfs/vfs.cpp
++++ b/source/lib/file/vfs/vfs.cpp
+@@ -42,7 +42,9 @@
+ #include <ctime>
+ #include <map>
+ #include <mutex>
++#include <set>
+ #include <utility>
++#include <vector>
+ 
+ static const StatusDefinition vfsStatusDefinitions[] = {
+ 	{ ERR::VFS_DIR_NOT_FOUND, L"VFS directory not found" },
+@@ -53,6 +55,109 @@ STATUS_ADD_DEFINITIONS(vfsStatusDefinitions);
+ 
+ static std::mutex vfs_mutex;
+ 
++#if OS_EMSCRIPTEN
++
++namespace
++{
++struct MissingCount
++{
++	// Distinct paths, which is what an inventory of absent assets means, and
++	// total lookups, which says how often the engine kept asking.
++	int unique = 0;
++	int hits = 0;
++};
++
++bool g_MissingReportEnabled = false;
++std::string g_MissingReportScene = "boot";
++std::map<std::string, std::map<std::string, MissingCount>> g_MissingReportCounts;
++std::set<std::string> g_MissingReportSeen;
++std::vector<std::string> g_MissingReportOrder;
++}	// anonymous namespace
++
++void vfs_EnableMissingReport(bool enabled)
++{
++	g_MissingReportEnabled = enabled;
++}
++
++void vfs_SetMissingReportScene(const char* scene)
++{
++	if (!scene)
++		return;
++
++	// "gui/page_session.xml" and "page_session.xml" and "session" all name the
++	// same scene. Normalizing here rather than at each call site is what lets
++	// the page loader tag the scene at the exact moment it starts loading a
++	// page -- which is when a page's own art is fetched -- while the per-frame
++	// poll of the active page keeps naming the same thing.
++	std::string name = scene;
++	const size_t slash = name.rfind('/');
++	if (slash != std::string::npos)
++		name = name.substr(slash + 1);
++	if (name.compare(0, 5, "page_") == 0)
++		name = name.substr(5);
++	const size_t dot = name.rfind('.');
++	if (dot != std::string::npos)
++		name = name.substr(0, dot);
++
++	g_MissingReportScene = name.empty() ? "boot" : name;
++}
++
++void vfs_ReportMissing(const char* kind, const VfsPath& path)
++{
++	if (!g_MissingReportEnabled)
++		return;
++
++	std::string key = g_MissingReportScene;
++	key += '|';
++	key += kind;
++	key += '|';
++	key += path.string8();
++
++	MissingCount& count = g_MissingReportCounts[g_MissingReportScene][kind];
++	++count.hits;
++	// Recorded once per (scene, kind, path): an absent texture is asked for
++	// again on every frame that tries to draw it, and the inventory wants the
++	// set, not the frame count.
++	if (!g_MissingReportSeen.insert(key).second)
++		return;
++	++count.unique;
++	g_MissingReportOrder.push_back(key);
++}
++
++std::vector<std::string> vfs_MissingReportEntries()
++{
++	return g_MissingReportOrder;
++}
++
++std::string vfs_MissingReportSummary()
++{
++	std::string json = "{";
++	for (const auto& scene : g_MissingReportCounts)
++	{
++		if (json.size() > 1)
++			json += ',';
++		json += '"';
++		json += scene.first;
++		json += "\":{";
++		bool first = true;
++		for (const auto& kind : scene.second)
++		{
++			if (!first)
++				json += ',';
++			first = false;
++			json += '"';
++			json += kind.first;
++			json += "\":{\"unique\":" + std::to_string(kind.second.unique) +
++				",\"hits\":" + std::to_string(kind.second.hits) + '}';
++		}
++		json += '}';
++	}
++	json += '}';
++	return json;
++}
++
++#endif	// OS_EMSCRIPTEN
++
+ class VFS : public IVFS
+ {
+ public:
+@@ -88,6 +193,10 @@ public:
+ 		VfsFile* file;
+ 
+ 		Status ret = vfs_Lookup(pathname, &m_rootDirectory, directory, &file);
++#if OS_EMSCRIPTEN
++		if(ret < 0)
++			vfs_ReportMissing("stat", pathname);
++#endif
+ 		if(!pfileInfo)	// just indicate if the file exists without raising warnings.
+ 			return ret;
+ 		WARN_RETURN_STATUS_IF_ERR(ret);
+@@ -108,7 +217,16 @@ public:
+ 	{
+ 		std::lock_guard<std::mutex> lock(vfs_mutex);
+ 		VfsDirectory* directory;
++#if OS_EMSCRIPTEN
++		{
++			const Status ret = vfs_Lookup(path, &m_rootDirectory, directory, 0);
++			if(ret < 0)
++				vfs_ReportMissing("dir", path);
++			RETURN_STATUS_IF_ERR(ret);
++		}
++#else
+ 		RETURN_STATUS_IF_ERR(vfs_Lookup(path, &m_rootDirectory, directory, 0));
++#endif
+ 
+ 		if(fileInfos)
+ 		{
+@@ -164,7 +282,16 @@ public:
+ 		// per 2010-05-01 meeting, this shouldn't raise 'scary error
+ 		// dialogs', which might fail to display the culprit pathname
+ 		// instead, callers should log the error, including pathname.
++#if OS_EMSCRIPTEN
++		{
++			const Status ret = vfs_Lookup(pathname, &m_rootDirectory, directory, &file);
++			if(ret < 0)
++				vfs_ReportMissing("load", pathname);
++			RETURN_STATUS_IF_ERR(ret);
++		}
++#else
+ 		RETURN_STATUS_IF_ERR(vfs_Lookup(pathname, &m_rootDirectory, directory, &file));
++#endif
+ 
+ 		fileContents = DummySharedPtr((u8*)0);
+ 		size = file->Size();
+diff --git a/source/lib/file/vfs/vfs.h b/source/lib/file/vfs/vfs.h
+index d9923a5556..15fef54805 100644
+--- a/source/lib/file/vfs/vfs.h
++++ b/source/lib/file/vfs/vfs.h
+@@ -32,12 +32,14 @@
+ #include "lib/file/vfs/vfs_path.h"
+ #include "lib/os_path.h"
+ #include "lib/status.h"
++#include "lib/sysdep/os.h"
+ #include "lib/types.h"
+ 
+ #include <cstddef>
+ #include <limits>
+ #include <memory>
+ #include <string>
++#include <vector>
+ 
+ constexpr size_t VFS_MIN_PRIORITY = 0;
+ constexpr size_t VFS_MAX_PRIORITY = std::numeric_limits<size_t>::max();
+@@ -235,4 +237,75 @@ typedef std::shared_ptr<IVFS> PIVFS;
+  **/
+ PIVFS CreateVfs();
+ 
++#if OS_EMSCRIPTEN
++
++/**
++ * Observed asset closure.
++ *
++ * The browser build serves a measured subset of the game data over HTTP, and
++ * the subsets so far were computed by walking declarations: XML includes,
++ * actor references, script imports. A declared closure only sees what it
++ * declares, so it misses both the directories a script reads by name and the
++ * pages opened through a string argument to Engine.OpenChildPage. Twice the
++ * only symptom of such a hole was a single CCacheLoader line lost among
++ * hundreds of others.
++ *
++ * The VFS, however, knows exactly which paths it failed to find. These
++ * functions turn that into an inventory: every miss is recorded once, tagged
++ * with the scene that was on screen when it happened, so the harness can walk
++ * the game and collect what is really absent instead of guessing.
++ *
++ * Recorded, not printed. Whoever owns the VFS decides when to publish the
++ * inventory; a browser build mirrors its log line by line to the devtools
++ * console, and printing several hundred paths at the moment they are missed
++ * costs more than the misses do.
++ *
++ * Off by default: the headless replay must keep its output byte for byte, and
++ * a probe nobody enabled costs one predictable branch per lookup.
++ */
++void vfs_EnableMissingReport(bool enabled);
++
++/**
++ * Name the scene subsequent misses belong to (the active GUI page, as far as
++ * the visual entry point is concerned). Reported paths are deduplicated per
++ * scene, because the same absent texture is asked for again in every scene
++ * that draws it.
++ *
++ * Takes the page name as the GUI knows it and stores its slug, so that callers
++ * that happen to have a path ("gui/page_session.xml") and callers that have a
++ * label agree on what the scene is called. An empty name means no page is up,
++ * which is the startup and is reported as "boot".
++ */
++void vfs_SetMissingReportScene(const char* scene);
++
++/**
++ * Report a path the engine wanted and did not get. @p kind distinguishes what
++ * the caller was doing, since only some misses mean an asset is missing:
++ *   "load"  a file the engine was about to read (always a real hole),
++ *   "dir"   a directory someone enumerated,
++ *   "stat"  an existence check, which is legitimately negative most of the
++ *           time (every texture asks whether it has a loose cache entry),
++ *   "cache" CCacheLoader found neither archive cache nor source file, which
++ *           is the exact point where the error texture replaces the real one.
++ */
++void vfs_ReportMissing(const char* kind, const VfsPath& path);
++
++/**
++ * @return counts per scene and kind, as JSON, for the run so far.
++ */
++std::string vfs_MissingReportSummary();
++
++/**
++ * @return every reported miss, as "scene|kind|path", in report order.
++ *
++ * Asset groups arrive over HTTP while the game is already running, so a path
++ * that was absent when it was first asked for may well be there by the end of
++ * the run. Whoever owns the VFS can re-check these and keep only the ones that
++ * are still missing, which is what makes the inventory an answer instead of a
++ * lead.
++ */
++std::vector<std::string> vfs_MissingReportEntries();
++
++#endif	// OS_EMSCRIPTEN
++
+ #endif	// #ifndef INCLUDED_VFS

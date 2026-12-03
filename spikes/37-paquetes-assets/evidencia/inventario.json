@@ -1,0 +1,121 @@
+{
+  "(sin extensi\u00f3n)": {
+    "populationFiles": 1,
+    "populationBytes": 40,
+    "sampleFiles": 1,
+    "sampleBytes": 40,
+    "sampleGzipBytes": 60
+  },
+  ".cfg": {
+    "populationFiles": 1,
+    "populationBytes": 33054,
+    "sampleFiles": 1,
+    "sampleBytes": 33054,
+    "sampleGzipBytes": 11117
+  },
+  ".dat": {
+    "populationFiles": 1,
+    "populationBytes": 1338016,
+    "sampleFiles": 1,
+    "sampleBytes": 1338016,
+    "sampleGzipBytes": 455686
+  },
+  ".dds": {
+    "populationFiles": 1418,
+    "populationBytes": 389844384,
+    "sampleFiles": 178,
+    "sampleBytes": 53149320,
+    "sampleGzipBytes": 22101212
+  },
+  ".fs": {
+    "populationFiles": 16,
+    "populationBytes": 13040,
+    "sampleFiles": 2,
+    "sampleBytes": 855,
+    "sampleGzipBytes": 533
+  },
+  ".h": {
+    "populationFiles": 27,
+    "populationBytes": 19974,
+    "sampleFiles": 4,
+    "sampleBytes": 4829,
+    "sampleGzipBytes": 1501
+  },
+  ".js": {
+    "populationFiles": 587,
+    "populationBytes": 3032972,
+    "sampleFiles": 74,
+    "sampleBytes": 536868,
+    "sampleGzipBytes": 133107
+  },
+  ".json": {
+    "populationFiles": 516,
+    "populationBytes": 420023,
+    "sampleFiles": 65,
+    "sampleBytes": 62849,
+    "sampleGzipBytes": 28624
+  },
+  ".pmd": {
+    "populationFiles": 603,
+    "populationBytes": 35266544,
+    "sampleFiles": 76,
+    "sampleBytes": 5214212,
+    "sampleGzipBytes": 1618191
+  },
+  ".png": {
+    "populationFiles": 15,
+    "populationBytes": 34278,
+    "sampleFiles": 2,
+    "sampleBytes": 4835,
+    "sampleGzipBytes": 4881
+  },
+  ".po": {
+    "populationFiles": 1,
+    "populationBytes": 1420,
+    "sampleFiles": 1,
+    "sampleBytes": 1420,
+    "sampleGzipBytes": 760
+  },
+  ".psa": {
+    "populationFiles": 446,
+    "populationBytes": 30673608,
+    "sampleFiles": 56,
+    "sampleBytes": 3966312,
+    "sampleGzipBytes": 2897746
+  },
+  ".rng": {
+    "populationFiles": 10,
+    "populationBytes": 58383,
+    "sampleFiles": 2,
+    "sampleBytes": 26953,
+    "sampleGzipBytes": 3398
+  },
+  ".ttf": {
+    "populationFiles": 3,
+    "populationBytes": 1679796,
+    "sampleFiles": 1,
+    "sampleBytes": 699528,
+    "sampleGzipBytes": 328320
+  },
+  ".txt": {
+    "populationFiles": 99,
+    "populationBytes": 136779,
+    "sampleFiles": 13,
+    "sampleBytes": 50407,
+    "sampleGzipBytes": 19668
+  },
+  ".vs": {
+    "populationFiles": 13,
+    "populationBytes": 10201,
+    "sampleFiles": 2,
+    "sampleBytes": 3360,
+    "sampleGzipBytes": 1385
+  },
+  ".xml": {
+    "populationFiles": 3205,
+    "populationBytes": 2959927,
+    "sampleFiles": 401,
+    "sampleBytes": 475167,
+    "sampleGzipBytes": 133708
+  }
+}

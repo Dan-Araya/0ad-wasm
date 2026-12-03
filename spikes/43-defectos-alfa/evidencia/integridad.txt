@@ -1,0 +1,13 @@
+Referencia 6129c5db1aac1d37c97e10bffed6869674bb3a1567b2a48e7653972a6808318b 6962 rutas
+Candidato 19efe24b95ab7ab5b1861a6dc4e5656cca8e1c897bcce9e8848fa750fa5b464a 7101 rutas
+139 rutas añadidas, 2 actualizadas
+Metadatos de las demás rutas y HTML de entrada idénticos
+Tamaño y SHA-256 de todas las rutas nuevas o actualizadas OK
+build-premake-wasm/alpha-mainland-pantalla-completa/index.html: OK
+build-premake-wasm/alpha-mainland-pantalla-completa/asset-index.json: OK
+build-premake-wasm/alpha-mainland-pantalla-completa/pyrogenesis-corregido.js: OK
+build-premake-wasm/alpha-mainland-pantalla-completa/pyrogenesis-corregido.wasm: OK
+build-premake-wasm/alpha-mainland-defectos/index.html: OK
+build-premake-wasm/alpha-mainland-defectos/asset-index.json: OK
+build-premake-wasm/alpha-mainland-defectos/pyrogenesis-corregido.js: OK
+build-premake-wasm/alpha-mainland-defectos/pyrogenesis-corregido.wasm: OK

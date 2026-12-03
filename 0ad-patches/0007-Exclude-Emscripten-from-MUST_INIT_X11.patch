@@ -1,0 +1,28 @@
+From 4d0e78e7d26ca84cc8eac91a2d543233e139b90b Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 11 Jul 2026 22:29:13 -0400
+Subject: [PATCH 07/92] Exclude Emscripten from MUST_INIT_X11
+
+There is no X server in a WebAssembly environment; GameSetup only
+compiled because the WASM build supplied x86 X11 headers from a
+sysroot, and the XInitThreads call then had to be satisfied by a no-op
+link stub. Treat Emscripten like the other non-X11 platforms in the
+exclusion list: no Xlib include, no XInitThreads call, and the WASM
+build drops both the header dependency and the stub.
+---
+ source/ps/GameSetup/GameSetup.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/source/ps/GameSetup/GameSetup.cpp b/source/ps/GameSetup/GameSetup.cpp
+index 1aeff9e619..d2972707d6 100644
+--- a/source/ps/GameSetup/GameSetup.cpp
++++ b/source/ps/GameSetup/GameSetup.cpp
+@@ -123,7 +123,7 @@
+ #include <utility>
+ 
+ 
+-#if !(OS_WIN || OS_MACOSX || OS_ANDROID) // assume all other platforms use X11 for wxWidgets
++#if !(OS_WIN || OS_MACOSX || OS_ANDROID || OS_EMSCRIPTEN) // assume all other platforms use X11 for wxWidgets
+ #define MUST_INIT_X11 1
+ #include <X11/Xlib.h>
+ #else

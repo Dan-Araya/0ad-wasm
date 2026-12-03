@@ -1,0 +1,126 @@
+From 42109891f812c927e7535dca91195b3a26b9eed2 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Tue, 21 Jul 2026 01:02:08 -0400
+Subject: [PATCH 35/92] Register identity Translate functions and raw build
+ info under Emscripten
+
+There is no icu build for wasm32, so no L10n member may become live
+code: wasm-ld with -sERROR_ON_UNDEFINED_SYMBOLS=0 imports undefined
+FUNCTIONS as aborting stubs, but undefined DATA symbols (the icu
+vtables referenced by the weak inline icu base ctors emitted into
+L10n.o) are hard link errors as soon as a referencing section survives
+section GC. Instantiating the GUI makes GuiScriptingInit live, which
+made two such paths live:
+
+- JSI_L10n::RegisterScriptFunctions names L10n members that construct
+  icu::UnicodeString. Under OS_EMSCRIPTEN the Translate* family is now
+  registered as plain identity functions (GUI scripts keep running,
+  untranslated) and the locale-management API stays unregistered until
+  a wasm icu exists (calls become catchable JS TypeErrors, not aborts).
+- JSI_Debug::GetBuildDate/GetBuildTimestamp localize through
+  g_L10n.ParseDateTime/LocalizeDateTime; they now return the raw
+  __DATE__ string and std::time() under OS_EMSCRIPTEN.
+---
+ source/i18n/scripting/JSInterface_L10n.cpp | 50 ++++++++++++++++++++++
+ source/ps/scripting/JSInterface_Debug.cpp  | 15 +++++++
+ 2 files changed, 65 insertions(+)
+
+diff --git a/source/i18n/scripting/JSInterface_L10n.cpp b/source/i18n/scripting/JSInterface_L10n.cpp
+index bf9c000196..429cf22022 100644
+--- a/source/i18n/scripting/JSInterface_L10n.cpp
++++ b/source/i18n/scripting/JSInterface_L10n.cpp
+@@ -31,6 +31,55 @@ namespace JS { class CallArgs; }
+ 
+ namespace JSI_L10n
+ {
++#if OS_EMSCRIPTEN
++// There is no icu build for wasm32 yet, so L10n's icu-touching members can
++// never become live code: wasm-ld only tolerates the undefined icu data
++// symbols (vtables) while every referencing section is garbage-collected,
++// and registering any L10n member function here would mark it live. The
++// translate family is registered as plain identity functions instead — GUI
++// scripts keep running, untranslated — and the locale-management API stays
++// unregistered until a wasm icu exists (calls become catchable JS
++// TypeErrors instead of wasm aborts).
++std::string Translate(const std::string& sourceString)
++{
++	return sourceString;
++}
++
++std::string TranslateWithContext(const std::string&, const std::string& sourceString)
++{
++	return sourceString;
++}
++
++std::string TranslatePlural(const std::string& singularSourceString, const std::string& pluralSourceString, int number)
++{
++	return number == 1 ? singularSourceString : pluralSourceString;
++}
++
++std::string TranslatePluralWithContext(const std::string&, const std::string& singularSourceString, const std::string& pluralSourceString, int number)
++{
++	return number == 1 ? singularSourceString : pluralSourceString;
++}
++
++std::string TranslateLines(const std::string& sourceString)
++{
++	return sourceString;
++}
++
++std::vector<std::string> TranslateArray(const std::vector<std::string>& sourceArray)
++{
++	return sourceArray;
++}
++
++void RegisterScriptFunctions(const ScriptRequest& rq)
++{
++	ScriptFunction::Register<&Translate>(rq, "Translate");
++	ScriptFunction::Register<&TranslateWithContext>(rq, "TranslateWithContext");
++	ScriptFunction::Register<&TranslatePlural>(rq, "TranslatePlural");
++	ScriptFunction::Register<&TranslatePluralWithContext>(rq, "TranslatePluralWithContext");
++	ScriptFunction::Register<&TranslateLines>(rq, "TranslateLines");
++	ScriptFunction::Register<&TranslateArray>(rq, "TranslateArray");
++}
++#else
+ L10n* L10nGetter(const ScriptRequest&, JS::CallArgs&)
+ {
+ 	// Call IsInitialised through the class: g_L10n is the macro
+@@ -106,4 +155,5 @@ void RegisterScriptFunctions(const ScriptRequest& rq)
+ #undef REGISTER_L10N
+ #undef REGISTER_L10N_FUNC
+ }
++#endif // OS_EMSCRIPTEN
+ }
+diff --git a/source/ps/scripting/JSInterface_Debug.cpp b/source/ps/scripting/JSInterface_Debug.cpp
+index 09df66b0cd..637a916151 100644
+--- a/source/ps/scripting/JSInterface_Debug.cpp
++++ b/source/ps/scripting/JSInterface_Debug.cpp
+@@ -65,6 +65,20 @@ void DisplayErrorDialog(const std::wstring& msg)
+ // - Displayed on main menu screen; tells non-programmers which auto-build
+ //   they are running. Could also be determined via .EXE file properties,
+ //   but that's a bit more trouble.
++#if OS_EMSCRIPTEN
++// No icu under wasm: parsing/localizing __DATE__ through L10n would mark
++// its icu-touching members live, and their undefined icu data symbols
++// (vtables) are hard wasm-ld errors. Return the raw compiler date.
++std::wstring GetBuildDate()
++{
++	return wstring_from_utf8(__DATE__);
++}
++
++double GetBuildTimestamp()
++{
++	return std::time(nullptr);
++}
++#else
+ std::wstring GetBuildDate()
+ {
+ 	UDate buildDate = g_L10n.ParseDateTime(__DATE__, "MMM d yyyy", icu::Locale::getUS());
+@@ -78,6 +92,7 @@ double GetBuildTimestamp()
+ 		return buildDate / 1000.0;
+ 	return std::time(nullptr);
+ }
++#endif
+ 
+ // Return the build version of the current executable.
+ // - in nightly builds, build version is generated from the git HEAD branch and

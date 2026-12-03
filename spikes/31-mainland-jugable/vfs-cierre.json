@@ -1,0 +1,15 @@
+{
+  "revision": "27db7235cc433b2348f45d6954c4c5840677ed9a1c63f5b179fc489fb1153a6e",
+  "files": {
+    "simulation/templates/rubble/rubble_stone_2x2.xml": 1,
+    "simulation/templates/rubble/rubble_iber_cc.xml": 1,
+    "simulation/templates/rubble/rubble_gaul_cc.xml": 1,
+    "simulation/templates/template_rubble.xml": 1,
+    "simulation/templates/special/filter/decay.xml": 1,
+    "art/meshes/props/rubble_stone_2x2.dae.cached.pmd": 1,
+    "art/textures/ui/session/icons/defeat.png.cached.dds": 1,
+    "art/textures/ui/session/icons/victory.png.cached.dds": 1,
+    "art/textures/ui/session/minimap-observer-flare.png.cached.dds": 1,
+    "art/textures/ui/session/icons/bkg/background_circle_gaia.png.cached.dds": 1
+  }
+}

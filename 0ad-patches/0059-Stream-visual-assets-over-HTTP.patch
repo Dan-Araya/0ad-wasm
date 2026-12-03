@@ -1,0 +1,320 @@
+From 1622ea2a1a27636fdf7fe1b54917786904ce6a3f Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Tue, 18 Aug 2026 19:31:49 -0400
+Subject: [PATCH 59/92] Stream visual assets over HTTP
+
+---
+ build/premake/emscripten5.lua                 |  28 +--
+ .../sysdep/os/emscripten/http_asset_loader.js | 224 ++++++++++++++++++
+ source/main_wasm_visual.cpp                   |  26 ++
+ 3 files changed, 262 insertions(+), 16 deletions(-)
+ create mode 100644 source/lib/sysdep/os/emscripten/http_asset_loader.js
+
+diff --git a/build/premake/emscripten5.lua b/build/premake/emscripten5.lua
+index 9e1015b2b0..04c2402f3e 100644
+--- a/build/premake/emscripten5.lua
++++ b/build/premake/emscripten5.lua
+@@ -84,24 +84,20 @@ function emscripten_setup_main_exe()
+ 			-- and IDBFS auto-persists subsequent writes on file close.
+ 			"-lidbfs.js",
+ 			"--pre-js " .. path.getabsolute(rootdir.."/source/lib/sysdep/os/emscripten/persistent_storage.js"),
++			-- The visual target streams indexed asset groups into MEMFS.
++			-- ccall reaches the two visual-entry-point bridges that refresh
++			-- and probe the already-mounted native VFS after a late fetch.
++			"--pre-js " .. path.getabsolute(rootdir.."/source/lib/sysdep/os/emscripten/http_asset_loader.js"),
++			"-sEXPORTED_FUNCTIONS=_main,_WasmRepopulateVfsDirectory,_WasmVfsFileExists",
++			"-sEXPORTED_RUNTIME_METHODS=ccall",
++		}
++	else
++		-- The deterministic headless target remains frozen on its preload
++		-- bundle.  Only the browser build uses the HTTP asset index.
++		linkoptions {
++			"--preload-file " .. path.getabsolute(wasm_assets) .. "@/",
+ 		}
+-		-- Terrain/text spikes: public-mod art and the fonts the visual
+-		-- build needs on top of the (frozen) headless asset bundle —
+-		-- terrain XMLs, alphamaps, pre-generated .cached.dds, real .ttf.
+-		-- Emitted BEFORE the base bundle on purpose: file_packager sorts
+-		-- by target path and keeps the FIRST occurrence of each duplicate
+-		-- target (stable sort, so command-line order breaks ties), which
+-		-- makes this a true overlay — its real .ttf win over the base
+-		-- bundle's Git-LFS pointer copies. Optional so the target still
+-		-- links before the overlay is populated.
+-		local visual_assets = wasm_libs.."/visual-assets"
+-		if os.isdir(visual_assets) then
+-			linkoptions { "--preload-file " .. path.getabsolute(visual_assets) .. "@/" }
+-		end
+ 	end
+-	linkoptions {
+-		"--preload-file " .. path.getabsolute(wasm_assets) .. "@/",
+-	}
+ end
+ 
+ -- extern_lib_defs overrides -------------------------------------------------
+diff --git a/source/lib/sysdep/os/emscripten/http_asset_loader.js b/source/lib/sysdep/os/emscripten/http_asset_loader.js
+new file mode 100644
+index 0000000000..421168ca62
+--- /dev/null
++++ b/source/lib/sysdep/os/emscripten/http_asset_loader.js
+@@ -0,0 +1,224 @@
++// Load the browser build's assets over HTTP instead of embedding them in a
++// monolithic Emscripten .data file.
++//
++// The engine's VFS is synchronous.  Startup assets therefore enter MEMFS in
++// preRun, before main(), while later scene groups use loadAssetGroup(): fetch
++// into MEMFS first, then ask the native VFS to repopulate the affected
++// directories.  Metadata stays local and every byte is cached in Cache
++// Storage for subsequent visits.
++
++const WASM_ASSET_INDEX_URL = "asset-index.json";
++const WASM_ASSET_CACHE_PREFIX = "0ad-assets-";
++const WASM_ASSET_CONCURRENCY = 12;
++
++let wasmAssetIndexPromise;
++let wasmAssetCachePromise;
++const wasmAssetLoadedGroups = new Set();
++const wasmAssetGroupPromises = new Map();
++
++function wasmAssetUrl(base, path, revision)
++{
++	const encodedPath = path.split("/").filter(Boolean).map(encodeURIComponent).join("/");
++	return `${base}/${encodedPath}?v=${encodeURIComponent(revision)}`;
++}
++
++async function wasmOpenAssetCache(index)
++{
++	if (typeof caches === "undefined")
++	{
++		if (!ENVIRONMENT_IS_NODE)
++			console.warn("WASM assets: Cache Storage is unavailable; using the network");
++		return null;
++	}
++
++	const cacheName = WASM_ASSET_CACHE_PREFIX + index.revision.slice(0, 16);
++	for (const name of await caches.keys())
++		if (name.startsWith(WASM_ASSET_CACHE_PREFIX) && name !== cacheName)
++			await caches.delete(name);
++	return caches.open(cacheName);
++}
++
++async function wasmFetchAsset(index, cache, entry, stats)
++{
++	if (ENVIRONMENT_IS_NODE)
++	{
++		const buffer = await readAsync(locateFile(`${index.base}/${entry.path.replace(/^\/+/, "")}`));
++		stats.localBytes += buffer.byteLength;
++		return buffer;
++	}
++
++	const url = wasmAssetUrl(index.base, entry.path, index.revision);
++	if (cache)
++	{
++		const hit = await cache.match(url);
++		if (hit)
++		{
++			const buffer = await hit.arrayBuffer();
++			stats.cacheBytes += buffer.byteLength;
++			return buffer;
++		}
++	}
++
++	const response = await fetch(url);
++	if (!response.ok)
++		throw new Error(`${response.status} ${entry.path}`);
++	if (cache)
++		await cache.put(url, response.clone());
++	const buffer = await response.arrayBuffer();
++	stats.networkBytes += buffer.byteLength;
++	return buffer;
++}
++
++async function wasmDownloadEntries(index, entries, label)
++{
++	const stats = {
++		label,
++		files: 0,
++		networkBytes: 0,
++		cacheBytes: 0,
++		localBytes: 0,
++		failures: [],
++		ms: 0,
++	};
++	const started = performance.now();
++	const cache = await wasmAssetCachePromise;
++	let next = 0;
++
++	async function worker()
++	{
++		while (next < entries.length)
++		{
++			const entry = entries[next++];
++			try
++			{
++				const buffer = await wasmFetchAsset(index, cache, entry, stats);
++				FS.writeFile(entry.path, new Uint8Array(buffer));
++				++stats.files;
++			}
++			catch (error)
++			{
++				stats.failures.push(`${entry.path}: ${error.message}`);
++			}
++		}
++	}
++
++	await Promise.all(Array.from(
++		{ length: Math.min(WASM_ASSET_CONCURRENCY, Math.max(entries.length, 1)) }, worker));
++	stats.ms = Math.round(performance.now() - started);
++	if (stats.failures.length)
++		throw new Error(`${label}: ${stats.failures.length} asset(s) failed: ${stats.failures.slice(0, 3).join("; ")}`);
++	return stats;
++}
++
++function wasmCreateAssetDirectories(index)
++{
++	for (const directory of index.dirs)
++		FS.mkdirTree(directory);
++}
++
++function wasmRequestedProfiles(index)
++{
++	const profiles = [];
++	const args = Module["arguments"] ||
++		(typeof arguments_ === "undefined" ? [] : arguments_);
++	if (args.some(arg => arg === "-replay" || arg.startsWith("-replay=")))
++		profiles.push("replay");
++	return profiles.filter(profile => index.profiles[profile]);
++}
++
++function wasmEntriesForStartup(index, profiles)
++{
++	const byPath = new Map(index.startup.map(entry => [entry.path, entry]));
++	for (const profile of profiles)
++		for (const groupName of index.profiles[profile])
++			for (const entry of index.groups[groupName].files)
++				byPath.set(entry.path, entry);
++	return [...byPath.values()];
++}
++
++function wasmRepopulateGroup(group)
++{
++	for (const directory of group.repopulate)
++	{
++		const status = Module["ccall"](
++			"WasmRepopulateVfsDirectory", "number", ["string"], [directory]);
++		if (status !== 0)
++			throw new Error(`VFS repopulation failed for ${directory} (${status})`);
++	}
++
++	const probes = {};
++	for (const path of group.probes)
++		probes[path] = Module["ccall"]("WasmVfsFileExists", "number", ["string"], [path]) === 1;
++	return probes;
++}
++
++Module["loadAssetGroup"] = function(name)
++{
++	if (wasmAssetLoadedGroups.has(name))
++		return Promise.resolve({ name, reused: true, ...Module["wasmAssetStats"].groups[name] });
++	if (wasmAssetGroupPromises.has(name))
++		return wasmAssetGroupPromises.get(name);
++
++	const promise = (async () => {
++		const index = await wasmAssetIndexPromise;
++		const group = index.groups[name];
++		if (!group)
++			throw new Error(`unknown asset group: ${name}`);
++		const stats = await wasmDownloadEntries(index, group.files, `group ${name}`);
++		stats.vfsProbes = wasmRepopulateGroup(group);
++		if (Object.values(stats.vfsProbes).some(visible => !visible))
++			throw new Error(`group ${name}: an asset is still invisible in the VFS`);
++		wasmAssetLoadedGroups.add(name);
++		Module["wasmAssetStats"].groups[name] = stats;
++		console.log(`WASM assets: late group ${name} ready in ${stats.ms} ms ` +
++			`(${stats.files} files, ${stats.networkBytes} network bytes, ${stats.cacheBytes} cache bytes)`);
++		return { name, reused: false, ...stats };
++	})();
++	wasmAssetGroupPromises.set(name, promise);
++	promise.finally(() => wasmAssetGroupPromises.delete(name));
++	return promise;
++};
++
++Module["preRun"] ??= [];
++Module["preRun"].push(() => {
++	addRunDependency("wasm-http-assets");
++	wasmAssetIndexPromise = ENVIRONMENT_IS_NODE ?
++		readAsync(locateFile(WASM_ASSET_INDEX_URL), false).then(JSON.parse) :
++		fetch(WASM_ASSET_INDEX_URL, { cache: "no-cache" }).then(async response => {
++			if (!response.ok)
++				throw new Error(`${response.status} ${WASM_ASSET_INDEX_URL}`);
++			return response.json();
++		});
++
++	(async () => {
++		try
++		{
++			const index = await wasmAssetIndexPromise;
++			wasmCreateAssetDirectories(index);
++			wasmAssetCachePromise = wasmOpenAssetCache(index);
++			const profiles = wasmRequestedProfiles(index);
++			const entries = wasmEntriesForStartup(index, profiles);
++			const stats = await wasmDownloadEntries(index, entries, "startup");
++			for (const profile of profiles)
++				for (const groupName of index.profiles[profile])
++					wasmAssetLoadedGroups.add(groupName);
++			Module["wasmAssetStats"] = {
++				revision: index.revision,
++				profiles,
++				startup: stats,
++				groups: {},
++			};
++			console.log(`WASM assets: startup ready in ${stats.ms} ms ` +
++				`(${stats.files} files; profiles: ${profiles.join(",") || "menu"})`);
++		}
++		catch (error)
++		{
++			Module["wasmAssetStats"] = { error: error.message };
++			abort(`WASM asset startup failed: ${error.message}`);
++		}
++		finally
++		{
++			removeRunDependency("wasm-http-assets");
++		}
++	})();
++});
+diff --git a/source/main_wasm_visual.cpp b/source/main_wasm_visual.cpp
+index fd90d221ad..c6a2aac64b 100644
+--- a/source/main_wasm_visual.cpp
++++ b/source/main_wasm_visual.cpp
+@@ -783,6 +783,32 @@ void MainLoopIteration()
+ 
+ } // anonymous namespace
+ 
++// Browser-side asset groups are fetched asynchronously into MEMFS.  The VFS
++// mirrors mounted directories and needs an explicit refresh before it can see
++// files that appeared after InitVfs/Init mounted the mods.  Keep this bridge
++// visual-only: the headless replay has its immutable preload bundle.
++extern "C" EMSCRIPTEN_KEEPALIVE int WasmRepopulateVfsDirectory(const char* path)
++{
++	if (!g_VFS || !path)
++		return 1;
++	const VfsPath directory{CStr(path).FromUTF8()};
++	if (!directory.IsDirectory())
++		return 2;
++	const Status status = g_VFS->RepopulateDirectory(directory);
++	if (status != INFO::OK)
++	{
++		debug_printf("WASM assets: failed to repopulate VFS directory '%s' (%lld)\n",
++			path, static_cast<long long>(status));
++		return 3;
++	}
++	return 0;
++}
++
++extern "C" EMSCRIPTEN_KEEPALIVE int WasmVfsFileExists(const char* path)
++{
++	return g_VFS && path && VfsFileExists(VfsPath{CStr(path).FromUTF8()}) ? 1 : 0;
++}
++
+ // Normally defined by main.cpp, which this entry point replaces. The GUI
+ // scripting surface registers QuitEngine as Engine.Exit in two realms (the
+ // GUI's, through JSInterface_Main, and the AI's, through CCmpAIManager), so

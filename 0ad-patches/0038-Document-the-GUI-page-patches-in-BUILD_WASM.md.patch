@@ -1,0 +1,48 @@
+From d810cfeb9da34e97cf6d379e770a694888c08815 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Tue, 21 Jul 2026 01:03:17 -0400
+Subject: [PATCH 38/92] Document the GUI-page patches in BUILD_WASM.md
+
+---
+ BUILD_WASM.md | 21 ++++++++++++++++++++-
+ 1 file changed, 20 insertions(+), 1 deletion(-)
+
+diff --git a/BUILD_WASM.md b/BUILD_WASM.md
+index a630b72d68..ba69fd9ceb 100644
+--- a/BUILD_WASM.md
++++ b/BUILD_WASM.md
+@@ -17,7 +17,8 @@ copias sombra de archivos del motor fuera del árbol.
+ 
+ Convención de guards: **`OS_EMSCRIPTEN`** (`lib/sysdep/os.h`) y
+ **`ARCH_WASM32`** (`lib/sysdep/arch.h`), al estilo del resto de plataformas —
+-no `#ifdef __EMSCRIPTEN__` disperso. Detalle de los 12 commits: ver
++no `#ifdef __EMSCRIPTEN__` disperso. Detalle de la serie (38 commits con
++este doc): ver
+ `../0ad-patches/README.md` (repo wrapper). Resumen:
+ 
+ - **Sin guard (fixes portables/upstreameables):** `%hs`→`%s` en
+@@ -65,6 +66,24 @@ no `#ifdef __EMSCRIPTEN__` disperso. Detalle de los 12 commits: ver
+   todo el camino 2D: consola, GUI, overlays de debug); entry point visual
+   dibuja texto real por el pipeline CFontManager/CFont → CTextRenderer →
+   CCanvas2D (`main_wasm_visual.cpp`). Ver `../spikes/SPIKE_REAL_TEXT.md`.
++- **Spike GUI real (página GUI en el navegador, 2026-07-21):** dos fixes
++  portables/upstreameables alrededor de L10n ausente — los guards
++  inoperantes de `JSInterface_L10n.cpp` (`g_L10n.IsInitialised()` expande
++  a `GetSingleton().IsInitialised()` y el `ENSURE` aborta antes del guard)
++  y `g_L10n.LocalizePath` en draw-time (`gui/GUIRenderer.cpp`), ambos vía
++  el estático `L10n::IsInitialised()`; bajo `OS_EMSCRIPTEN`, la familia
++  `Translate*` de JSI_L10n se registra como funciones identidad y el API
++  de gestión de locales queda sin registrar (sin icu wasm ningún miembro
++  de L10n puede ser código vivo: wasm-ld tolera FUNCIONES indefinidas
++  como stubs pero no DATOS indefinidos vivos — las vtables icu), y
++  `JSI_Debug` devuelve `__DATE__`/`std::time` crudos; premake visual
++  re-incluye `graphics/FontMetrics.cpp` (layout de texto GUI); el entry
++  point visual crea CGUIManager + ScriptInterface "gui" propia, abre
++  `page_msgbox.xml` del mod base (init() JS real en SpiderMonkey),
++  la tickea y la dibuja cada frame (flags de bisección `-nogui`/
++  `-noguidraw`; los `CTextRenderer` nunca se solapan — el
++  ScopedLinearAllocator del frame es exclusivo). Ver
++  `../spikes/SPIKE_GUI.md`.
+ 
+ ## Cómo construir
+ 

@@ -1,0 +1,41 @@
+{
+  "assetStats": {
+    "revision": "86cbb5232cd8940e25cc41e32eb9b89467c05faeea7abbd93f23d7cf347e6d1e",
+    "profiles": [
+      "replay"
+    ],
+    "startup": {
+      "label": "startup",
+      "files": 2796,
+      "networkBytes": 0,
+      "cacheBytes": 38488464,
+      "localBytes": 0,
+      "failures": [],
+      "ms": 1202
+    },
+    "groups": {}
+  },
+  "inputPath": "DOM/CDP -> SDL2 -> in_dispatch_event -> CommandProbeInputHandler -> ICmpCommandQueue -> CLocalTurnManager",
+  "selected": "SPIKE: command probe selected player 1 entity 151 template units/iber/support_civilian at 50.544 22.999 247.515",
+  "paused": "SPIKE: command probe paused at current turn 50; awaiting right click",
+  "gesture": {
+    "click": {
+      "x": 837,
+      "y": 479
+    },
+    "domGesture": "SPIKE: DOM command mouseup button 2 at 717 445",
+    "posted": "SPIKE: human command posted current turn 50 execution turn 51 click 717 445 from 50.544 251.207 payload {\"type\":\"walk\",\"entities\":[151],\"x\":54.6875,\"z\":234.5000,\"queued\":false,\"pushFront\":false,\"formation\":null,\"spike23\":\"human-command-v1\"}"
+  },
+  "movement": "SPIKE: human command observable at turn 52 entity 151 moved 1.656 units to 50.943 249.599",
+  "summary": "SPIKE: command probe captured 60 full hashes; command count 1; movement observed",
+  "ready": "SPIKE: command replay ready at /spike23-command-replay.txt (source /home/web_user/.local/share/0ad/replays/0.29.0/2026-08-25_0001/commands.txt)",
+  "replay": {
+    "file": "spike23-commands.txt",
+    "sha256": "e76a7742f5e3fe40409f596b1d9f7579d80ca7173133214e0f0bfbfe381278b0",
+    "turns": 60,
+    "fullHashes": 60,
+    "commands": 1,
+    "humanCommandTurn": 50,
+    "humanCommand": "cmd 1 {\"type\":\"walk\",\"entities\":[151],\"x\":54.6875,\"z\":234.5,\"queued\":false,\"pushFront\":false,\"formation\":null,\"spike23\":\"human-command-v1\"}"
+  }
+}

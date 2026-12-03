@@ -1,0 +1,55 @@
+From d55e02409314baee5cdbe20750ce45be76ecbbbd Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 8 Aug 2026 19:37:10 -0400
+Subject: [PATCH 54/92] Make the absent CGameView explicit in the WASM build
+
+The guard added when the port first got a renderer read
+
+    CRenderer::IsInitialised() && g_VideoMode.GetBackendDevice()
+
+which kept m_GameView null for the right reason but by the wrong test:
+that pointer was null only because the visual entry point created its
+backend device directly, behind CVideoMode's back. The moment startup
+went through the real InitGraphics, CVideoMode owned a valid device and
+the condition silently stopped guarding: CGameView was constructed, the
+UnitManager got an ObjectManager, and the simulation started loading
+actors and models (visible as a wave of CObjectManager::FindActorDef()
+errors during a replay).
+
+Loading art inside the simulation is exactly what this target avoids to
+stay byte-identical to the headless golden runs, so state the intent
+directly instead of inferring it from renderer plumbing. Rendering goes
+through the minimal Scene in the entry point, as before.
+---
+ source/ps/Game.cpp | 18 +++++++++++-------
+ 1 file changed, 11 insertions(+), 7 deletions(-)
+
+diff --git a/source/ps/Game.cpp b/source/ps/Game.cpp
+index da6b10d27d..82eb88b469 100644
+--- a/source/ps/Game.cpp
++++ b/source/ps/Game.cpp
+@@ -84,13 +84,17 @@ CGame::CGame(bool replayLog, const SimulationDebugOptions debugOptions):
+ 	// TODO: we need to remove that global dependency. Maybe the game view
+ 	// should be created outside only if needed.
+ #if OS_EMSCRIPTEN
+-	// The WASM visual spike creates the backend device itself, without
+-	// CVideoMode, and renders through a minimal Scene instead of CGameView.
+-	// Without a device here a CGameView cannot exist; leaving it out also
+-	// keeps the simulation identical to the headless golden runs (the
+-	// UnitManager never gets an ObjectManager, so no actor/model loading).
+-	m_GameView(CRenderer::IsInitialised() && g_VideoMode.GetBackendDevice()
+-		? new CGameView(g_VideoMode.GetBackendDevice(), this) : nullptr),
++	// No CGameView in this target: the UnitManager never gets an
++	// ObjectManager, so no actor or model is ever loaded and the simulation
++	// stays identical to the headless golden runs. Rendering goes through a
++	// minimal Scene in the entry point instead.
++	//
++	// This used to read `CRenderer::IsInitialised() &&
++	// g_VideoMode.GetBackendDevice()`, which held only because the entry
++	// point created the backend device behind CVideoMode's back. Once the
++	// startup went through the real InitGraphics that pointer became valid
++	// and actors started loading, so the condition has to be explicit.
++	m_GameView(nullptr),
+ #else
+ 	m_GameView(CRenderer::IsInitialised() ? new CGameView(g_VideoMode.GetBackendDevice(), this) : nullptr),
+ #endif

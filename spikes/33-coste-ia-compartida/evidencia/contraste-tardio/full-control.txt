@@ -1,0 +1,9 @@
+SPIKE33 VFS 3b376c2d4ae880799a9af31afaee799df16bd19534a53c1eb930e65287864665 /data/mods/public/simulation/ai/common-api/map-module.js
+Turn 5880 (200)...
+ERROR: JavaScript error: simulation/ai/petra/attackPlan.js line 2287
+deepcopy requires one argument.
+  AttackPlan.prototype.Serialize@simulation/ai/petra/attackPlan.js:2287:16
+  AttackManager.prototype.Serialize@simulation/ai/petra/attackManager.js:821:37
+  Headquarters.prototype.Serialize@simulation/ai/petra/headquarters.js:2399:39
+  PetraBot.prototype.Serialize@simulation/ai/petra/_petrabot.js:167:17
+FATAL: exception escaped Replay(): Prototype Serialize function failed

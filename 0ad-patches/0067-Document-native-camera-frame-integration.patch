@@ -1,0 +1,60 @@
+From 3d552b1973518fcff688924dffb96971f7920f5b Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Wed, 19 Aug 2026 20:48:01 -0400
+Subject: [PATCH 67/92] Document native camera frame integration
+
+---
+ BUILD_WASM.md | 26 +++++++++++++++++++++-----
+ 1 file changed, 21 insertions(+), 5 deletions(-)
+
+diff --git a/BUILD_WASM.md b/BUILD_WASM.md
+index f688218ac8..717ae13722 100644
+--- a/BUILD_WASM.md
++++ b/BUILD_WASM.md
+@@ -17,7 +17,7 @@ copias sombra de archivos del motor fuera del árbol.
+ 
+ Convención de guards: **`OS_EMSCRIPTEN`** (`lib/sysdep/os.h`) y
+ **`ARCH_WASM32`** (`lib/sysdep/arch.h`), al estilo del resto de plataformas —
+-no `#ifdef __EMSCRIPTEN__` disperso. Detalle de la serie (63 commits con
++no `#ifdef __EMSCRIPTEN__` disperso. Detalle de la serie (67 commits con
+ este doc): ver
+ `../0ad-patches/README.md` (repo wrapper). Resumen:
+ 
+@@ -221,6 +221,22 @@ este doc): ver
+   Chrome verificó el pasto 3D visible sobre el terreno y 200/200 hashes; el
+   visual Node conserva 200/200 y 501/501, y ambos goldens headless siguen
+   verdes. Ver `../spikes/SPIKE_CGAMEVIEW_ACTOR.md`.
++- **Spike cámara humana + frame nativo (2026-08-19):**
++  `game_view_handler` vuelve a formar parte de `InitInput` en Emscripten y
++  comprueba la capacidad completa antes de desreferenciarla (`g_Game`, juego
++  iniciado, `GetView()` y cinema). `gui_handler` también pasa eventos cuando
++  el manager o su pila de páginas no están disponibles, de modo que cerrar la
++  página raíz no obliga al entry point a filtrar toda la cola SDL. El visual
++  elimina su composición manual de swap chain, escena, canvas y presentación:
++  llama directamente `g_Renderer.RenderFrame(true)`, y actualiza
++  `CGameView` cada iteración con tiempo real acotado. La cámara inicial se
++  instala por `CGameView::SetCamera`, no modificando `CCamera` a espaldas del
++  controller. Un probe opt-in (`-camera-probe`) registra eventos SDL/hotkeys y
++  posición, pivote y zoom sin mover la cámara por cuenta del arnés. Chrome
++  demostró rueda y drag central por DOM/CDP → SDL2 → dispatcher → hotkeys →
++  `game_view_handler`, con zoom +32, paneo del pivote 27,174 unidades y replay
++  200/200. Las cuatro puertas Node y el build nativo quedaron verdes. Ver
++  `../spikes/SPIKE_CAMARA_FRAME.md`.
+ 
+ ## Cómo construir
+ 
+@@ -298,10 +314,10 @@ Goldens congelados en `../wasm-libs/hash-comparison/GOLDEN*_native.txt`
+ 
+ ## Pendiente (fuera del alcance headless)
+ 
+-- Cerrar lo que queda del arnés visual: `CGameView` ya posee escena, cámara y
+-  actores, pero el entry point aún recorre el replay y compone el frame. El
+-  siguiente corte debe acercarlo a `Frame()`/`g_Renderer.RenderFrame(true)`,
+-  registrar `game_view_handler` de forma segura y demostrar cámara humana.
++- Conectar input humano con la simulación. El frame, la cámara y su handler ya
++  son nativos, pero el usuario todavía no selecciona una entidad ni envía una
++  orden al `TurnManager`; el siguiente corte debe grabar y reproducir un
++  comando en un turno definido sin filtrar el timing del navegador.
+ - Completar actores por escenas. El perfil actual garantiza un solo actor
+   estático; el resto de unidades del replay registra ausencias conocidas y
+   todavía no hay animación/skinning demostrados.

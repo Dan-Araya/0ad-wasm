@@ -1,0 +1,78 @@
+spike28-perfil-gamesetup.cpuprofile: 30.2 s de perfil, 97721 muestras, 30.2 s atribuidos
+símbolos: 30420 nombres del mapa
+
+=== por categoría (self) ===
+   92.5 %     27.90 s  otro JS
+    6.6 %      2.00 s  wasm (motor)
+    0.4 %      0.13 s  glue GL (JS)
+    0.3 %      0.10 s  program
+    0.1 %      0.02 s  anonymous namespace)::DrawTextureImpl(Renderer::Backend::IDeviceCommandContext*, std::__2::shared_ptr<CTexture> const&, std::__2::array<float, 12ul> const&, std::__2::array<float, 12ul>, CColor const&, CColor const&, float, (anonymous namespace)::SBindingSlots const&
+    0.0 %      0.01 s  garbage collector
+    0.0 %      0.01 s  anonymous namespace)::MainLoopIteration
+    0.0 %      0.00 s  idle
+    0.0 %      0.00 s  anónima
+    0.0 %      0.00 s  anonymous namespace)::GetString(char const*, unsigned long
+
+=== top 30 SELF (dónde se quema el tiempo) ===
+   87.3 %     26.34 s  getError
+    2.6 %      0.78 s  wasm-to-js
+    1.1 %      0.34 s  js-to-wasm:ii:
+    0.7 %      0.22 s  void std::__2::allocator_traits<std::__2::allocator<unsigned char>>::construct[abi:ne200100]<unsigned char, vo
+    0.6 %      0.19 s  stackSave
+    0.6 %      0.17 s  std::__2::vector<unsigned char, std::__2::allocator<unsigned char>>::__base_destruct_at_end[abi:ne200100](unsi
+    0.5 %      0.16 s  invoke_vii
+    0.4 %      0.12 s  void std::__2::allocator_traits<std::__2::allocator<max_align_t>>::destroy[abi:ne200100]<max_align_t, void, 0>
+    0.4 %      0.11 s  getWasmTableEntry
+    0.3 %      0.10 s  (program)
+    0.3 %      0.08 s  std::__2::vector<unsigned char, std::__2::allocator<unsigned char>>::__construct_at_end(unsigned long)
+    0.3 %      0.08 s  bufferSubData
+    0.3 %      0.08 s  _glGetError
+    0.2 %      0.05 s  emscripten_stack_get_current
+    0.1 %      0.04 s  bufferData
+    0.1 %      0.04 s  uniform4fv
+    0.1 %      0.04 s  CCanvas2D::DrawText(CTextRenderer&)
+    0.1 %      0.04 s  ogl_WarnIfErrorLoc(char const*, int)
+    0.1 %      0.04 s  bindBuffer
+    0.1 %      0.03 s  Renderer::Backend::GL::CDeviceCommandContext::SetVertexBufferData(unsigned int, void const*, unsigned int)
+    0.1 %      0.02 s  js-to-wasm:ii:i
+    0.1 %      0.02 s  void std::__2::allocator_traits<std::__2::allocator<CVector2D>>::construct[abi:ne200100]<CVector2D, void, 0>(s
+    0.1 %      0.02 s  vertexAttribPointer
+    0.1 %      0.02 s  (anonymous namespace)::DrawTextureImpl(Renderer::Backend::IDeviceCommandContext*, std::__2::shared_ptr<CTextur
+    0.1 %      0.02 s  emscripten_builtin_malloc
+    0.1 %      0.02 s  Renderer::Backend::GL::(anonymous namespace)::UploadDynamicBufferRegionImpl(unsigned int, unsigned int, unsign
+    0.1 %      0.02 s  std::__2::__function::__func<Renderer::Backend::GL::CDeviceCommandContext::UploadBufferRegion(Renderer::Backen
+    0.1 %      0.02 s  std::__2::__murmur2_or_cityhash<unsigned long, 32ul>::operator()[abi:ne200100](void const*, unsigned long) con
+    0.1 %      0.02 s  js-to-wasm:iiiii:
+    0.1 %      0.02 s  js-to-wasm:i:i
+
+=== top 30 TOTAL (quién lo llama) ===
+  100.0 %     30.16 s  (root)
+   99.5 %     30.01 s  (anónima)
+   99.5 %     30.00 s  MainLoop_runner
+   99.5 %     30.00 s  callUserCallback
+   99.5 %     30.00 s  runIter
+   99.5 %     30.00 s  js-to-wasm:i:i
+   99.5 %     30.00 s  (anonymous namespace)::MainLoopIteration()
+   99.5 %     30.00 s  wasm-to-js
+   98.7 %     29.77 s  js-to-wasm:ii:
+   98.7 %     29.77 s  invoke_vii
+   98.6 %     29.72 s  CRenderer::RenderFrameImpl(Renderer::Backend::ISwapChain&, bool, bool)
+   93.8 %     28.29 s  invoke_viii
+   93.8 %     28.29 s  js-to-wasm:iii:
+   93.3 %     28.14 s  CRenderer::RenderFrame2D(bool, bool)
+   90.5 %     27.31 s  CGUIManager::Draw(CCanvas2D&) const
+   90.5 %     27.30 s  CGUI::Draw(CCanvas2D&)
+   87.8 %     26.47 s  ogl_WarnIfErrorLoc(char const*, int)
+   87.6 %     26.42 s  _glGetError
+   87.3 %     26.34 s  getError
+   68.6 %     20.69 s  invoke_viiiii
+   68.6 %     20.68 s  js-to-wasm:iiiii:
+   47.9 %     14.44 s  Renderer::Backend::GL::CDeviceCommandContext::SetVertexBufferData(unsigned int, void const*, unsigned int)
+   45.9 %     13.83 s  CGUI::DrawSprite(CGUISpriteInstance const&, CCanvas2D&, CRect const&, CRect const&)
+   45.8 %     13.81 s  CGUISpriteInstance::Draw(CGUI&, CCanvas2D&, CRect const&, std::__2::map<CStr8, std::__2::unique_ptr<CGUISprite
+   45.7 %     13.79 s  CCanvas2D::DrawTexture(std::__2::shared_ptr<CTexture> const&, CRect const&, CRect const&, CColor const&, CColo
+   45.5 %     13.73 s  (anonymous namespace)::DrawTextureImpl(Renderer::Backend::IDeviceCommandContext*, std::__2::shared_ptr<CTextur
+   44.4 %     13.40 s  IGUITextOwner::DrawText(CCanvas2D&, unsigned long, CGUIColor const&, CVector2D const&, CRect const&)
+   44.4 %     13.39 s  CGUIText::Draw(CGUI&, CCanvas2D&, CGUIColor const&, CVector2D const&, CRect) const
+   43.5 %     13.13 s  CCanvas2D::DrawText(CTextRenderer&)
+   40.6 %     12.23 s  Renderer::Backend::GL::(anonymous namespace)::UploadDynamicBufferRegionImpl(unsigned int, unsigned int, unsign

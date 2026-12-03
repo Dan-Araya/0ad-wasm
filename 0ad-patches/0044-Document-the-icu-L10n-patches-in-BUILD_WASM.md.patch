@@ -1,0 +1,52 @@
+From 95982a1c1866d17fe44e1f9a041600375be76120 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Wed, 5 Aug 2026 02:29:43 -0400
+Subject: [PATCH 44/92] Document the icu/L10n patches in BUILD_WASM.md
+
+---
+ BUILD_WASM.md | 25 ++++++++++++++++++++++++-
+ 1 file changed, 24 insertions(+), 1 deletion(-)
+
+diff --git a/BUILD_WASM.md b/BUILD_WASM.md
+index 01aa2ce8eb..138a34c3ef 100644
+--- a/BUILD_WASM.md
++++ b/BUILD_WASM.md
+@@ -98,6 +98,26 @@ este doc): ver
+   envuelven `onPress` y loguean enter/leave vía `print` (stdout). Hover
+   (`sprite_over` con `add_color`) y click verificados en Chrome headless;
+   goldens intactos. Ver `../spikes/SPIKE_INPUT.md`.
++- **Spike ICU/L10n (traducción real del GUI, 2026-08-05):** el build
++  visual enlaza el port oficial de ICU (`-sUSE_ICU=1` → icu4c 68.2) y
++  estrena `CONFIG2_ICU` (default 1 en `lib/config2.h`, 0 en el target
++  headless y en los scripts manuales): el eje ya no es "¿es Emscripten?"
++  sino "¿hay icu?", porque visual y headless son ambos Emscripten y solo
++  uno la tiene. Los tres guards del spike GUI (`JSInterface_L10n.cpp`,
++  `JSInterface_Debug.cpp`, `FontManager.cpp`) pasan a `#if !CONFIG2_ICU`
++  sin cambiar el headless. Los headers del port entran como `-I` vía
++  `../wasm-libs/icu-include` (solo `unicode/`): el sysroot del spike 03
++  lleva los de icu **74** y un compilador agota los `-I` antes que
++  cualquier `-isystem`, así que compartir categoría daba `undefined
++  symbol: vtable for icu_74::UnicodeString`. El entry point visual
++  construye `L10n` (tras MountMods y ConfigDB, antes del renderer, que
++  resuelve el locale por `g_L10n` al cargar fuentes), acepta `-locale=` y
++  deja que `msgbox.js` tome su fallback `translate("OK")`: con un
++  `es.mod.po` en el overlay el botón dice «Aceptar». El port trae
++  `stubdata`, así que las rutas con datos quedan degradadas (probe
++  `-l10n-probe`) y `FormatDecimalNumberIntoString` mata el módulo (deref
++  sin comprobar status en `L10n.cpp`). Goldens intactos. Ver
++  `../spikes/SPIKE_ICU.md`.
+ 
+ ## Cómo construir
+ 
+@@ -166,7 +186,10 @@ Goldens congelados en `../wasm-libs/hash-comparison/GOLDEN*_native.txt`
+ ## Pendiente (fuera del alcance headless)
+ 
+ - Renderer/main loop real (WebGL/WebGPU), SDL de verdad, GUI.
+-- ICU (`-sUSE_ICU=1` requiere emsdk > 2026-05-28; el headless no lo usa).
++- Datos de ICU: el port trae `stubdata`, así que sin archivo de datos no
++  hay formateo de fechas/números ni nombres de idioma
++  (`icudt68l.dat` filtrado, o ICU 74.2 manual — ver `SPIKE_ICU.md §9`).
++  El headless no usa icu en absoluto (`CONFIG2_ICU=0`).
+ - Threads (`-pthread` + SharedArrayBuffer, incluye rebuild de SpiderMonkey).
+ - FreeType REAL para texto/GUI (cross-compilar freetype2-wasm32 o port de
+   emcc). El build visual ya enlaza CRenderer con stubs no-op

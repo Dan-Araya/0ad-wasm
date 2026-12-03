@@ -1,0 +1,77 @@
+From f3dfa8fead11e9d687609fb92ade23699dbe115a Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Tue, 25 Aug 2026 00:57:08 -0400
+Subject: [PATCH 70/92] Measure command motion from the turn barrier
+
+---
+ source/main_wasm_visual.cpp | 27 +++++++++++++++++++--------
+ 1 file changed, 19 insertions(+), 8 deletions(-)
+
+diff --git a/source/main_wasm_visual.cpp b/source/main_wasm_visual.cpp
+index 6f3ff2a999..37edd0a59e 100644
+--- a/source/main_wasm_visual.cpp
++++ b/source/main_wasm_visual.cpp
+@@ -200,7 +200,7 @@ struct VisualState
+ 	bool commandProbeFinishing = false;
+ 	u32 commandProbeLastHashedTurn = 0;
+ 	entity_id_t commandProbeEntity = INVALID_ENTITY;
+-	CVector3D commandProbeInitialPosition;
++	CVector3D commandProbePositionAtPost;
+ 	OsPath commandProbeRecordedReplay;
+ };
+ 
+@@ -278,9 +278,20 @@ InReaction CommandProbeInputHandler(const SDL_Event& ev)
+ 	// crosses the synchronized boundary, and record only those exact numbers.
+ 	const double targetX = std::round(static_cast<double>(world.X) * 16.0) / 16.0;
+ 	const double targetZ = std::round(static_cast<double>(world.Z) * 16.0) / 16.0;
++	CmpPtr<ICmpPosition> positionAtPost(
++		*g_Game->GetSimulation2(), g_State->commandProbeEntity);
++	if (!positionAtPost || !positionAtPost->IsInWorld())
++	{
++		debug_printf("SPIKE: command gesture failed: selected entity is outside the world\n");
++		return IN_HANDLED;
++	}
++	const CFixedVector3D fixedPositionAtPost = positionAtPost->GetPosition();
++	g_State->commandProbePositionAtPost = CVector3D(
++		fixedPositionAtPost.X.ToFloat(), fixedPositionAtPost.Y.ToFloat(),
++		fixedPositionAtPost.Z.ToFloat());
+ 	const double distance = std::hypot(
+-		targetX - g_State->commandProbeInitialPosition.X,
+-		targetZ - g_State->commandProbeInitialPosition.Z);
++		targetX - g_State->commandProbePositionAtPost.X,
++		targetZ - g_State->commandProbePositionAtPost.Z);
+ 	if (distance < 8.0)
+ 	{
+ 		debug_printf("SPIKE: command gesture ignored: target is only %.3f units away\n",
+@@ -309,9 +320,10 @@ InReaction CommandProbeInputHandler(const SDL_Event& ev)
+ 	g_State->commandProbePosted = true;
+ 	g_State->commandProbeAwaitingInput = false;
+ 	debug_printf(
+-		"SPIKE: human command posted current turn %u execution turn %u click %d %d payload %s\n",
++		"SPIKE: human command posted current turn %u execution turn %u click %d %d from %.3f %.3f payload %s\n",
+ 		turnManager->GetCurrentTurn(), turnManager->GetCurrentTurn() + COMMAND_DELAY_SP,
+-		ev.button.x, ev.button.y, payload);
++		ev.button.x, ev.button.y, g_State->commandProbePositionAtPost.X,
++		g_State->commandProbePositionAtPost.Z, payload);
+ 	return IN_HANDLED;
+ }
+ 
+@@ -703,7 +715,6 @@ void ReplayStartGame(const std::string& attribsStr)
+ 		if (g_State->commandProbe && FindCommandProbeUnit(
+ 			*g_Game->GetSimulation2(), g_State->commandProbeEntity, focus))
+ 		{
+-			g_State->commandProbeInitialPosition = focus;
+ 			CmpPtr<ICmpTemplateManager> templateManager(
+ 				*g_Game->GetSimulation2(), SYSTEM_ENTITY);
+ 			debug_printf(
+@@ -798,8 +809,8 @@ void AdvanceCommandProbe()
+ 			const CVector3D currentPosition(fixedPosition.X.ToFloat(),
+ 				fixedPosition.Y.ToFloat(), fixedPosition.Z.ToFloat());
+ 			const float distance = CVector3D(
+-				currentPosition.X - g_State->commandProbeInitialPosition.X, 0.0f,
+-				currentPosition.Z - g_State->commandProbeInitialPosition.Z).Length();
++				currentPosition.X - g_State->commandProbePositionAtPost.X, 0.0f,
++				currentPosition.Z - g_State->commandProbePositionAtPost.Z).Length();
+ 			if (distance > 0.25f)
+ 			{
+ 				g_State->commandProbeMoved = true;

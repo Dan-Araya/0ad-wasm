@@ -1,0 +1,27 @@
+{
+  "revision_base": "fdf7d2011114b6a40405f4dff4287f4fe6cdfc2ac5e50d4816cfaa90d1f7da66",
+  "revision": "6129c5db1aac1d37c97e10bffed6869674bb3a1567b2a48e7653972a6808318b",
+  "originales": 4794,
+  "finales": 6962,
+  "altas": 2168,
+  "bajas": 0,
+  "bytes_altas": 266008320,
+  "bytes_indice": 385763,
+  "diferencia_shader": 121,
+  "shader": {
+    "path": "/data/mods/public/shaders/glsl/model_water.fs",
+    "sha256": "e598662aeacb9c95f184c38a96df3f4fe8661879d259f930a240f9e6c5e7ba9b",
+    "size": 2785
+  },
+  "altas_por_ruta": {
+    "data/mods/mod/art/textures": 1,
+    "data/mods/public/art/actors": 487,
+    "data/mods/public/art/animation": 323,
+    "data/mods/public/art/materials": 5,
+    "data/mods/public/art/meshes": 408,
+    "data/mods/public/art/particles": 6,
+    "data/mods/public/art/textures": 773,
+    "data/mods/public/art/variants": 155,
+    "data/mods/public/simulation/templates": 10
+  }
+}

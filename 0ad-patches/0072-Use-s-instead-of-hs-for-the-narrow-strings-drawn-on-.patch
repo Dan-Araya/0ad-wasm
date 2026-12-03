@@ -1,0 +1,54 @@
+From cad76958800f17e77438d1d52526c01da7de96a6 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 5 Sep 2026 01:16:20 -0400
+Subject: [PATCH 72/92] Use %s instead of %hs for the narrow strings drawn on
+ screen
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+%hs is a glibc/MSVC extension; musl's vswprintf rejects it. lib/debug.cpp was
+fixed the same way in July, but CLogger::Render and CProfileViewer still used
+it and nothing had exercised them: neither draws anything until a game is on
+screen with its own log overlay. Opening the session GUI does exactly that,
+and every missing panel texture became dozens of
+
+  CTextRenderer::Printf vswprintf failed - return value -1, errno 28
+
+per frame, with the message itself lost.
+
+C99 defines %s in the wide printf functions as a narrow (multibyte) string, so
+plain %s is correct on glibc, MSVC and musl alike — no platform guard needed.
+The remaining %hs uses in ps/Pyrogenesis.cpp (psBundleLogs) are still
+unreachable here and can be fixed the same way when that path matters.
+---
+ source/ps/CLogger.cpp       | 2 +-
+ source/ps/ProfileViewer.cpp | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/source/ps/CLogger.cpp b/source/ps/CLogger.cpp
+index 5642da8b08..9d3a92b95f 100644
+--- a/source/ps/CLogger.cpp
++++ b/source/ps/CLogger.cpp
+@@ -213,7 +213,7 @@ void CLogger::Render(CCanvas2D& canvas)
+ 
+ 		const CVector2D savedTranslate = textRenderer.GetTranslate();
+ 
+-		textRenderer.PrintfAdvance(L"[%8.3f] %hs: ", msg.time, type);
++		textRenderer.PrintfAdvance(L"[%8.3f] %s: ", msg.time, type);
+ 		// Display the actual message in white so it's more readable
+ 		textRenderer.SetCurrentColor(CColor(1.0f, 1.0f, 1.0f, 1.0f));
+ 		textRenderer.Put(0.0f, 0.0f, msg.message.c_str());
+diff --git a/source/ps/ProfileViewer.cpp b/source/ps/ProfileViewer.cpp
+index b846367333..2497337915 100644
+--- a/source/ps/ProfileViewer.cpp
++++ b/source/ps/ProfileViewer.cpp
+@@ -201,7 +201,7 @@ void CProfileViewer::RenderProfile(CCanvas2D& canvas)
+ 	CTextRenderer textRenderer;
+ 	textRenderer.SetCurrentFont(font_name, CStrIntern{});
+ 	textRenderer.SetCurrentColor(CColor(1.0f, 1.0f, 1.0f, 1.0f));
+-	textRenderer.PrintfAt(2.0f, height, L"%hs", table->GetTitle().c_str());
++	textRenderer.PrintfAt(2.0f, height, L"%s", table->GetTitle().c_str());
+ 	textRenderer.Translate(22.0f, height*2.0f);
+ 
+ 	float colX = 0.0f;

@@ -1,0 +1,182 @@
+[
+  {
+    "label": "search",
+    "button": "left",
+    "sdlPixel": {
+      "x": 466,
+      "y": 354
+    },
+    "aimedWith": {
+      "x": 8,
+      "y": 0
+    },
+    "point": {
+      "x": 602,
+      "y": 388
+    },
+    "delivered": {
+      "x": 482,
+      "y": 354
+    },
+    "before": {
+      "x": 128,
+      "y": 34,
+      "width": 1024,
+      "height": 768,
+      "clientWidth": 1024,
+      "clientHeight": 768,
+      "backingWidth": 1024,
+      "backingHeight": 768,
+      "scrollX": 0,
+      "scrollY": 0,
+      "innerWidth": 1280,
+      "innerHeight": 1013,
+      "documentHeight": 1039,
+      "devicePixelRatio": 1
+    },
+    "after": {
+      "x": 120.5,
+      "y": 34,
+      "width": 1024,
+      "height": 768,
+      "clientWidth": 1024,
+      "clientHeight": 768,
+      "backingWidth": 1024,
+      "backingHeight": 768,
+      "scrollX": 0,
+      "scrollY": 0,
+      "innerWidth": 1280,
+      "innerHeight": 1013,
+      "documentHeight": 1039,
+      "devicePixelRatio": 1
+    },
+    "predictedFromBefore": {
+      "x": 474,
+      "y": 354
+    },
+    "predictedFromAfter": {
+      "x": 481.5,
+      "y": 354
+    }
+  },
+  {
+    "label": "calibration-0",
+    "button": "left",
+    "sdlPixel": {
+      "x": 482,
+      "y": 354
+    },
+    "aimedWith": {
+      "x": -8,
+      "y": 0
+    },
+    "point": {
+      "x": 602,
+      "y": 388
+    },
+    "delivered": {
+      "x": 482,
+      "y": 354
+    },
+    "before": {
+      "x": 128,
+      "y": 34,
+      "width": 1024,
+      "height": 768,
+      "clientWidth": 1024,
+      "clientHeight": 768,
+      "backingWidth": 1024,
+      "backingHeight": 768,
+      "scrollX": 0,
+      "scrollY": 0,
+      "innerWidth": 1280,
+      "innerHeight": 1013,
+      "documentHeight": 1039,
+      "devicePixelRatio": 1
+    },
+    "after": {
+      "x": 120.5,
+      "y": 34,
+      "width": 1024,
+      "height": 768,
+      "clientWidth": 1024,
+      "clientHeight": 768,
+      "backingWidth": 1024,
+      "backingHeight": 768,
+      "scrollX": 0,
+      "scrollY": 0,
+      "innerWidth": 1280,
+      "innerHeight": 1013,
+      "documentHeight": 1039,
+      "devicePixelRatio": 1
+    },
+    "predictedFromBefore": {
+      "x": 474,
+      "y": 354
+    },
+    "predictedFromAfter": {
+      "x": 481.5,
+      "y": 354
+    }
+  },
+  {
+    "label": "order",
+    "button": "right",
+    "sdlPixel": {
+      "x": 717,
+      "y": 445
+    },
+    "aimedWith": {
+      "x": -8,
+      "y": 0
+    },
+    "point": {
+      "x": 830,
+      "y": 479
+    },
+    "delivered": {
+      "x": 710,
+      "y": 445
+    },
+    "before": {
+      "x": 120.5,
+      "y": 34,
+      "width": 1024,
+      "height": 768,
+      "clientWidth": 1024,
+      "clientHeight": 768,
+      "backingWidth": 1024,
+      "backingHeight": 768,
+      "scrollX": 0,
+      "scrollY": 0,
+      "innerWidth": 1280,
+      "innerHeight": 1013,
+      "documentHeight": 1039,
+      "devicePixelRatio": 1
+    },
+    "after": {
+      "x": 120.5,
+      "y": 34,
+      "width": 1024,
+      "height": 768,
+      "clientWidth": 1024,
+      "clientHeight": 768,
+      "backingWidth": 1024,
+      "backingHeight": 768,
+      "scrollX": 0,
+      "scrollY": 0,
+      "innerWidth": 1280,
+      "innerHeight": 1013,
+      "documentHeight": 1039,
+      "devicePixelRatio": 1
+    },
+    "predictedFromBefore": {
+      "x": 709.5,
+      "y": 445
+    },
+    "predictedFromAfter": {
+      "x": 709.5,
+      "y": 445
+    }
+  }
+]

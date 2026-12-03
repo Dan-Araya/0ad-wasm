@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<!--
+  0 A.D. WASM — spike visual (renderer/WebGL2).
+  Servir por HTTP, p. ej.:
+      cd wasm-libs/build-visual && python3 -m http.server 8080
+  y abrir http://localhost:8080/ (file:// no funciona: fetch de .wasm/.data).
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>0 A.D. WASM — spike renderer</title>
+<style>
+  /* La barra de desplazamiento vertical, siempre reservada: sin esto aparece y
+     desaparece con el alto del documento, y cada aparición cambia 15 px el
+     ancho útil de la página. */
+  html { overflow-y: scroll; }
+  body { background: #111; color: #ccc; font-family: monospace; margin: 0; }
+  /* outline, no border: el port SDL de Emscripten resuelve SDL_GetWindowSize
+     por offsetWidth/offsetHeight, que incluyen el borde. Con border:1px el
+     motor arrancaba a 1026x770 (CVideoMode fija g_xres/g_yres desde ahí). */
+  /* margin fijo, no `auto`: un canvas centrado tiene su origen en
+     (ancho_útil - 1024) / 2, así que cualquier cambio del ancho útil lo mueve
+     media barra de desplazamiento. El port SDL2 de Emscripten traduce cada
+     evento con `clientX - rect.left` leído en ese instante, de modo que un
+     arnés que lee el rect antes del clic y lo entrega después mide 7 px de
+     desfase fantasma (Spike 26, fase 0). Anclado a la izquierda el origen es
+     8 y no depende del ancho del viewport. */
+  #canvas { display: block; margin: 8px; outline: 1px solid #444;
+            background: black; width: 1024px; height: 768px; }
+  #status { padding: 4px 12px; color: #8c8; }
+  #log { height: 220px; overflow-y: scroll; white-space: pre; padding: 4px 12px;
+         font-size: 11px; color: #999; border-top: 1px solid #333; }
+</style>
+</head>
+<body>
+<div id="status">cargando…</div>
+<canvas id="canvas" width="1024" height="768" oncontextmenu="event.preventDefault()"></canvas>
+<div id="log"></div>
+<script>
+  const logDiv = document.getElementById('log');
+  const statusDiv = document.getElementById('status');
+  // Variante SIN espejo de log, para medir cuánto del coste por frame es el
+  // arnés y no el motor. El espejo normal hace `logDiv.textContent +=` por
+  // línea —O(n^2)— y un console.log que, con DevTools abierto, cuesta aún más.
+  // Aquí sólo se guardan las últimas líneas en memoria y se muestra el estado.
+  const ring = [];
+  function append(text) {
+    ring.push(text);
+    if (ring.length > 400) ring.shift();
+    if (/^(Turn|Replay complete|SPIKE:|Game started)/.test(text))
+      statusDiv.textContent = text;
+  }
+  // Para inspeccionarlo desde la consola cuando haga falta: volcarLog()
+  window.volcarLog = () => ring.join('\n');
+  var Module = {
+    canvas: document.getElementById('canvas'),
+    arguments: [],
+    print: append,
+    printErr: append,
+    onRuntimeInitialized: () => { statusDiv.textContent = 'runtime inicializado; arrancando replay…'; },
+  };
+  // Permite fijar argumentos desde drivers de navegador sin generar una copia
+  // distinta del arnés: index.html?arg=-locale%3Den_US&arg=-l10n-probe.
+  Module.arguments.push(...new URLSearchParams(location.search).getAll('arg'));
+</script>
+<script src="pyrogenesis.js"></script>
+</body>
+</html>

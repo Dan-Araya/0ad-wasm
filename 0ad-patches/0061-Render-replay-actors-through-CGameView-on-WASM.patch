@@ -1,0 +1,333 @@
+From 1d548dd6cb568189e8bf633079a2f7d56574aea4 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Wed, 19 Aug 2026 03:07:53 -0400
+Subject: [PATCH 61/92] Render replay actors through CGameView on WASM
+
+---
+ source/main_wasm_visual.cpp | 144 +++++++++++++++---------------------
+ source/ps/Game.cpp          |  39 +++++-----
+ source/ps/Game.h            |   3 +
+ 3 files changed, 86 insertions(+), 100 deletions(-)
+
+diff --git a/source/main_wasm_visual.cpp b/source/main_wasm_visual.cpp
+index c6a2aac64b..d7dfc22c2f 100644
+--- a/source/main_wasm_visual.cpp
++++ b/source/main_wasm_visual.cpp
+@@ -39,11 +39,9 @@
+ // with its ES modules, its gui/common/ scripts and the engine's own GUI
+ // scripting surface registered (GuiScriptingInit).
+ //
+-// The simulation stays byte-identical to the headless golden runs: CGame
+-// never gets a CGameView here (see the OS_EMSCRIPTEN guard in ps/Game.cpp),
+-// so the UnitManager has no ObjectManager and no actors/models are loaded.
+-// Rendering is driven by a minimal Scene implementation that submits the
+-// terrain patches only.
++// Replays create CGame with an explicit graphics device, so this target owns
++// a real CGameView/ObjectManager and can load and submit actors.  The headless
++// entry point keeps using CGame's no-device Emscripten default.
+ //
+ // -norender keeps the pure Node determinism gate of spike 07: replay under
+ // the async loop without touching SDL/GL/CRenderer.
+@@ -58,6 +56,7 @@
+ #include "graphics/Canvas2D.h"
+ #include "graphics/Color.h"
+ #include "graphics/FontManager.h"
++#include "graphics/GameView.h"
+ #include "graphics/LOSTexture.h"
+ #include "graphics/MiniMapTexture.h"
+ #include "graphics/Terrain.h"
+@@ -103,7 +102,6 @@
+ #include "ps/XML/Xeromyces.h"
+ #include "renderer/Renderer.h"
+ #include "renderer/RenderingOptions.h"
+-#include "renderer/Scene.h"
+ #include "renderer/SceneRenderer.h"
+ #include "renderer/backend/gl/Device.h"
+ #include "renderer/backend/IDevice.h"
+@@ -118,7 +116,10 @@
+ #include "scriptinterface/ScriptRequest.h"
+ #include "scriptinterface/ScriptStats.h"
+ #include "simulation2/Simulation2.h"
++#include "simulation2/components/ICmpPosition.h"
++#include "simulation2/components/ICmpTemplateManager.h"
+ #include "simulation2/helpers/SimulationCommand.h"
++#include "simulation2/system/CmpPtr.h"
+ 
+ #include <emscripten.h>
+ #include <unicode/udata.h>
+@@ -136,41 +137,6 @@ namespace
+ constexpr int WINDOW_WIDTH = 1024;
+ constexpr int WINDOW_HEIGHT = 768;
+ 
+-// Minimal Scene: terrain patches only. LOS/territory/minimap textures are
+-// the real classes reading the real simulation; models, decals, particles
+-// and overlays are simply never submitted (out of the spike's scope).
+-class LiteScene final : public Scene
+-{
+-public:
+-	LiteScene(Renderer::Backend::IDevice* device, CSimulation2& simulation, bool submitPatches)
+-		: m_LOSTexture(simulation), m_TerritoryTexture(simulation),
+-		m_MiniMapTexture(device, simulation), m_SubmitPatches(submitPatches)
+-	{
+-	}
+-
+-	void EnumerateObjects(const CFrustum&, SceneCollector* c) override
+-	{
+-		if (!m_SubmitPatches)
+-			return;
+-		// 64 patches on a size-128 map: no need to frustum-cull for a spike.
+-		const CTerrain& terrain = g_Game->GetWorld()->GetTerrain();
+-		const ssize_t patchesPerSide = terrain.GetPatchesPerSide();
+-		for (ssize_t j = 0; j < patchesPerSide; ++j)
+-			for (ssize_t i = 0; i < patchesPerSide; ++i)
+-				c->Submit(terrain.GetPatch(i, j));
+-	}
+-
+-	CLOSTexture& GetLOSTexture() override { return m_LOSTexture; }
+-	CTerritoryTexture& GetTerritoryTexture() override { return m_TerritoryTexture; }
+-	CMiniMapTexture& GetMiniMapTexture() override { return m_MiniMapTexture; }
+-
+-private:
+-	CLOSTexture m_LOSTexture;
+-	CTerritoryTexture m_TerritoryTexture;
+-	CMiniMapTexture m_MiniMapTexture;
+-	bool m_SubmitPatches;
+-};
+-
+ struct VisualState
+ {
+ 	// Engine singletons that must outlive main() (the browser main loop
+@@ -219,8 +185,6 @@ struct VisualState
+ 	bool quitRequested = false;
+ 	// The window, the backend device and the swap chain now belong to
+ 	// CVideoMode, created by InitGraphics.
+-	std::unique_ptr<LiteScene> scene;
+-	CCamera camera;
+ 	int framesRendered = 0;
+ };
+ 
+@@ -241,29 +205,31 @@ void TestReplayHash(const std::string& replayHash)
+ 	}
+ }
+ 
+-// The alphamaps are decoded directly (no cache/convert path), and a terrain
+-// entry whose alphamap failed to load keeps an invalid iterator that the
+-// blend pass would dereference. Only submit patches when the first alphamap
+-// is present AND decodable (129-byte Git LFS pointers exist but don't decode).
+-bool AlphamapsUsable()
++bool FindGrassActor(CSimulation2& simulation, CVector3D& position, entity_id_t& entity)
+ {
+-	std::shared_ptr<u8> fileData;
+-	size_t fileSize;
+-	if (g_VFS->LoadFile("art/textures/terrain/alphamaps/standard/blendcircle.png",
+-			fileData, fileSize) != INFO::OK)
++	CmpPtr<ICmpTemplateManager> templateManager(simulation, SYSTEM_ENTITY);
++	if (!templateManager)
+ 		return false;
+-	Tex tex;
+-	const bool ok = tex.decode(fileData, fileSize) == INFO::OK;
+-	if (ok)
+-		tex.free();
+-	return ok;
++
++	for (const auto& [candidate, component] : simulation.GetEntitiesWithInterface(IID_Position))
++	{
++		if (templateManager->GetCurrentTemplateName(candidate).find("grass_soft_large") ==
++			std::string::npos)
++			continue;
++		ICmpPosition* candidatePosition = static_cast<ICmpPosition*>(component);
++		if (!candidatePosition->IsInWorld())
++			continue;
++		entity = candidate;
++		position = CVector3D(candidatePosition->GetPosition());
++		return true;
++	}
++	return false;
+ }
+ 
+-// Eager equivalent of CTerrainTextureManager::LoadTerrainTextures (that one
+-// is a PS::Loader task registered only by CGameView, which this spike does
+-// not create). Walks art/terrains/ accumulating terrains.xml properties per
+-// directory and creates one CTerrainTextureEntry per terrain XML, so the
+-// entries exist before the map loader assigns them to tiles.
++// Load terrain entries before CGame::StartGame so the map loader can resolve
++// every tile. CGameView also registers the engine's regular terrain task;
++// this eager pass is still required because this entry point drives the
++// loader synchronously instead of through the native GameSetup loop.
+ struct AddTerrainCallbackData
+ {
+ 	CTerrainPropertiesPtr props;
+@@ -522,11 +488,12 @@ void ReplayStartGame(const std::string& attribsStr)
+ 	// exists by the time the map loader needs it — it only assigns
+ 	// CTerrainTextureEntry pointers to terrain tiles when it does (MapReader
+ 	// guards).
+-	g_Game = new CGame(false, SimulationDebugOptions{});
+-	// LOS is rendered for the "currently displayed player"; watch the match
+-	// from player 1's perspective (a display-only setting, not simulation
+-	// state).
+-	g_Game->SetViewedPlayerID(1);
++	g_Game = new CGame(false, SimulationDebugOptions{},
++		g_VideoMode.GetBackendDevice());
++	// Observe the replay with the whole map revealed. This is display-only and
++	// also makes the deliberately packaged Gaia actor eligible for submission
++	// even when it happens to be outside player 1's initial LOS.
++	g_Game->SetViewedPlayerID(INVALID_PLAYER);
+ 
+ 	ScriptRequest rq(g_Game->GetSimulation2()->GetScriptInterface());
+ 	JS::RootedValue attribs(rq.cx);
+@@ -540,13 +507,9 @@ void ReplayStartGame(const std::string& attribsStr)
+ 
+ 	if (g_State->rendererReady)
+ 	{
+-		const bool alphamapsUsable = AlphamapsUsable();
+-		if (!alphamapsUsable)
+-			debug_printf("SPIKE: alphamaps missing/undecodable; terrain patch submission disabled\n");
+-		g_State->scene = std::make_unique<LiteScene>(
+-			g_VideoMode.GetBackendDevice(), *g_Game->GetSimulation2(), alphamapsUsable);
+-
+-		// Fixed camera looking at the middle of the map from the south-west.
++		// Prefer a close, reproducible view of the first deliberately packaged
++		// actor.  The wide-map fallback keeps the replay debuggable if a future
++		// random-map change removes that decorative template.
+ 		const CTerrain& terrain = g_Game->GetWorld()->GetTerrain();
+ 		const ssize_t verticesPerSide = terrain.GetVerticesPerSide();
+ 		const float worldSize = (verticesPerSide - 1) * TERRAIN_TILE_SIZE;
+@@ -559,12 +522,27 @@ void ReplayStartGame(const std::string& attribsStr)
+ 				minHeight = std::min(minHeight, position.Y);
+ 				maxHeight = std::max(maxHeight, position.Y);
+ 			}
+-		const CVector3D focus(worldSize * 0.5f, (minHeight + maxHeight) * 0.5f, worldSize * 0.5f);
+-		const CVector3D eye(worldSize * 0.15f, maxHeight + worldSize * 0.3f, worldSize * 0.15f);
++		CVector3D focus(worldSize * 0.5f, (minHeight + maxHeight) * 0.5f, worldSize * 0.5f);
++		CVector3D eye(worldSize * 0.15f, maxHeight + worldSize * 0.3f, worldSize * 0.15f);
++		entity_id_t grassEntity = INVALID_ENTITY;
++		if (FindGrassActor(*g_Game->GetSimulation2(), focus, grassEntity))
++		{
++			debug_printf("SPIKE: focusing grass actor entity %u at %.2f %.2f %.2f\n",
++				grassEntity, focus.X, focus.Y, focus.Z);
++			focus.Y += 1.0f;
++			eye = focus + CVector3D(-6.0f, 4.0f, -6.0f);
++		}
++		else
++			debug_printf("SPIKE: grass actor entity not found; using wide camera\n");
+ 		const SViewPort viewPort = {0, 0, g_xres, g_yres};
+-		g_State->camera.SetViewPort(viewPort);
+-		g_State->camera.LookAt(eye, focus, CVector3D(0.0f, 1.0f, 0.0f));
+-		g_State->camera.SetPerspectiveProjection(2.0f, worldSize * 4.0f, DEGTORAD(45.0f));
++		CGameView* gameView = g_Game->GetView();
++		ENSURE(gameView);
++		gameView->SetViewport(viewPort);
++		CCamera* camera = gameView->GetCamera();
++		camera->LookAt(eye, focus, CVector3D(0.0f, 1.0f, 0.0f));
++		camera->SetPerspectiveProjection(0.5f, worldSize * 4.0f, DEGTORAD(45.0f));
++		camera->UpdateFrustum();
++		debug_printf("SPIKE: CGameView scene and ObjectManager active\n");
+ 	}
+ }
+ 
+@@ -639,10 +617,10 @@ void RenderFrame()
+ 
+ 	// Without -replay there is no simulation and no scene: the frame is the
+ 	// GUI over a cleared backbuffer, which is what the main menu is natively.
+-	const bool hasScene = g_State->scene && g_State->gameStarted;
++	const bool hasScene = g_State->gameStarted && g_Game && g_Game->GetView();
+ 	if (hasScene)
+ 	{
+-		sceneRenderer.SetSceneCamera(g_State->camera, g_State->camera);
++		g_Game->GetView()->BeginFrame();
+ 		sceneRenderer.SetSimulation(g_Game->GetSimulation2());
+ 	}
+ 
+@@ -652,7 +630,7 @@ void RenderFrame()
+ 
+ 	g_Renderer.BeginFrame(); // reloads shaders when dirty
+ 	if (hasScene)
+-		sceneRenderer.PrepareScene(dcc, *g_State->scene);
++		g_Game->GetView()->Prepare(dcc);
+ 
+ 	IFramebuffer* backbuffer = swapChain->GetCurrentBackbuffer(
+ 		AttachmentLoadOp::CLEAR, AttachmentStoreOp::STORE,
+@@ -661,7 +639,7 @@ void RenderFrame()
+ 	const IDeviceCommandContext::Rect viewport = {0, 0, g_xres, g_yres};
+ 	dcc->SetViewports(1, &viewport);
+ 	if (hasScene)
+-		sceneRenderer.RenderScene(dcc);
++		g_Game->GetView()->Render(dcc);
+ 
+ 	// Text spike: a real string through the real font pipeline (FreeType
+ 	// rasterizes glyphs into the runtime atlas -> canvas2d shader ->
+diff --git a/source/ps/Game.cpp b/source/ps/Game.cpp
+index 82eb88b469..d3a77195fa 100644
+--- a/source/ps/Game.cpp
++++ b/source/ps/Game.cpp
+@@ -77,27 +77,32 @@ const CStr CGame::EventNameSimulationUpdate = "SimulationUpdate";
+  * Constructor
+  *
+  **/
++namespace
++{
++Renderer::Backend::IDevice* GetDefaultGameViewDevice()
++{
++#if OS_EMSCRIPTEN
++	// The headless and visual Emscripten entry points share CGame.  Keep the
++	// default headless-safe; the visual entry point opts in explicitly through
++	// the device-taking constructor below.
++	return nullptr;
++#else
++	return CRenderer::IsInitialised() ? g_VideoMode.GetBackendDevice() : nullptr;
++#endif
++}
++}
++
+ CGame::CGame(bool replayLog, const SimulationDebugOptions debugOptions):
++	CGame(replayLog, debugOptions, GetDefaultGameViewDevice())
++{
++}
++
++CGame::CGame(bool replayLog, const SimulationDebugOptions debugOptions,
++	Renderer::Backend::IDevice* gameViewDevice):
+ 	m_World(new CWorld(*this)),
+ 	m_Simulation2{new CSimulation2{&m_World->GetUnitManager(), *g_ScriptContext, &m_World->GetTerrain(),
+ 		CSimulation2::DEFAULT_SCRIPTS, debugOptions}},
+-	// TODO: we need to remove that global dependency. Maybe the game view
+-	// should be created outside only if needed.
+-#if OS_EMSCRIPTEN
+-	// No CGameView in this target: the UnitManager never gets an
+-	// ObjectManager, so no actor or model is ever loaded and the simulation
+-	// stays identical to the headless golden runs. Rendering goes through a
+-	// minimal Scene in the entry point instead.
+-	//
+-	// This used to read `CRenderer::IsInitialised() &&
+-	// g_VideoMode.GetBackendDevice()`, which held only because the entry
+-	// point created the backend device behind CVideoMode's back. Once the
+-	// startup went through the real InitGraphics that pointer became valid
+-	// and actors started loading, so the condition has to be explicit.
+-	m_GameView(nullptr),
+-#else
+-	m_GameView(CRenderer::IsInitialised() ? new CGameView(g_VideoMode.GetBackendDevice(), this) : nullptr),
+-#endif
++	m_GameView(gameViewDevice ? new CGameView(gameViewDevice, this) : nullptr),
+ 	m_GameStarted(false),
+ 	m_CheatsEnabled(false),
+ 	m_Paused(false),
+diff --git a/source/ps/Game.h b/source/ps/Game.h
+index 6fcb45b44e..1c9f814cde 100644
+--- a/source/ps/Game.h
++++ b/source/ps/Game.h
+@@ -38,6 +38,7 @@ class CSimulation2;
+ class CTurnManager;
+ class CWorld;
+ class IReplayLogger;
++namespace Renderer::Backend { class IDevice; }
+ struct CColor;
+ 
+ /**
+@@ -90,6 +91,8 @@ class CGame
+ 
+ public:
+ 	CGame(bool replayLog, const SimulationDebugOptions debugOptions = {});
++	CGame(bool replayLog, const SimulationDebugOptions debugOptions,
++		Renderer::Backend::IDevice* gameViewDevice);
+ 	~CGame();
+ 
+ 	/**

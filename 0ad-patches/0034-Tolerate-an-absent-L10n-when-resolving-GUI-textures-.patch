@@ -1,0 +1,37 @@
+From 40230ebbd490067f9b8f7e505195779afd2256ec Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Tue, 21 Jul 2026 01:01:54 -0400
+Subject: [PATCH 34/92] Tolerate an absent L10n when resolving GUI textures in
+ GUIRenderer
+
+UpdateDrawCallCache localizes every sprite texture path through the
+g_L10n macro, i.e. L10n::GetSingleton(), which hits
+ENSURE(ms_singleton) on the first drawn sprite if the host never
+constructed L10n. Fall back to the unlocalized path via
+L10n::IsInitialised() instead. Any GUI host without localization
+(tests, the WASM visual harness where L10n's icu backend does not
+exist) benefits; upstream-report candidate alongside the
+JSInterface_L10n guard fix.
+---
+ source/gui/GUIRenderer.cpp | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/source/gui/GUIRenderer.cpp b/source/gui/GUIRenderer.cpp
+index 107bdd6812..9a9f3bc0e6 100644
+--- a/source/gui/GUIRenderer.cpp
++++ b/source/gui/GUIRenderer.cpp
+@@ -204,7 +204,13 @@ void GUIRenderer::UpdateDrawCallCache(const CGUI& pGUI, DrawCalls& Calls, const
+ 		bool hasTexture = false;
+ 		if (!(*cit)->m_TextureName.empty())
+ 		{
+-			CTextureProperties textureProps(g_L10n.LocalizePath((*cit)->m_TextureName));
++			// L10n is optional here: a GUI host that never constructed it
++			// (e.g. the wasm visual harness, where L10n's ICU backend is
++			// unavailable) would hit ENSURE(ms_singleton) through the g_L10n
++			// macro. Fall back to the unlocalized path in that case.
++			CTextureProperties textureProps(L10n::IsInitialised()
++				? g_L10n.LocalizePath((*cit)->m_TextureName)
++				: (*cit)->m_TextureName);
+ 			textureProps.SetAddressMode((*cit)->m_AddressMode);
+ 			textureProps.SetIgnoreQuality(true);
+ 			CTexturePtr texture = g_Renderer.GetTextureManager().CreateTexture(textureProps);

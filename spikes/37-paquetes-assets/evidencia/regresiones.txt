@@ -1,0 +1,8 @@
+verify_commands.txt 200
+REGRESSION OK (200/200)
+verify2_commands.txt 501
+REGRESSION OK (501/501)
+spike23_commands.txt 60
+REGRESSION OK (60/60)
+spike24b_commands.txt 60
+REGRESSION OK (60/60)

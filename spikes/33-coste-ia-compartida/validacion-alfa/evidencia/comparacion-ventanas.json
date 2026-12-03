@@ -1,0 +1,692 @@
+{
+  "reintento": {
+    "avanzada-base": {
+      "n": 1233,
+      "segundos": 29.983,
+      "p50": 17.7,
+      "p95": 65.4,
+      "p99": 146.0,
+      "max": 432.7,
+      "ge150": 11,
+      "exceso150_por_min": 1710.2,
+      "pausas_ge150": 11,
+      "exceso_ge150_ms": 854.6,
+      "tiempo_en_pausas_ge150_ms": 2504.6,
+      "turno_inicial": 5880,
+      "turno_final": 6021,
+      "turnos_avanzados": 141,
+      "visibilidad": [
+        [
+          726986.6999999955,
+          "visible",
+          true
+        ]
+      ],
+      "recursos_http": 0,
+      "ordenes_humanas": [
+        [
+          6,
+          {
+            "type": "gather",
+            "entities": [
+              151
+            ],
+            "target": 167,
+            "queued": false,
+            "pushFront": false,
+            "formation": "special/formations/null"
+          }
+        ],
+        [
+          11,
+          {
+            "type": "gather",
+            "entities": [
+              152
+            ],
+            "target": 927,
+            "queued": false,
+            "pushFront": false,
+            "formation": "special/formations/null"
+          }
+        ],
+        [
+          18,
+          {
+            "type": "construct",
+            "template": "structures/iber/house",
+            "x": 109.14874267578125,
+            "z": 231.28436279296875,
+            "angle": 2.356194490192345,
+            "actorSeed": 53135,
+            "entities": [
+              155
+            ],
+            "autorepair": true,
+            "autocontinue": true,
+            "queued": false,
+            "pushFront": false,
+            "formation": "special/formations/null"
+          }
+        ],
+        [
+          534,
+          {
+            "type": "walk",
+            "entities": [
+              155
+            ],
+            "x": 415.04345703125,
+            "z": 280.4347839355469,
+            "queued": false,
+            "pushFront": false,
+            "formation": "special/formations/box"
+          }
+        ]
+      ]
+    }
+  },
+  "base1": {
+    "avanzada-base": {
+      "n": 1231,
+      "segundos": 29.97,
+      "p50": 17.6,
+      "p95": 60.9,
+      "p99": 224.0,
+      "max": 477.3,
+      "ge150": 17,
+      "exceso150_por_min": 3307.5,
+      "pausas_ge150": 17,
+      "exceso_ge150_ms": 1652.1,
+      "tiempo_en_pausas_ge150_ms": 4202.1,
+      "turno_inicial": 5880,
+      "turno_final": 6016,
+      "turnos_avanzados": 136,
+      "visibilidad": [
+        [
+          1772970.7000000002,
+          "visible",
+          true
+        ]
+      ],
+      "recursos_http": 0,
+      "ordenes_humanas": [
+        [
+          6,
+          {
+            "type": "gather",
+            "entities": [
+              151
+            ],
+            "target": 167,
+            "queued": false,
+            "pushFront": false,
+            "formation": "special/formations/null"
+          }
+        ],
+        [
+          11,
+          {
+            "type": "gather",
+            "entities": [
+              152
+            ],
+            "target": 927,
+            "queued": false,
+            "pushFront": false,
+            "formation": "special/formations/null"
+          }
+        ],
+        [
+          18,
+          {
+            "type": "construct",
+            "template": "structures/iber/house",
+            "x": 109.14874267578125,
+            "z": 231.28436279296875,
+            "angle": 2.356194490192345,
+            "actorSeed": 28487,
+            "entities": [
+              155
+            ],
+            "autorepair": true,
+            "autocontinue": true,
+            "queued": false,
+            "pushFront": false,
+            "formation": "special/formations/null"
+          }
+        ],
+        [
+          532,
+          {
+            "type": "walk",
+            "entities": [
+              155
+            ],
+            "x": 415.04345703125,
+            "z": 280.4347839355469,
+            "queued": false,
+            "pushFront": false,
+            "formation": "special/formations/box"
+          }
+        ]
+      ]
+    }
+  },
+  "base2": {
+    "avanzada-base": {
+      "n": 1213,
+      "segundos": 29.99,
+      "p50": 17.7,
+      "p95": 64.3,
+      "p99": 223.3,
+      "max": 324.5,
+      "ge150": 19,
+      "exceso150_por_min": 3312.7,
+      "pausas_ge150": 19,
+      "exceso_ge150_ms": 1655.8,
+      "tiempo_en_pausas_ge150_ms": 4505.8,
+      "turno_inicial": 5880,
+      "turno_final": 6016,
+      "turnos_avanzados": 136,
+      "visibilidad": [
+        [
+          774985.3000000007,
+          "visible",
+          true
+        ]
+      ],
+      "recursos_http": 0,
+      "ordenes_humanas": [
+        [
+          8,
+          {
+            "type": "gather",
+            "entities": [
+              151
+            ],
+            "target": 167,
+            "queued": false,
+            "pushFront": false,
+            "formation": "special/formations/null"
+          }
+        ],
+        [
+          13,
+          {
+            "type": "gather",
+            "entities": [
+              152
+            ],
+            "target": 927,
+            "queued": false,
+            "pushFront": false,
+            "formation": "special/formations/null"
+          }
+        ],
+        [
+          19,
+          {
+            "type": "construct",
+            "template": "structures/iber/house",
+            "x": 109.14874267578125,
+            "z": 231.28436279296875,
+            "angle": 2.356194490192345,
+            "actorSeed": 33778,
+            "entities": [
+              155
+            ],
+            "autorepair": true,
+            "autocontinue": true,
+            "queued": false,
+            "pushFront": false,
+            "formation": "special/formations/null"
+          }
+        ],
+        [
+          534,
+          {
+            "type": "walk",
+            "entities": [
+              155
+            ],
+            "x": 415.04345703125,
+            "z": 280.4347839355469,
+            "queued": false,
+            "pushFront": false,
+            "formation": "special/formations/box"
+          }
+        ]
+      ]
+    },
+    "avanzada-repeticion-base": {
+      "n": 1116,
+      "segundos": 30.02,
+      "p50": 17.7,
+      "p95": 65.9,
+      "p99": 257.9,
+      "max": 476.7,
+      "ge150": 26,
+      "exceso150_por_min": 6484.8,
+      "pausas_ge150": 26,
+      "exceso_ge150_ms": 3244.6,
+      "tiempo_en_pausas_ge150_ms": 7144.6,
+      "turno_inicial": 6035,
+      "turno_final": 6163,
+      "turnos_avanzados": 128,
+      "visibilidad": [
+        [
+          818912.9000000004,
+          "visible",
+          true
+        ]
+      ],
+      "recursos_http": 0,
+      "ordenes_humanas": [
+        [
+          8,
+          {
+            "type": "gather",
+            "entities": [
+              151
+            ],
+            "target": 167,
+            "queued": false,
+            "pushFront": false,
+            "formation": "special/formations/null"
+          }
+        ],
+        [
+          13,
+          {
+            "type": "gather",
+            "entities": [
+              152
+            ],
+            "target": 927,
+            "queued": false,
+            "pushFront": false,
+            "formation": "special/formations/null"
+          }
+        ],
+        [
+          19,
+          {
+            "type": "construct",
+            "template": "structures/iber/house",
+            "x": 109.14874267578125,
+            "z": 231.28436279296875,
+            "angle": 2.356194490192345,
+            "actorSeed": 33778,
+            "entities": [
+              155
+            ],
+            "autorepair": true,
+            "autocontinue": true,
+            "queued": false,
+            "pushFront": false,
+            "formation": "special/formations/null"
+          }
+        ],
+        [
+          534,
+          {
+            "type": "walk",
+            "entities": [
+              155
+            ],
+            "x": 415.04345703125,
+            "z": 280.4347839355469,
+            "queued": false,
+            "pushFront": false,
+            "formation": "special/formations/box"
+          }
+        ]
+      ]
+    }
+  },
+  "mapas2": {
+    "avanzada-base": {
+      "n": 1195,
+      "segundos": 29.954,
+      "p50": 17.6,
+      "p95": 77.0,
+      "p99": 149.8,
+      "max": 459.4,
+      "ge150": 11,
+      "exceso150_por_min": 2259.0,
+      "pausas_ge150": 11,
+      "exceso_ge150_ms": 1127.8,
+      "tiempo_en_pausas_ge150_ms": 2777.8,
+      "turno_inicial": 5880,
+      "turno_final": 6018,
+      "turnos_avanzados": 138,
+      "visibilidad": [
+        [
+          752367.9000000004,
+          "visible",
+          true
+        ]
+      ],
+      "recursos_http": 0,
+      "ordenes_humanas": [
+        [
+          7,
+          {
+            "type": "gather",
+            "entities": [
+              151
+            ],
+            "target": 167,
+            "queued": false,
+            "pushFront": false,
+            "formation": "special/formations/null"
+          }
+        ],
+        [
+          12,
+          {
+            "type": "gather",
+            "entities": [
+              152
+            ],
+            "target": 927,
+            "queued": false,
+            "pushFront": false,
+            "formation": "special/formations/null"
+          }
+        ],
+        [
+          19,
+          {
+            "type": "construct",
+            "template": "structures/iber/house",
+            "x": 109.14874267578125,
+            "z": 231.28436279296875,
+            "angle": 2.356194490192345,
+            "actorSeed": 8550,
+            "entities": [
+              155
+            ],
+            "autorepair": true,
+            "autocontinue": true,
+            "queued": false,
+            "pushFront": false,
+            "formation": "special/formations/null"
+          }
+        ],
+        [
+          532,
+          {
+            "type": "walk",
+            "entities": [
+              155
+            ],
+            "x": 415.04345703125,
+            "z": 280.4347839355469,
+            "queued": false,
+            "pushFront": false,
+            "formation": "special/formations/box"
+          }
+        ]
+      ]
+    },
+    "avanzada-repeticion-base": {
+      "n": 1272,
+      "segundos": 29.883,
+      "p50": 17.5,
+      "p95": 57.7,
+      "p99": 136.7,
+      "max": 458.2,
+      "ge150": 8,
+      "exceso150_por_min": 1734.8,
+      "pausas_ge150": 8,
+      "exceso_ge150_ms": 864.0,
+      "tiempo_en_pausas_ge150_ms": 2064.0,
+      "turno_inicial": 6035,
+      "turno_final": 6175,
+      "turnos_avanzados": 140,
+      "visibilidad": [
+        [
+          797851.5999999996,
+          "visible",
+          true
+        ]
+      ],
+      "recursos_http": 0,
+      "ordenes_humanas": [
+        [
+          7,
+          {
+            "type": "gather",
+            "entities": [
+              151
+            ],
+            "target": 167,
+            "queued": false,
+            "pushFront": false,
+            "formation": "special/formations/null"
+          }
+        ],
+        [
+          12,
+          {
+            "type": "gather",
+            "entities": [
+              152
+            ],
+            "target": 927,
+            "queued": false,
+            "pushFront": false,
+            "formation": "special/formations/null"
+          }
+        ],
+        [
+          19,
+          {
+            "type": "construct",
+            "template": "structures/iber/house",
+            "x": 109.14874267578125,
+            "z": 231.28436279296875,
+            "angle": 2.356194490192345,
+            "actorSeed": 8550,
+            "entities": [
+              155
+            ],
+            "autorepair": true,
+            "autocontinue": true,
+            "queued": false,
+            "pushFront": false,
+            "formation": "special/formations/null"
+          }
+        ],
+        [
+          532,
+          {
+            "type": "walk",
+            "entities": [
+              155
+            ],
+            "x": 415.04345703125,
+            "z": 280.4347839355469,
+            "queued": false,
+            "pushFront": false,
+            "formation": "special/formations/box"
+          }
+        ]
+      ]
+    }
+  },
+  "mapas3": {
+    "avanzada-base": {
+      "n": 1219,
+      "segundos": 29.936,
+      "p50": 17.8,
+      "p95": 69.6,
+      "p99": 163.1,
+      "max": 346.0,
+      "ge150": 17,
+      "exceso150_por_min": 2004.5,
+      "pausas_ge150": 17,
+      "exceso_ge150_ms": 1000.1,
+      "tiempo_en_pausas_ge150_ms": 3550.1,
+      "turno_inicial": 5880,
+      "turno_final": 6019,
+      "turnos_avanzados": 139,
+      "visibilidad": [
+        [
+          724085.1999999993,
+          "visible",
+          true
+        ]
+      ],
+      "recursos_http": 0,
+      "ordenes_humanas": [
+        [
+          6,
+          {
+            "type": "gather",
+            "entities": [
+              151
+            ],
+            "target": 167,
+            "queued": false,
+            "pushFront": false,
+            "formation": "special/formations/null"
+          }
+        ],
+        [
+          10,
+          {
+            "type": "gather",
+            "entities": [
+              152
+            ],
+            "target": 927,
+            "queued": false,
+            "pushFront": false,
+            "formation": "special/formations/null"
+          }
+        ],
+        [
+          17,
+          {
+            "type": "construct",
+            "template": "structures/iber/house",
+            "x": 109.14874267578125,
+            "z": 231.28436279296875,
+            "angle": 2.356194490192345,
+            "actorSeed": 19659,
+            "entities": [
+              155
+            ],
+            "autorepair": true,
+            "autocontinue": true,
+            "queued": false,
+            "pushFront": false,
+            "formation": "special/formations/null"
+          }
+        ],
+        [
+          533,
+          {
+            "type": "walk",
+            "entities": [
+              155
+            ],
+            "x": 415.04345703125,
+            "z": 280.4347839355469,
+            "queued": false,
+            "pushFront": false,
+            "formation": "special/formations/box"
+          }
+        ]
+      ]
+    },
+    "avanzada-repeticion-base": {
+      "n": 1241,
+      "segundos": 29.775,
+      "p50": 17.7,
+      "p95": 63.2,
+      "p99": 138.5,
+      "max": 465.7,
+      "ge150": 7,
+      "exceso150_por_min": 1108.9,
+      "pausas_ge150": 7,
+      "exceso_ge150_ms": 550.3,
+      "tiempo_en_pausas_ge150_ms": 1600.3,
+      "turno_inicial": 6035,
+      "turno_final": 6175,
+      "turnos_avanzados": 140,
+      "visibilidad": [
+        [
+          769049.4000000004,
+          "visible",
+          true
+        ]
+      ],
+      "recursos_http": 0,
+      "ordenes_humanas": [
+        [
+          6,
+          {
+            "type": "gather",
+            "entities": [
+              151
+            ],
+            "target": 167,
+            "queued": false,
+            "pushFront": false,
+            "formation": "special/formations/null"
+          }
+        ],
+        [
+          10,
+          {
+            "type": "gather",
+            "entities": [
+              152
+            ],
+            "target": 927,
+            "queued": false,
+            "pushFront": false,
+            "formation": "special/formations/null"
+          }
+        ],
+        [
+          17,
+          {
+            "type": "construct",
+            "template": "structures/iber/house",
+            "x": 109.14874267578125,
+            "z": 231.28436279296875,
+            "angle": 2.356194490192345,
+            "actorSeed": 19659,
+            "entities": [
+              155
+            ],
+            "autorepair": true,
+            "autocontinue": true,
+            "queued": false,
+            "pushFront": false,
+            "formation": "special/formations/null"
+          }
+        ],
+        [
+          533,
+          {
+            "type": "walk",
+            "entities": [
+              155
+            ],
+            "x": 415.04345703125,
+            "z": 280.4347839355469,
+            "queued": false,
+            "pushFront": false,
+            "formation": "special/formations/box"
+          }
+        ]
+      ]
+    }
+  }
+}

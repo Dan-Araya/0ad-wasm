@@ -1,0 +1,35 @@
+From 4fc795ac6c76a6e78605acf1a42b820c6e331131 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Tue, 1 Dec 2026 18:01:20 -0300
+Subject: [PATCH] Notify the browser when the main menu is active
+
+---
+ source/main_wasm_visual.cpp | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/source/main_wasm_visual.cpp b/source/main_wasm_visual.cpp
+index 565bbded87..227cb3dc51 100644
+--- a/source/main_wasm_visual.cpp
++++ b/source/main_wasm_visual.cpp
+@@ -253,6 +253,7 @@ struct VisualState
+ 	// it failed to find, so with -asset-probe every miss is reported once,
+ 	// tagged with the page that was on screen when it happened.
+ 	bool assetProbe = false;
++	bool mainMenuVisible = false;
+ 	std::string assetProbeScene;
+ };
+ 
+@@ -1588,6 +1589,13 @@ void MainLoopIteration()
+ 	if (g_GUI && g_GUI->TickObjects().has_value())
+ 		debug_printf("SPIKE: GUI page closed (msgbox promise resolved)\n");
+ 
++	const bool mainMenuVisible = g_GUI && g_GUI->GetActivePageName() == L"page_pregame.xml";
++	if (mainMenuVisible != g_State->mainMenuVisible)
++	{
++		g_State->mainMenuVisible = mainMenuVisible;
++		MAIN_THREAD_EM_ASM({ Module.onWasmMainMenu?.(!!$0); }, static_cast<int>(mainMenuVisible));
++	}
++
+ 	if (g_GUI && g_GUI->GetPageCount() != g_State->guiPageCount)
+ 	{
+ 		g_State->guiPageCount = g_GUI->GetPageCount();

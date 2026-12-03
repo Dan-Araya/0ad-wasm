@@ -1,0 +1,40 @@
+From 849515097aaa93693c600e8ce50db13d672b37a2 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 11 Jul 2026 21:59:52 -0400
+Subject: [PATCH 02/92] Disable Ion/Baseline JIT and off-thread compilation
+
+jit-off experiment from spike 01: the native reference binary used for
+the WASM hash comparison (pyrogenesis-proxy-wasm-jit-off) was built with
+Ion, Baseline and off-thread Ion compilation disabled, matching the WASM
+build where SpiderMonkey has no JIT backend. Upstream ships these
+enabled.
+
+Backed up as 0ad-patches/0002-scriptcontext-disable-jit.patch in the
+wrapper repo.
+---
+ source/scriptinterface/ScriptContext.cpp | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/source/scriptinterface/ScriptContext.cpp b/source/scriptinterface/ScriptContext.cpp
+index e36d1edb00..872d03de03 100644
+--- a/source/scriptinterface/ScriptContext.cpp
++++ b/source/scriptinterface/ScriptContext.cpp
+@@ -135,15 +135,15 @@ ScriptContext::ScriptContext(int contextSize, uint32_t heapGrowthBytesGCTrigger)
+ 	JS_SetGCParameter(m_cx, JSGC_MIN_LAST_DITCH_GC_PERIOD, 0);
+ 
+ 
+-	JS_SetOffthreadIonCompilationEnabled(m_cx, true);
++	JS_SetOffthreadIonCompilationEnabled(m_cx, false);
+ 
+ 	// For GC debugging:
+ 	// JS_SetGCZeal(m_cx, 2, JS_DEFAULT_ZEAL_FREQ);
+ 
+ 	JS_SetContextPrivate(m_cx, nullptr);
+ 
+-	JS_SetGlobalJitCompilerOption(m_cx, JSJITCOMPILER_ION_ENABLE, 1);
+-	JS_SetGlobalJitCompilerOption(m_cx, JSJITCOMPILER_BASELINE_ENABLE, 1);
++	JS_SetGlobalJitCompilerOption(m_cx, JSJITCOMPILER_ION_ENABLE, 0);
++	JS_SetGlobalJitCompilerOption(m_cx, JSJITCOMPILER_BASELINE_ENABLE, 0);
+ 
+ 	// Turn off Spectre mitigations - this is a huge speedup on JS code, particularly JS -> C++ calls.
+ 	JS_SetGlobalJitCompilerOption(m_cx, JSJITCOMPILER_SPECTRE_JIT_TO_CXX_CALLS, 0);

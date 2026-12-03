@@ -1,0 +1,28 @@
+From 2f79f11df8978d4a4615f86927a19c2ea6c4596d Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 5 Sep 2026 11:55:05 -0400
+Subject: [PATCH 77/92] Emscripten assets: gamesetup profile
+
+A match started from the main menu opens the setup and loading pages and then
+the session page, and generates the map itself, so its profile pulls the whole
+simulation closure the replay group already measures.
+---
+ source/lib/sysdep/os/emscripten/http_asset_loader.js | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/source/lib/sysdep/os/emscripten/http_asset_loader.js b/source/lib/sysdep/os/emscripten/http_asset_loader.js
+index d145310136..903dd6fc15 100644
+--- a/source/lib/sysdep/os/emscripten/http_asset_loader.js
++++ b/source/lib/sysdep/os/emscripten/http_asset_loader.js
+@@ -127,6 +127,11 @@ function wasmRequestedProfiles(index)
+ 	// that actually open it.
+ 	if (args.some(arg => arg === "-session-gui"))
+ 		profiles.push("session");
++	// A match started from the main menu opens the setup and loading pages and
++	// then the session page, and generates the map itself: its profile pulls
++	// the whole simulation closure the replay group already measures.
++	if (args.some(arg => arg === "-gamesetup"))
++		profiles.push("gamesetup");
+ 	return profiles.filter(profile => index.profiles[profile]);
+ }
+ 

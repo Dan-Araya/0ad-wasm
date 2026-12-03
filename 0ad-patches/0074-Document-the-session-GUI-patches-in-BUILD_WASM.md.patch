@@ -1,0 +1,69 @@
+From 11013b4903fe5c4763dc74b29bf5faf6ed315fc3 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 5 Sep 2026 01:16:43 -0400
+Subject: [PATCH 74/92] Document the session-GUI patches in BUILD_WASM.md
+
+Records Spike 24B in the series: what -session-gui opens, why the observers
+hang off g_UnitActions instead of Engine.*, why the passive diagnostic shares
+the existing handler, the `session` asset profile, and the fourth regression
+replay. Also replaces the "pending" entry about replacing the deterministic
+preselection, which this cut closes, with what actually remains: the session
+panels still draw with the replacement texture.
+---
+ BUILD_WASM.md | 29 +++++++++++++++++++++++++----
+ 1 file changed, 25 insertions(+), 4 deletions(-)
+
+diff --git a/BUILD_WASM.md b/BUILD_WASM.md
+index c39878e584..79edc61e43 100644
+--- a/BUILD_WASM.md
++++ b/BUILD_WASM.md
+@@ -266,6 +266,27 @@ este doc): ver
+   Spike 23; visual y headless conservan 60/200/501, y la cámara Chrome vuelve
+   a pasar. Los props opcionales del resto de variantes y `page_session.xml`
+   quedan fuera del corte. Ver `../spikes/SPIKE_UNIDAD_ANIMADA.md`.
++- **Spike 24B, selección de sesión (2026-09-05):** el flag opt-in
++  `-session-gui` (que exige `-command-probe`) abre `page_session.xml` del mod
++  `public` en cuanto la sesión viva ha arrancado, con el `initData` mínimo de
++  una partida local. Con él, el handler nativo del Spike 23 deja de interceptar:
++  solo observa. La entidad ordenada ya no la elige este archivo, sale de
++  `Engine.PickEntityAtPoint` → `g_Selection` dentro de `handleInputBeforeGui`, y
++  la orden de `unit_actions.js["move"].execute` → `Engine.PostNetworkCommand` →
++  `ICmpCommandQueue`. Como las funciones `Engine.*` se registran
++  `JSPROP_READONLY | JSPROP_PERMANENT`, el entry point envuelve la tabla
++  `g_UnitActions` del propio mod para leer la decisión y delega siempre en la
++  función original; cada frame relee `g_Selection` y libera la barrera del turno
++  50 cuando el mod publica. Un diagnóstico pasivo dentro del mismo handler
++  —la pila de `in_add_handler` tiene diez huecos y `InitInput` los llena—
++  reporta el píxel que entregó SDL, el resultado del picker y la proyección de
++  la entidad enmarcada. El cargador HTTP gana el perfil `session`, que solo se
++  pide con `-session-gui`. Resultado: los 50 hashes previos a la orden son
++  byte a byte los del Spike 23 (la GUI de sesión es inerte para la simulación),
++  el replay nuevo reproduce 60/60 en nativo, headless y visual, y los goldens
++  siguen 200/200 y 501/501. Reserva: los paneles se dibujan con la textura de
++  reemplazo salvo las tres máscaras de ratón del minimapa. Ver
++  `../spikes/SPIKE_SELECCION_SESION.md`.
+ 
+ ## Cómo construir
+ 
+@@ -335,6 +356,7 @@ link headless; sus globales los aporta `../wasm-libs/stubs/PlatformStubs.cpp`).
+ bash wasm-libs/verify.sh                          # mainland, 200 turnos
+ bash wasm-libs/verify.sh verify2_commands.txt 501 # anatolian, 501 turnos
+ bash wasm-libs/verify.sh spike23_commands.txt 60  # comando humano, 60 turnos
++bash wasm-libs/verify.sh spike24b_commands.txt 60 # orden desde la GUI, 60 turnos
+ ```
+ 
+ Reproducen los replays congelados con los hashes golden nativos incrustados
+@@ -344,10 +366,9 @@ Goldens congelados en `../wasm-libs/hash-comparison/GOLDEN*_native.txt`
+ 
+ ## Pendiente (fuera del alcance headless)
+ 
+-- Sustituir la preselección determinista del probe por `page_session.xml`,
+-  selección real y el flujo GUI completo de órdenes. El gesto ya alcanza el
+-  `TurnManager` y se reproduce entre arquitecturas, pero todavía no nace en la
+-  interfaz de sesión del mod.
++- Completar la GUI de sesión: paneles, minimapa y arte propio. Hoy la página
++  abre, selecciona y ordena, pero solo entran en el perfil las tres máscaras de
++  ratón del minimapa; el resto se dibuja con la textura de reemplazo.
+ - Completar actores por escenas. El perfil actual garantiza el actor estático
+   de pasto y una ciudadana ibera con skinning/animación real; el resto de
+   unidades, edificios y props del replay registra ausencias conocidas.

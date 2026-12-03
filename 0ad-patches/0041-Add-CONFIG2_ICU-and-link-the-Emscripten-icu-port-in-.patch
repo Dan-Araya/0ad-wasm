@@ -1,0 +1,150 @@
+From b08e39f1fefb6a3bc1b1e93da808a1f516316d79 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Wed, 5 Aug 2026 02:28:34 -0400
+Subject: [PATCH 41/92] Add CONFIG2_ICU and link the Emscripten icu port in the
+ visual build
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The visual WASM build needs a real icu: without one, no member of L10n may
+become live code, which is why the GUI spike had to register identity
+Translate functions (see JSInterface_L10n.cpp). OS_EMSCRIPTEN is the wrong
+axis for that decision now — the visual build has icu and the headless
+replay does not, and both are Emscripten — so this adds the feature flag
+the rest of the engine already uses for optional dependencies:
+CONFIG2_ICU, defaulting to 1 like CONFIG2_AUDIO and friends, and set to 0
+by premake for the headless target (the replay never instantiates L10n, so
+the port would be dead weight there).
+
+The visual target gets the official Emscripten port (-sUSE_ICU=1 → icu4c
+68.2). It is older than the native oracle's 74.2, but 0 A.D. only uses
+long-stable API (icu::Locale, DateFormat/NumberFormat/Calendar,
+UnicodeString), and it builds against stubdata: enough for everything
+L10n's locale handling does, while the resource-backed formatters report
+U_MISSING_RESOURCE_ERROR.
+
+The port's headers must come in as -I rather than -isystem. icu versions
+its namespace, and the spike 03 sysroot that every header-only lib pulls
+in also carries the native icu 74 headers; since a compiler searches all
+-I directories before any -isystem one, the objects would otherwise be
+compiled against icu 74 and reference icu_74:: symbols the 68.2 archives
+do not define. wasm-libs/icu-include exposes nothing but unicode/, in the
+category that wins.
+---
+ build/premake/emscripten5.lua | 47 ++++++++++++++++++++++++++++++++---
+ build/premake/premake5.lua    |  7 ++++++
+ source/lib/config2.h          | 10 ++++++++
+ 3 files changed, 60 insertions(+), 4 deletions(-)
+
+diff --git a/build/premake/emscripten5.lua b/build/premake/emscripten5.lua
+index 82beeb3dee..761f6f478a 100644
+--- a/build/premake/emscripten5.lua
++++ b/build/premake/emscripten5.lua
+@@ -68,9 +68,10 @@ function emscripten_setup_main_exe()
+ 		"-sSTACK_SIZE=8388608",
+ 		"-sINITIAL_MEMORY=536870912",
+ 		"-sALLOW_MEMORY_GROWTH=1",
+-		-- icu/curl/enet/sodium symbols stay undefined by design
+-		-- (header-only, unreached in the replay; freetype is real in
+-		-- visual mode). A *forgotten source file* is caught by premake's
++		-- curl/enet/sodium symbols stay undefined by design (header-only,
++		-- unreached in the replay; freetype and icu are real ports in
++		-- visual mode, and icu is compiled out of the headless build by
++		-- CONFIG2_ICU=0). A *forgotten source file* is caught by premake's
+ 		-- computed file list instead.
+ 		"-sERROR_ON_UNDEFINED_SYMBOLS=0",
+ 	}
+@@ -105,7 +106,6 @@ end
+ -- exists (yet) and the replay never reaches its code.
+ extern_lib_defs.boost = { compile_settings = emscripten_sysroot_includes }
+ extern_lib_defs.enet = { compile_settings = emscripten_sysroot_includes }
+-extern_lib_defs.icu = { compile_settings = emscripten_sysroot_includes }
+ extern_lib_defs.libcurl = { compile_settings = emscripten_sysroot_includes }
+ extern_lib_defs.libsodium = { compile_settings = emscripten_sysroot_includes }
+ 
+@@ -172,6 +172,45 @@ extern_lib_defs.vorbis = {}    -- CONFIG2_AUDIO=0
+ extern_lib_defs.miniupnpc = {} -- CONFIG2_MINIUPNPC=0
+ extern_lib_defs.valgrind = {}
+ 
++-- icu. Visual: the official Emscripten port (-sUSE_ICU=1 → icu4c 68.2,
++-- older than the native oracle's 74.2, but 0 A.D. only uses long-stable API:
++-- icu::Locale, DateFormat/NumberFormat/Calendar and UnicodeString). It gives
++-- L10n a real locale implementation, so the GUI runs the engine's actual
++-- translation path (tinygettext dictionaries) instead of identity stubs.
++--
++-- The port builds against stubdata (no icu data archive), which is enough for
++-- everything L10n does with a locale — Locale parsing, the available-locale
++-- list, dictionary fallback — but leaves the resource-backed formatters
++-- (date/number) without data. CONFIG2_ICU stays 1 here regardless: the
++-- formatters are reachable but report U_MISSING_RESOURCE_ERROR, which is a
++-- runtime concern, not a link-time one (see SPIKE_ICU.md).
++--
++-- Headless links no icu at all (CONFIG2_ICU=0 in premake5.lua): L10n is never
++-- instantiated in the replay, so the port would be dead weight.
++extern_lib_defs.icu = {
++	compile_settings = function()
++		if _OPTIONS["emscripten"] == "visual" then
++			buildoptions { "-sUSE_ICU=1" }
++			-- -I, not externalincludedirs (-isystem), and pointing at a
++			-- directory that exposes nothing but unicode/: the spike 03
++			-- sysroot every header-only lib pulls in also carries the
++			-- native icu 74 headers, and a compiler searches every -I
++			-- before any -isystem. Without this the objects would be
++			-- compiled against icu 74 headers and reference icu_74::
++			-- symbols that the port's 68.2 archives do not define
++			-- ("undefined symbol: vtable for icu_74::UnicodeString").
++			includedirs { wasm_libs.."/icu-include" }
++		else
++			emscripten_sysroot_includes()
++		end
++	end,
++	link_settings = function()
++		if _OPTIONS["emscripten"] == "visual" then
++			linkoptions { "-sUSE_ICU=1" }
++		end
++	end,
++}
++
+ -- FreeType. Visual: the official Emscripten port (-sUSE_FREETYPE=1 →
+ -- FreeType 2.13.3, the same family as the native oracle's system freetype)
+ -- provides both the headers and the real wasm32 library; it rasterizes
+diff --git a/build/premake/premake5.lua b/build/premake/premake5.lua
+index 20ab1663d4..9bc5afc44c 100644
+--- a/build/premake/premake5.lua
++++ b/build/premake/premake5.lua
+@@ -287,6 +287,13 @@ function project_set_build_flags()
+ 
+ 	if _OPTIONS["emscripten"] then
+ 		emscripten_set_build_flags()
++		-- Only the visual build links an icu (the Emscripten port, see
++		-- emscripten5.lua); the headless replay never instantiates L10n, so
++		-- it keeps icu header-only with every icu-touching member of L10n
++		-- compiled out.
++		if _OPTIONS["emscripten"] ~= "visual" then
++			defines { "CONFIG2_ICU=0" }
++		end
+ 	end
+ 
+ 	if mozjs_is_debug_build then
+diff --git a/source/lib/config2.h b/source/lib/config2.h
+index ca5161ec96..a0d3475836 100644
+--- a/source/lib/config2.h
++++ b/source/lib/config2.h
+@@ -82,6 +82,16 @@
+ # define CONFIG2_NVTT 1
+ #endif
+ 
++// allow use of the icu internationalization APIs (L10n's locale handling and
++// its date/number formatting). Disabling it keeps every icu-touching member of
++// L10n out of live code, which a build without an icu library for its target
++// requires: undefined FUNCTIONS become aborting stubs under
++// -sERROR_ON_UNDEFINED_SYMBOLS=0, but the undefined DATA symbols (icu vtables)
++// are hard link errors as soon as a referencing section survives section GC.
++#ifndef CONFIG2_ICU
++# define CONFIG2_ICU 1
++#endif
++
+ // allow use of lobby
+ #ifndef CONFIG2_LOBBY
+ # define CONFIG2_LOBBY 1

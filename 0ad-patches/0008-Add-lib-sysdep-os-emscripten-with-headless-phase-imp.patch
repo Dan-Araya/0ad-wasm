@@ -1,0 +1,169 @@
+From 24cec668a69f821be4f7bf86abdfbb2bb7facc7c Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 11 Jul 2026 22:34:04 -0400
+Subject: [PATCH 08/92] Add lib/sysdep/os/emscripten with headless-phase
+ implementations
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+New per-OS directory following the existing layout (<os>.cpp for sys_*,
+<x>dbg.cpp for the debug backend, a dir_watch implementation):
+
+- emscripten.cpp: sys_ExecutablePathname() returns the canonical MEMFS
+  mount location /system/pyrogenesis (argv[0] under node/browsers is
+  not a usable path; Paths::Root() strips two components and verifies
+  existence, giving /data as the data root).
+- edbg.cpp: debug_DumpStack reports an empty trace (no native unwind);
+  debug_SetThreadName is a no-op (single-threaded, no debugger).
+- edir_watch.cpp: inert watches; MEMFS has no change notification.
+
+Scope is exactly what the headless replay needs — the symbols that were
+previously provided by out-of-tree link stubs (wasm-libs/stubs/
+PlatformStubs.cpp). Basenames are prefixed (edbg, edir_watch) to stay
+unique across per-OS dirs. The premake sysdep_dirs table has no
+emscripten target yet; the WASM build script compiles this directory
+directly.
+---
+ source/lib/sysdep/os/emscripten/edbg.cpp      | 40 +++++++++++++++++++
+ .../lib/sysdep/os/emscripten/edir_watch.cpp   | 39 ++++++++++++++++++
+ .../lib/sysdep/os/emscripten/emscripten.cpp   | 37 +++++++++++++++++
+ 3 files changed, 116 insertions(+)
+ create mode 100644 source/lib/sysdep/os/emscripten/edbg.cpp
+ create mode 100644 source/lib/sysdep/os/emscripten/edir_watch.cpp
+ create mode 100644 source/lib/sysdep/os/emscripten/emscripten.cpp
+
+diff --git a/source/lib/sysdep/os/emscripten/edbg.cpp b/source/lib/sysdep/os/emscripten/edbg.cpp
+new file mode 100644
+index 0000000000..53c7bd7b32
+--- /dev/null
++++ b/source/lib/sysdep/os/emscripten/edbg.cpp
+@@ -0,0 +1,40 @@
++/* Copyright (C) 2026 Wildfire Games.
++ *
++ * Permission is hereby granted, free of charge, to any person obtaining
++ * a copy of this software and associated documentation files (the
++ * "Software"), to deal in the Software without restriction, including
++ * without limitation the rights to use, copy, modify, merge, publish,
++ * distribute, sublicense, and/or sell copies of the Software, and to
++ * permit persons to whom the Software is furnished to do so, subject to
++ * the following conditions:
++ *
++ * The above copyright notice and this permission notice shall be included
++ * in all copies or substantial portions of the Software.
++ *
++ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
++ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
++ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
++ * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
++ * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
++ * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
++ * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
++ */
++
++#include "precompiled.h"
++
++#include "lib/debug.h"
++
++// No stack walking without native unwind support; report an empty trace
++// (callers append it to the error text).
++Status debug_DumpStack(wchar_t* buf, size_t maxChars, void* /*context*/, const wchar_t* /*lastFuncToSkip*/)
++{
++	if (maxChars > 0)
++		buf[0] = L'\0';
++	return INFO::OK;
++}
++
++// Single-threaded environment without a native debugger; thread names are
++// moot.
++void debug_SetThreadName(const char* /*name*/)
++{
++}
+diff --git a/source/lib/sysdep/os/emscripten/edir_watch.cpp b/source/lib/sysdep/os/emscripten/edir_watch.cpp
+new file mode 100644
+index 0000000000..e6472d3e2e
+--- /dev/null
++++ b/source/lib/sysdep/os/emscripten/edir_watch.cpp
+@@ -0,0 +1,39 @@
++/* Copyright (C) 2026 Wildfire Games.
++ *
++ * Permission is hereby granted, free of charge, to any person obtaining
++ * a copy of this software and associated documentation files (the
++ * "Software"), to deal in the Software without restriction, including
++ * without limitation the rights to use, copy, modify, merge, publish,
++ * distribute, sublicense, and/or sell copies of the Software, and to
++ * permit persons to whom the Software is furnished to do so, subject to
++ * the following conditions:
++ *
++ * The above copyright notice and this permission notice shall be included
++ * in all copies or substantial portions of the Software.
++ *
++ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
++ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
++ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
++ * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
++ * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
++ * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
++ * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
++ */
++
++#include "precompiled.h"
++
++#include "lib/sysdep/dir_watch.h"
++
++// MEMFS provides no change notification; hot-reloading stays inert.
++
++Status dir_watch_Add(const OsPath& /*path*/, PDirWatch& dirWatch)
++{
++	dirWatch.reset();
++	return INFO::OK;
++}
++
++Status dir_watch_Poll(DirWatchNotifications& notifications)
++{
++	notifications.clear();
++	return INFO::OK;
++}
+diff --git a/source/lib/sysdep/os/emscripten/emscripten.cpp b/source/lib/sysdep/os/emscripten/emscripten.cpp
+new file mode 100644
+index 0000000000..6eb83b01df
+--- /dev/null
++++ b/source/lib/sysdep/os/emscripten/emscripten.cpp
+@@ -0,0 +1,37 @@
++/* Copyright (C) 2026 Wildfire Games.
++ *
++ * Permission is hereby granted, free of charge, to any person obtaining
++ * a copy of this software and associated documentation files (the
++ * "Software"), to deal in the Software without restriction, including
++ * without limitation the rights to use, copy, modify, merge, publish,
++ * distribute, sublicense, and/or sell copies of the Software, and to
++ * permit persons to whom the Software is furnished to do so, subject to
++ * the following conditions:
++ *
++ * The above copyright notice and this permission notice shall be included
++ * in all copies or substantial portions of the Software.
++ *
++ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
++ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
++ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
++ * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
++ * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
++ * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
++ * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
++ */
++
++#include "precompiled.h"
++
++#include "lib/os_path.h"
++#include "lib/sysdep/sysdep.h"
++
++// The WASM port preloads game data at /data and a dummy executable file at
++// /system/pyrogenesis into MEMFS. Paths::Root() derives the install root by
++// stripping two components off the executable path (and verifies that the
++// file exists); Paths::RootData() then appends "data/". argv[0] under
++// node/browsers is not a usable filesystem path, so return the canonical
++// mount location instead.
++OsPath sys_ExecutablePathname()
++{
++	return OsPath("/system/pyrogenesis");
++}

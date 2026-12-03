@@ -1,0 +1,6 @@
+REGRESSION OK (200/200)
+REGRESSION OK (501/501)
+REGRESSION OK (60/60)
+REGRESSION OK (60/60)
+wasm-libs/hash-comparison/GOLDEN2_native.txt: OK
+wasm-libs/hash-comparison/GOLDEN_native.txt: OK

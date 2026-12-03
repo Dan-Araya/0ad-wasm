@@ -1,0 +1,39 @@
+From c774e11e0dde48691bd5d82adbe450576cc0c780 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Tue, 21 Jul 2026 01:02:18 -0400
+Subject: [PATCH 36/92] Compile FontMetrics in the visual Emscripten build
+
+graphics/FontMetrics.cpp was excluded from every Emscripten mode, but
+CGUIText/CGUIString/CInput consume it: with the GUI instantiated, the
+first text layout would call undefined-function import stubs and abort
+at runtime. Only the visual build carries it; headless still excludes
+it (no GUI there). Native and headless-emscripten workspace generation
+byte-diffed pristine-vs-patched: both empty.
+---
+ build/premake/premake5.lua | 11 ++++++-----
+ 1 file changed, 6 insertions(+), 5 deletions(-)
+
+diff --git a/build/premake/premake5.lua b/build/premake/premake5.lua
+index e960885ac2..20ab1663d4 100644
+--- a/build/premake/premake5.lua
++++ b/build/premake/premake5.lua
+@@ -959,13 +959,14 @@ function setup_all_libs ()
+ 	setup_static_lib_project("graphics", source_dirs, extern_libs, {})
+ 
+ 	if _OPTIONS["emscripten"] then
+-		-- FontMetrics.cpp is GUI-layout only and stays out of every WASM
+-		-- build. TextRenderer.cpp joins the visual build for the real-text
+-		-- spike; headless keeps the golden-verified object set: no CRenderer,
+-		-- no fonts, no <ft2build.h> anywhere.
+-		removefiles { source_root.."graphics/FontMetrics.cpp" }
++		-- The visual build carries the full text stack: TextRenderer/Font/
++		-- FontManager for the real-text spike, FontMetrics for GUI text
++		-- layout (the GUI spike instantiates CGUIManager). Headless keeps
++		-- the golden-verified object set: no CRenderer, no fonts, no
++		-- <ft2build.h> anywhere.
+ 		if _OPTIONS["emscripten"] ~= "visual" then
+ 			removefiles {
++				source_root.."graphics/FontMetrics.cpp",
+ 				source_root.."graphics/TextRenderer.cpp",
+ 				source_root.."graphics/Font.cpp",
+ 				source_root.."graphics/FontManager.cpp",

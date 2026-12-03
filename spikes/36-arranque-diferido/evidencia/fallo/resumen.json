@@ -1,0 +1,249 @@
+{
+  "fallo": {
+    "ms_desde_navegacion": {
+      "navegacion": 0,
+      "inicio_preparado": 66390,
+      "primer_frame": 67311,
+      "menu": 67617,
+      "configuracion": 68558,
+      "start_game": 69170,
+      "partida_preparada": 697185,
+      "sesion": 713674,
+      "orden": 737826
+    },
+    "preparacion": [
+      {
+        "label": "startup",
+        "files": 1067,
+        "networkBytes": 46023100,
+        "cacheBytes": 0,
+        "localBytes": 0,
+        "failures": [],
+        "ms": 52509
+      },
+      {
+        "label": "group mainland-match",
+        "files": 5894,
+        "networkBytes": 419237067,
+        "cacheBytes": 0,
+        "localBytes": 0,
+        "failures": [
+          "/data/mods/public/art/textures/ui/tips/relic.png.cached.dds: 503 /data/mods/public/art/textures/ui/tips/relic.png.cached.dds"
+        ],
+        "ms": 628397
+      },
+      {
+        "label": "group mainland-match",
+        "files": 1,
+        "networkBytes": 262272,
+        "cacheBytes": 0,
+        "localBytes": 0,
+        "failures": [],
+        "ms": 184
+      }
+    ],
+    "entradas_http": {
+      "index.html": {
+        "name": "index.html",
+        "url": "http://127.0.0.1:18138/index.html?arg=-gamesetup&arg=-session-gui&arg=-asset-probe",
+        "status": 200,
+        "mimeType": "text/html",
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "bytes": 3048,
+        "sha256": "3e19cfd0392606db2abc12baf4405d8e7e82a170aa29dddbc6fd991f4f39a4f2"
+      },
+      "pyrogenesis-corregido.js": {
+        "name": "pyrogenesis-corregido.js",
+        "url": "http://127.0.0.1:18138/pyrogenesis-corregido.js",
+        "status": 200,
+        "mimeType": "text/javascript",
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "bytes": 271853,
+        "sha256": "77fe8d9f47d218f31f1aee17a872e6c2bdc036a131ff77fdbf2ae3f94411a61c"
+      },
+      "pyrogenesis-corregido.wasm": {
+        "name": "pyrogenesis-corregido.wasm",
+        "url": "http://127.0.0.1:18138/pyrogenesis-corregido.wasm",
+        "status": 200,
+        "mimeType": "application/wasm",
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "bytes": 13541943,
+        "sha256": "7726969322dd356a53821ba88f6fa1ff44a059accaaf86ab587c433de26d626e"
+      },
+      "asset-index.json": {
+        "name": "asset-index.json",
+        "url": "http://127.0.0.1:18138/asset-index.json",
+        "status": 200,
+        "mimeType": "application/json",
+        "fromDiskCache": false,
+        "fromServiceWorker": false,
+        "bytes": 1537477,
+        "sha256": "076e1242504ba7a7c402e83f6d533b34e9c747b358acff1661a6f344eb485925"
+      }
+    },
+    "webgl": {
+      "renderer": "ANGLE (Intel, Mesa Intel(R) UHD Graphics (CML GT2), OpenGL ES 3.2)",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "viewport": [
+        1708,
+        833,
+        0.800000011920929
+      ]
+    },
+    "ms_start_game_a_orden": 668656,
+    "http_por_ventana": {
+      "hasta_menu": {
+        "peticiones": 1082,
+        "bytes_cdp": 51222045,
+        "estados": {
+          "200": 1081,
+          "404": 1
+        },
+        "fallos_cdp": 0
+      },
+      "hasta_configuracion": {
+        "peticiones": 1130,
+        "bytes_cdp": 51342193,
+        "estados": {
+          "200": 1129,
+          "404": 1
+        },
+        "fallos_cdp": 0
+      },
+      "hasta_start_game": {
+        "peticiones": 1172,
+        "bytes_cdp": 51474890,
+        "estados": {
+          "200": 1171,
+          "404": 1
+        },
+        "fallos_cdp": 0
+      },
+      "hasta_orden": {
+        "peticiones": 6969,
+        "bytes_cdp": 472088512,
+        "estados": {
+          "200": 6967,
+          "404": 1,
+          "503": 1
+        },
+        "fallos_cdp": 0
+      },
+      "start_game_a_orden": {
+        "peticiones": 5797,
+        "bytes_cdp": 420613622,
+        "estados": {
+          "200": 5796,
+          "503": 1
+        },
+        "fallos_cdp": 0
+      }
+    },
+    "http_por_grupo": {
+      "entrada": {
+        "peticiones": 6,
+        "bytes_cdp": 4861131,
+        "estados": {
+          "200": 5,
+          "404": 1
+        },
+        "fallos_cdp": 0,
+        "primer_inicio_ms_desde_navegacion": 6,
+        "ultimo_fin_ms_desde_navegacion": 14608
+      },
+      "menu": {
+        "peticiones": 238,
+        "bytes_cdp": 44748447,
+        "estados": {
+          "200": 238
+        },
+        "fallos_cdp": 0,
+        "primer_inicio_ms_desde_navegacion": 17219,
+        "ultimo_fin_ms_desde_navegacion": 66382
+      },
+      "configuracion": {
+        "peticiones": 829,
+        "bytes_cdp": 1535284,
+        "estados": {
+          "200": 829
+        },
+        "fallos_cdp": 0,
+        "primer_inicio_ms_desde_navegacion": 28288,
+        "ultimo_fin_ms_desde_navegacion": 65341
+      },
+      "partida": {
+        "peticiones": 5896,
+        "bytes_cdp": 420943650,
+        "estados": {
+          "200": 5895,
+          "503": 1
+        },
+        "fallos_cdp": 0,
+        "primer_inicio_ms_desde_navegacion": 67442,
+        "ultimo_fin_ms_desde_navegacion": 696682
+      }
+    },
+    "http_total": {
+      "peticiones": 6969,
+      "bytes_cdp": 472088512,
+      "estados": {
+        "200": 6967,
+        "404": 1,
+        "503": 1
+      },
+      "fallos_cdp": 0
+    },
+    "servidor_por_estado": {
+      "200": 6967,
+      "404": 1
+    },
+    "validación de montaje": null,
+    "progreso visible al pulsar Start Game": true,
+    "fallo recuperable": {
+      "open": true,
+      "text": "Falló la descarga de recursos de Mainland Tiny.",
+      "retry": true
+    },
+    "escenario y orden confirmados": {
+      "map": "maps/random/mainland",
+      "Size": 128,
+      "Seed": 42,
+      "Biome": "generic/temperate",
+      "AISeed": 0,
+      "VictoryConditions": [
+        "conquest"
+      ],
+      "PlayerData": [
+        {
+          "AI": false,
+          "Civ": "iber",
+          "Color": {
+            "r": 10,
+            "g": 10,
+            "b": 190
+          },
+          "Name": "web_user",
+          "Removed": false,
+          "Team": -1
+        },
+        {
+          "AI": "petra",
+          "AIDiff": 3,
+          "AIBehavior": "balanced",
+          "Civ": "gaul",
+          "Color": {
+            "r": 230,
+            "g": 10,
+            "b": 10
+          },
+          "Name": "Ambiorix",
+          "Removed": false,
+          "Team": -1
+        }
+      ]
+    }
+  }
+}

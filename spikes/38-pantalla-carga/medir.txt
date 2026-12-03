@@ -1,0 +1,1 @@
+const { verificar } = await import(process.env.WASM_HTTP_ROUTE); await verificar({ send, until, evaluate, record, logs, click, shot, sleep, readReplay, replay, turn, save: () => observer.save(output), output });

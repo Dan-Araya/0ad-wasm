@@ -1,0 +1,10 @@
+return await until("first native CRenderer frame presented")
+return record("WebGL del lienzo",await evaluate(`(() => {const c=Module.canvas, gl=GL.currentContext?.GLctx || c.getContext("webgl2"); const d=gl.getExtension("WEBGL_debug_renderer_info"); return {revision:Module.wasmAssetStats.revision, vendor:gl.getParameter(d.UNMASKED_VENDOR_WEBGL),renderer:gl.getParameter(d.UNMASKED_RENDERER_WEBGL),webgl:gl.getParameter(gl.VERSION),visible:document.visibilityState, viewport:[innerWidth,innerHeight,devicePixelRatio]}})()`))
+await click(355,583,"left","cerrar splash"); await sleep(250); await click(188,222,"left","Single-player"); await sleep(350); await shot("01-menu-utilizable")
+await click(425,222,"left","Matches"); const setup=await until("gamesetup page ready"); await sleep(1000); await shot("02-configuracion"); return setup
+const since=logs.length; await click(930,730,"left","Start Game!"); await evaluate("scrollTo(0,0)"); return await until("live match started",since)
+await click(303,414,"left","trabajadora 151"); await sleep(260); const since=logs.length; await click(761,246,"right","recolectar bayas"); return await until("session command accepted",since,5000)
+await click(341,441,"left","trabajadora 152"); await sleep(260); const since=logs.length; await click(954,270,"right","recolectar madera"); return await until("session command accepted",since,5000)
+await shot("03-sesion")
+await click(685,438,"left","Ezpatari"); await sleep(350); await click(686,626,"left","Etxe"); await sleep(350); await click(820,516,"left","colocar Etxe"); await sleep(1000); await shot("04-etxe-en-obra"); return await replay()
+record("inicio ventana temprana a 1×, cámara en la base",await turn()); const stats=await frames("frames-inicio",30); record("fin ventana temprana",await turn()); return stats

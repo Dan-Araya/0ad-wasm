@@ -1,0 +1,9 @@
+cmp del índice y diff -qr de assets frente a alpha-mainland-consola: idénticos (7673 archivos).
+3783011f7164f3139c4868abadcc964384f1992b9be2a527a58c8ed87465894d  build-premake-wasm/alpha-mainland-consola/index.html
+fcc345963a09384496f6fce941cb73f47fdbf977721e68b62f3adbd5be67cadb  build-premake-wasm/alpha-mainland-consola/asset-index.json
+61a873bedecece8aed26e1bb59c5571854e6565e7d25f5cf1277c55d8583c9b2  build-premake-wasm/alpha-mainland-consola/pyrogenesis-corregido.js
+1cab9ea36cc221103776400c7176a019cadc6164251a20ee8c12a8dcb5b94ba7  build-premake-wasm/alpha-mainland-consola/pyrogenesis-corregido.wasm
+4252e984409d2861bf462da17068fbcb3f92fa067ff6179dc8fe01f6547d3c96  build-premake-wasm/alpha-mainland-vista/index.html
+fcc345963a09384496f6fce941cb73f47fdbf977721e68b62f3adbd5be67cadb  build-premake-wasm/alpha-mainland-vista/asset-index.json
+61a873bedecece8aed26e1bb59c5571854e6565e7d25f5cf1277c55d8583c9b2  build-premake-wasm/alpha-mainland-vista/pyrogenesis-corregido.js
+86c8cb8b7a93a22abdb84782a1b5cf3dc3725d11b0a058d51f30c0658b190379  build-premake-wasm/alpha-mainland-vista/pyrogenesis-corregido.wasm

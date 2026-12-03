@@ -1,0 +1,88 @@
+From 87d2b0f68c644559ab0c9902f76c6c2b02f5262c Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sat, 8 Aug 2026 14:00:31 -0400
+Subject: [PATCH 47/92] Document the visual ICU data package
+
+---
+ BUILD_WASM.md | 33 +++++++++++++++++++++------------
+ 1 file changed, 21 insertions(+), 12 deletions(-)
+
+diff --git a/BUILD_WASM.md b/BUILD_WASM.md
+index 138a34c3ef..8500acf4b9 100644
+--- a/BUILD_WASM.md
++++ b/BUILD_WASM.md
+@@ -1,6 +1,6 @@
+ # Build WebAssembly headless (rama `wasm-port`)
+ 
+-**Estado (2026-07-12):** el replay headless corre COMPLETO en WASM con
++**Estado (2026-08-06):** el replay headless corre COMPLETO en WASM con
+ determinismo bit-exacto verificado contra el binario nativo x86_64 en dos
+ escenarios independientes:
+ 
+@@ -17,7 +17,7 @@ copias sombra de archivos del motor fuera del árbol.
+ 
+ Convención de guards: **`OS_EMSCRIPTEN`** (`lib/sysdep/os.h`) y
+ **`ARCH_WASM32`** (`lib/sysdep/arch.h`), al estilo del resto de plataformas —
+-no `#ifdef __EMSCRIPTEN__` disperso. Detalle de la serie (38 commits con
++no `#ifdef __EMSCRIPTEN__` disperso. Detalle de la serie (47 commits con
+ este doc): ver
+ `../0ad-patches/README.md` (repo wrapper). Resumen:
+ 
+@@ -118,6 +118,17 @@ este doc): ver
+   `-l10n-probe`) y `FormatDecimalNumberIntoString` mata el módulo (deref
+   sin comprobar status en `L10n.cpp`). Goldens intactos. Ver
+   `../spikes/SPIKE_ICU.md`.
++- **Spike datos ICU (servicios reales sin `stubdata`, 2026-08-06):** un
++  generador reproducible del wrapper filtra el archivo de ICU 68.2 de
++  28.566.176 a **1.338.016 bytes** mediante una lista versionada de 31
++  recursos. El entry point visual precarga `/icu/icudt68l.dat`, conserva
++  su almacenamiento alineado durante toda la ejecución y lo registra con
++  `udata_setCommonData` antes de construir `L10n`. El probe de Chrome
++  verifica 783 locales, nombres de idiomas, patrón explícito, los cuatro
++  estilos de fecha/hora, decimal español `1.234,5`, traducción y primer
++  frame. `FormatDecimalNumberIntoString` además comprueba el estado y el
++  puntero de ICU, con fallback portable, en lugar de abortar si faltan
++  datos. Goldens intactos. Ver `../spikes/SPIKE_ICU_DATA.md`.
+ 
+ ## Cómo construir
+ 
+@@ -131,6 +142,9 @@ no tiene target emscripten todavía. Prerrequisitos (ver
+ - `../wasm-libs/install/lib/libxml2.a` — libxml2 2.12.10 wasm32
+ - `../spikes/03-integracion/sysroot/usr/include` — headers x86 de Fedora
+   usados header-only (boost, fmt, enet, sodium, curl, unicode)
++- `../wasm-libs/visual-assets/icu/icudt68l.dat` — solo para el target
++  visual; se regenera desde la caché del port de emsdk con
++  `bash ../wasm-libs/gen_icu_data.sh`
+ 
+ ```sh
+ cd 0ad-wasm/
+@@ -164,6 +178,9 @@ regeneran con `git lfs pull --include="binaries/data/mods/mod/fonts/*.ttf"`
+ en este árbol y `cp binaries/data/mods/mod/fonts/*.ttf
+ ../wasm-libs/visual-assets/data/mods/mod/fonts/`); el overlay entra en el
+ `.data` antes que el bundle base y gana la deduplicación de rutas.
++Antes de enlazarlo, ejecutar `bash wasm-libs/gen_icu_data.sh` desde el
++wrapper: genera el paquete filtrado en `visual-assets/icu/`; el archivo
++grande resultante y el build nativo auxiliar quedan ignorados por git.
+ 
+ Flags de build que NO son parches de código y viven en el script:
+ `-fexceptions` (el default de emcc aborta en cualquier throw del motor),
+@@ -185,17 +202,9 @@ Goldens congelados en `../wasm-libs/hash-comparison/GOLDEN*_native.txt`
+ 
+ ## Pendiente (fuera del alcance headless)
+ 
+-- Renderer/main loop real (WebGL/WebGPU), SDL de verdad, GUI.
+-- Datos de ICU: el port trae `stubdata`, así que sin archivo de datos no
+-  hay formateo de fechas/números ni nombres de idioma
+-  (`icudt68l.dat` filtrado, o ICU 74.2 manual — ver `SPIKE_ICU.md §9`).
+-  El headless no usa icu en absoluto (`CONFIG2_ICU=0`).
++- Convertir el arnés visual actual (terreno + msgbox traducido e input)
++  en el main loop completo y cargar el GUI normal del juego/mod `public`.
+ - Threads (`-pthread` + SharedArrayBuffer, incluye rebuild de SpiderMonkey).
+-- FreeType REAL para texto/GUI (cross-compilar freetype2-wasm32 o port de
+-  emcc). El build visual ya enlaza CRenderer con stubs no-op
+-  (`efreetype.cpp`, headers vía `../wasm-libs/ft-include` + sysroot
+-  nativo); `FontMetrics.cpp`/`TextRenderer.cpp`/`HWDetect.cpp` siguen
+-  excluidos y el headless no cambia.
+ - Reactivar `-sERROR_ON_UNDEFINED_SYMBOLS` (=1) cuando icu/curl/enet/sodium
+   dejen de ser header-only.
+ - `%hs` restantes en `ps/Pyrogenesis.cpp` (psBundleLogs, inalcanzable

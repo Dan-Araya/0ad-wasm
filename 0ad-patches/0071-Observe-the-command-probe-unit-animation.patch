@@ -1,0 +1,185 @@
+From 815134b3ad1f4d64a94afa80fa69e91130303671 Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Fri, 28 Aug 2026 00:31:11 -0400
+Subject: [PATCH 71/92] Observe the command probe unit animation
+
+---
+ BUILD_WASM.md               | 23 ++++++++++---
+ source/main_wasm_visual.cpp | 67 +++++++++++++++++++++++++++++++++++++
+ 2 files changed, 85 insertions(+), 5 deletions(-)
+
+diff --git a/BUILD_WASM.md b/BUILD_WASM.md
+index 8eb00dc826..c39878e584 100644
+--- a/BUILD_WASM.md
++++ b/BUILD_WASM.md
+@@ -1,6 +1,6 @@
+ # Build WebAssembly headless (rama `wasm-port`)
+ 
+-**Estado (2026-08-19):** el replay headless corre COMPLETO en WASM con
++**Estado (2026-08-28):** el replay headless corre COMPLETO en WASM con
+ determinismo bit-exacto verificado contra el binario nativo x86_64 en dos
+ escenarios independientes:
+ 
+@@ -17,7 +17,7 @@ copias sombra de archivos del motor fuera del árbol.
+ 
+ Convención de guards: **`OS_EMSCRIPTEN`** (`lib/sysdep/os.h`) y
+ **`ARCH_WASM32`** (`lib/sysdep/arch.h`), al estilo del resto de plataformas —
+-no `#ifdef __EMSCRIPTEN__` disperso. Detalle de la serie (67 commits con
++no `#ifdef __EMSCRIPTEN__` disperso. Detalle de la serie (71 commits con
+ este doc): ver
+ `../0ad-patches/README.md` (repo wrapper). Resumen:
+ 
+@@ -253,6 +253,19 @@ este doc): ver
+   a medir zoom +32 y paneo. Reserva: la unidad se preselecciona en C++ y su
+   actor no pertenece todavía al perfil; `page_session.xml` y la selección GUI
+   quedan para el siguiente corte. Ver `../spikes/SPIKE_COMANDO_HUMANO.md`.
++- **Spike 24A, unidad visible y animada (2026-08-28):** el command probe
++  conserva exactamente la entidad 151 (`units/iber/support_civilian`) y ahora
++  observa su `ICmpVisual`/`CUnit` real: actor femenino, modelo
++  `f_dress.dae`, 46 huesos y selección estable de variantes. El entry registra
++  cada cambio de nombre de animación y comprueba que `CModel` tiene un
++  `CSkeletonAnim` cargado; el gate Chrome exige `idle` y `walk` con esqueleto,
++  además de rechazar fallos de los PMD/PSA/DDS/materiales que integran el
++  cierre medido. El wrapper genera cuatro PMD, nueve PSA, texturas cacheadas y
++  la gramática del actor como un grupo HTTP explícito de 61 archivos
++  (1.168.081 bytes). El clic, comando y los 60 hashes siguen siendo los del
++  Spike 23; visual y headless conservan 60/200/501, y la cámara Chrome vuelve
++  a pasar. Los props opcionales del resto de variantes y `page_session.xml`
++  quedan fuera del corte. Ver `../spikes/SPIKE_UNIDAD_ANIMADA.md`.
+ 
+ ## Cómo construir
+ 
+@@ -335,9 +348,9 @@ Goldens congelados en `../wasm-libs/hash-comparison/GOLDEN*_native.txt`
+   selección real y el flujo GUI completo de órdenes. El gesto ya alcanza el
+   `TurnManager` y se reproduce entre arquitecturas, pero todavía no nace en la
+   interfaz de sesión del mod.
+-- Completar actores por escenas. El perfil actual garantiza un solo actor
+-  estático; el resto de unidades del replay registra ausencias conocidas y
+-  todavía no hay animación/skinning demostrados.
++- Completar actores por escenas. El perfil actual garantiza el actor estático
++  de pasto y una ciudadana ibera con skinning/animación real; el resto de
++  unidades, edificios y props del replay registra ausencias conocidas.
+ - Partida nueva desde el menú: el comando probado parte de los atributos
+   congelados de Mainland, no del flujo «Single-player» del pregame.
+ - Threads (`-pthread` + SharedArrayBuffer, incluye rebuild de SpiderMonkey).
+diff --git a/source/main_wasm_visual.cpp b/source/main_wasm_visual.cpp
+index 37edd0a59e..9e7a679c42 100644
+--- a/source/main_wasm_visual.cpp
++++ b/source/main_wasm_visual.cpp
+@@ -54,10 +54,15 @@
+ 
+ #include "graphics/Camera.h"
+ #include "graphics/GameView.h"
++#include "graphics/Model.h"
++#include "graphics/ModelDef.h"
++#include "graphics/ObjectEntry.h"
++#include "graphics/SkeletonAnim.h"
+ #include "graphics/Terrain.h"
+ #include "graphics/TerrainProperties.h"
+ #include "graphics/TerrainTextureManager.h"
+ #include "graphics/TextureManager.h"
++#include "graphics/Unit.h"
+ #include "gui/CGUI.h"
+ #include "gui/GUIManager.h"
+ #include "gui/Scripting/ScriptFunctions.h"
+@@ -108,10 +113,12 @@
+ #include "scriptinterface/ScriptStats.h"
+ #include "simulation2/Simulation2.h"
+ #include "simulation2/components/ICmpCommandQueue.h"
++#include "simulation2/components/ICmpIdentity.h"
+ #include "simulation2/components/ICmpOwnership.h"
+ #include "simulation2/components/ICmpPosition.h"
+ #include "simulation2/components/ICmpTemplateManager.h"
+ #include "simulation2/components/ICmpUnitMotion.h"
++#include "simulation2/components/ICmpVisual.h"
+ #include "simulation2/helpers/SimulationCommand.h"
+ #include "simulation2/system/CmpPtr.h"
+ #include "simulation2/system/TurnManager.h"
+@@ -202,6 +209,7 @@ struct VisualState
+ 	entity_id_t commandProbeEntity = INVALID_ENTITY;
+ 	CVector3D commandProbePositionAtPost;
+ 	OsPath commandProbeRecordedReplay;
++	std::string commandProbeAnimation;
+ };
+ 
+ VisualState* g_State = nullptr;
+@@ -261,6 +269,63 @@ bool FindCommandProbeUnit(CSimulation2& simulation, entity_id_t& entity, CVector
+ 	return false;
+ }
+ 
++void LogCommandProbeAnimation(const bool force)
++{
++	if (!g_State || !g_Game || g_State->commandProbeEntity == INVALID_ENTITY)
++		return;
++
++	CmpPtr<ICmpVisual> visual(
++		*g_Game->GetSimulation2(), g_State->commandProbeEntity);
++	if (!visual)
++		return;
++
++	const std::string animationName = visual->GetAnimationName();
++	if (!force && animationName == g_State->commandProbeAnimation)
++		return;
++	g_State->commandProbeAnimation = animationName;
++
++	CUnit* unit = visual->GetUnit();
++	CModel* model = unit ? unit->GetModel().ToCModel() : nullptr;
++	CSkeletonAnim* animation = model ? model->GetAnimation() : nullptr;
++	debug_printf(
++		"SPIKE: unit %u animation %s skeletal %s\n",
++		g_State->commandProbeEntity, animationName.c_str(),
++		animation && animation->m_AnimDef ? "yes" : "no");
++}
++
++void LogCommandProbeVisual()
++{
++	if (!g_State || !g_Game || g_State->commandProbeEntity == INVALID_ENTITY)
++		return;
++
++	CSimulation2& simulation = *g_Game->GetSimulation2();
++	CmpPtr<ICmpVisual> visual(simulation, g_State->commandProbeEntity);
++	CmpPtr<ICmpIdentity> identity(simulation, g_State->commandProbeEntity);
++	CUnit* unit = visual ? visual->GetUnit() : nullptr;
++	CModel* model = unit ? unit->GetModel().ToCModel() : nullptr;
++	if (!identity || !unit || !model || !model->GetModelDef())
++	{
++		debug_printf("SPIKE: unit %u visual unavailable\n",
++			g_State->commandProbeEntity);
++		return;
++	}
++
++	std::string selections;
++	for (const CStr& selection : unit->GetActorSelections())
++	{
++		if (!selections.empty())
++			selections += ',';
++		selections += selection;
++	}
++	debug_printf(
++		"SPIKE: unit %u visual ready phenotype %s model %s bones %zu selections %s\n",
++		g_State->commandProbeEntity,
++		utf8_from_wstring(identity->GetPhenotype()).c_str(),
++		unit->GetObject().m_ModelName.string8().c_str(),
++		model->GetModelDef()->GetNumBones(), selections.c_str());
++	LogCommandProbeAnimation(true);
++}
++
+ InReaction CommandProbeInputHandler(const SDL_Event& ev)
+ {
+ 	if (!g_State || !g_State->commandProbe || !g_State->commandProbeAwaitingInput ||
+@@ -723,6 +788,7 @@ void ReplayStartGame(const std::string& attribsStr)
+ 				templateManager ? templateManager->GetCurrentTemplateName(
+ 					g_State->commandProbeEntity).c_str() : "(unknown)",
+ 				focus.X, focus.Y, focus.Z);
++			LogCommandProbeVisual();
+ 			focus.Y += 2.0f;
+ 		}
+ 		else if (g_State->commandProbe)
+@@ -786,6 +852,7 @@ void AdvanceCommandProbe()
+ 	// but the capture barrier above makes the command's assigned turn
+ 	// independent of requestAnimationFrame cadence.
+ 	g_Game->Update(DEFAULT_TURN_LENGTH / 1000.0, true);
++	LogCommandProbeAnimation(false);
+ 	const u32 advancedTurn = turnManager->GetCurrentTurn();
+ 	if (advancedTurn == currentTurn)
+ 		return;

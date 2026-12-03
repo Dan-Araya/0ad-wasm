@@ -1,0 +1,252 @@
+[
+  {
+    "name": "01-ventana-pequena",
+    "state": {
+      "canvas": [
+        1024,
+        768
+      ],
+      "rect": {
+        "x": 28.984375,
+        "y": 36.2890625,
+        "width": 658.26171875,
+        "height": 493.69140625,
+        "top": 36.2890625,
+        "right": 687.24609375,
+        "bottom": 529.98046875,
+        "left": 28.984375
+      },
+      "view": {
+        "x": 0,
+        "y": 36.2890625,
+        "width": 716.25,
+        "height": 493.7109375,
+        "top": 36.2890625,
+        "right": 716.25,
+        "bottom": 530,
+        "left": 0
+      },
+      "window": [
+        716,
+        530,
+        0,
+        0
+      ],
+      "fullscreen": null,
+      "button": "Pantalla completa"
+    },
+    "entity": 159,
+    "selection": "SPIKE: session selection is now [159]; the gesture chose entity 159 (this file only framed the camera on entity 0)",
+    "sdl": [
+      717,
+      448
+    ],
+    "terrain": {
+      "x": 100.16712951660156,
+      "y": 23,
+      "z": 242.89849853515625
+    },
+    "accepted": "SPIKE: session command accepted current turn 41 execution turn 42 entity 159 from 59.029 272.971 action {\"action\":\"move\",\"position\":{\"x\":100.16712951660156,\"y\":23,\"z\":242.89849853515625},\"selection\":[159],\"queued\":false,\"pushFront\":false}",
+    "replayLine": "cmd 1 {\"type\":\"walk\",\"entities\":[159],\"x\":100.16712951660156,\"z\":242.89849853515625,\"queued\":false,\"pushFront\":false,\"formation\":\"special/formations/box\"}"
+  },
+  {
+    "name": "02-ventana-panoramica",
+    "state": {
+      "canvas": [
+        1024,
+        768
+      ],
+      "rect": {
+        "x": 302.32421875,
+        "y": 36.2890625,
+        "width": 791.6015625,
+        "height": 593.69140625,
+        "top": 36.2890625,
+        "right": 1093.92578125,
+        "bottom": 629.98046875,
+        "left": 302.32421875
+      },
+      "view": {
+        "x": 0,
+        "y": 36.2890625,
+        "width": 1396.25,
+        "height": 593.7109375,
+        "top": 36.2890625,
+        "right": 1396.25,
+        "bottom": 630,
+        "left": 0
+      },
+      "window": [
+        1396,
+        630,
+        0,
+        0
+      ],
+      "fullscreen": null,
+      "button": "Pantalla completa"
+    },
+    "entity": 158,
+    "selection": "SPIKE: session selection is now [158]; the gesture chose entity 158 (this file only framed the camera on entity 0)",
+    "sdl": [
+      736,
+      468
+    ],
+    "terrain": {
+      "x": 101.68663024902344,
+      "y": 23,
+      "z": 239.25885009765625
+    },
+    "accepted": "SPIKE: session command accepted current turn 91 execution turn 92 entity 158 from 90.142 275.799 action {\"action\":\"move\",\"position\":{\"x\":101.68663024902344,\"y\":23,\"z\":239.25885009765625},\"selection\":[158],\"queued\":false,\"pushFront\":false}",
+    "replayLine": "cmd 1 {\"type\":\"walk\",\"entities\":[158],\"x\":101.68663024902344,\"z\":239.25885009765625,\"queued\":false,\"pushFront\":false,\"formation\":\"special/formations/box\"}"
+  },
+  {
+    "name": "03-pantalla-completa",
+    "state": {
+      "canvas": [
+        1024,
+        768
+      ],
+      "rect": {
+        "x": 238.57421875,
+        "y": 36.2890625,
+        "width": 1231.6015625,
+        "height": 923.69140625,
+        "top": 36.2890625,
+        "right": 1470.17578125,
+        "bottom": 959.98046875,
+        "left": 238.57421875
+      },
+      "view": {
+        "x": 0,
+        "y": 36.2890625,
+        "width": 1708.75,
+        "height": 923.7109375,
+        "top": 36.2890625,
+        "right": 1708.75,
+        "bottom": 960,
+        "left": 0
+      },
+      "window": [
+        1708,
+        960,
+        0,
+        0
+      ],
+      "fullscreen": "game",
+      "button": "Salir de pantalla completa"
+    },
+    "entity": 157,
+    "selection": "SPIKE: session selection is now [157]; the gesture chose entity 157 (this file only framed the camera on entity 0)",
+    "sdl": [
+      692,
+      495
+    ],
+    "terrain": {
+      "x": 95.90788269042969,
+      "y": 23,
+      "z": 234.64913940429688
+    },
+    "accepted": "SPIKE: session command accepted current turn 154 execution turn 155 entity 157 from 95.799 270.142 action {\"action\":\"move\",\"position\":{\"x\":95.90788269042969,\"y\":23,\"z\":234.64913940429688},\"selection\":[157],\"queued\":false,\"pushFront\":false}",
+    "replayLine": "cmd 1 {\"type\":\"walk\",\"entities\":[157],\"x\":95.90788269042969,\"z\":234.64913940429688,\"queued\":false,\"pushFront\":false,\"formation\":\"special/formations/box\"}"
+  },
+  {
+    "name": "04-salida-boton",
+    "state": {
+      "canvas": [
+        1024,
+        768
+      ],
+      "rect": {
+        "x": 302.32421875,
+        "y": 36.2890625,
+        "width": 791.6015625,
+        "height": 593.69140625,
+        "top": 36.2890625,
+        "right": 1093.92578125,
+        "bottom": 629.98046875,
+        "left": 302.32421875
+      },
+      "view": {
+        "x": 0,
+        "y": 36.2890625,
+        "width": 1396.25,
+        "height": 593.7109375,
+        "top": 36.2890625,
+        "right": 1396.25,
+        "bottom": 630,
+        "left": 0
+      },
+      "window": [
+        1396,
+        630,
+        0,
+        0
+      ],
+      "fullscreen": null,
+      "button": "Pantalla completa"
+    },
+    "entity": 155,
+    "selection": "SPIKE: session selection is now [155]; the gesture chose entity 155 (this file only framed the camera on entity 0)",
+    "sdl": [
+      736,
+      510
+    ],
+    "terrain": {
+      "x": 100.29483032226562,
+      "y": 23,
+      "z": 232.22695922851562
+    },
+    "accepted": "SPIKE: session command accepted current turn 192 execution turn 193 entity 155 from 95.799 241.858 action {\"action\":\"move\",\"position\":{\"x\":100.29483032226562,\"y\":23,\"z\":232.22695922851562},\"selection\":[155],\"queued\":false,\"pushFront\":false}",
+    "replayLine": "cmd 1 {\"type\":\"walk\",\"entities\":[155],\"x\":100.29483032226562,\"z\":232.22695922851562,\"queued\":false,\"pushFront\":false,\"formation\":\"special/formations/box\"}"
+  },
+  {
+    "name": "05-salida-escape",
+    "state": {
+      "canvas": [
+        1024,
+        768
+      ],
+      "rect": {
+        "x": 302.32421875,
+        "y": 36.2890625,
+        "width": 791.6015625,
+        "height": 593.69140625,
+        "top": 36.2890625,
+        "right": 1093.92578125,
+        "bottom": 629.98046875,
+        "left": 302.32421875
+      },
+      "view": {
+        "x": 0,
+        "y": 36.2890625,
+        "width": 1396.25,
+        "height": 593.7109375,
+        "top": 36.2890625,
+        "right": 1396.25,
+        "bottom": 630,
+        "left": 0
+      },
+      "window": [
+        1396,
+        630,
+        0,
+        0
+      ],
+      "fullscreen": null,
+      "button": "Pantalla completa"
+    },
+    "entity": 153,
+    "selection": "SPIKE: session selection is now [153]; the gesture chose entity 153 (this file only framed the camera on entity 0)",
+    "sdl": [
+      680,
+      460
+    ],
+    "terrain": {
+      "x": 95.47750854492188,
+      "y": 23,
+      "z": 240.69061279296875
+    },
+    "accepted": "SPIKE: session command accepted current turn 235 execution turn 236 entity 153 from 61.858 236.201 action {\"action\":\"move\",\"position\":{\"x\":95.47750854492188,\"y\":23,\"z\":240.69061279296875},\"selection\":[153],\"queued\":false,\"pushFront\":false}",
+    "replayLine": "cmd 1 {\"type\":\"walk\",\"entities\":[153],\"x\":95.47750854492188,\"z\":240.69061279296875,\"queued\":false,\"pushFront\":false,\"formation\":\"special/formations/box\"}"
+  }
+]

@@ -1,0 +1,57 @@
+From ea2e55f63e74ed92b6e3ea0029a0e9ba7cf593ed Mon Sep 17 00:00:00 2001
+From: Dan Araya <103605959+Dan-Araya@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 05:44:53 -0300
+Subject: [PATCH 92/92] Inline additive influence updates for AI maps
+
+Keep radius checks, contributions, clamping and writes in the original order while removing two JavaScript calls per eligible cell. The four frozen WASM replay gates pass with this script, and two graphical runs show a repeatable reduction in the callback tail.
+---
+ .../simulation/ai/common-api/map-module.js    | 34 +++++++++++++------
+ 1 file changed, 23 insertions(+), 11 deletions(-)
+
+diff --git a/binaries/data/mods/public/simulation/ai/common-api/map-module.js b/binaries/data/mods/public/simulation/ai/common-api/map-module.js
+index 2880f618cb..a074e938f5 100644
+--- a/binaries/data/mods/public/simulation/ai/common-api/map-module.js
++++ b/binaries/data/mods/public/simulation/ai/common-api/map-module.js
+@@ -75,19 +75,31 @@ InfoMap.prototype.addInfluence = function(cx, cy, maxDist, strength, type = "lin
+ 	const y1 = Math.floor(Math.min(this.height-1, cy + maxDist));
+ 	const maxDist2 = maxDist * maxDist;
+ 
+-	if (type == "linear")
+-	{
+-		const str = strength / maxDist;
+-		this.runLoop(x0, x1, y0, y1, cx, cy, maxDist2, (w, r2) => this.map[w] + str * (maxDist - Math.sqrt(r2)));
+-	}
+-	else if (type == "quadratic")
++	const linear = type == "linear";
++	const quadratic = !linear && type == "quadratic";
++	const scale = linear ? strength / maxDist : quadratic ? strength / maxDist2 : strength;
++	const map = this.map;
++	const width = this.width;
++	const maxVal = this.maxVal;
++
++	// Keep each addition and its clamp in the original order before writing to the map.
++	for (let y = y0; y < y1; ++y)
+ 	{
+-		const str = strength / maxDist2;
+-		this.runLoop(x0, x1, y0, y1, cx, cy, maxDist2, (w, r2) => this.map[w] + str * (maxDist2 - r2));
++		const dy2 = (y - cy) * (y - cy);
++		const yw = y * width;
++		for (let x = x0; x < x1; ++x)
++		{
++			const dx = x - cx;
++			const r2 = dx * dx + dy2;
++			if (r2 >= maxDist2)
++				continue;
++			const w = x + yw;
++			const amount = linear ? scale * (maxDist - Math.sqrt(r2)) :
++				quadratic ? scale * (maxDist2 - r2) : scale;
++			const value = map[w] + amount;
++			map[w] = value < 0 ? 0 : value > maxVal ? maxVal : value;
++		}
+ 	}
+-	else
+-		this.runLoop(x0, x1, y0, y1, cx, cy, maxDist2, (w, r2) => this.map[w] + strength);
+-
+ };
+ 
+ InfoMap.prototype.multiplyInfluence = function(cx, cy, maxDist, strength, type = "constant")
